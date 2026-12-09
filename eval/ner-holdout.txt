@@ -1,0 +1,62 @@
+# Hold-out set (ADR 0005, ner-model ticket 01). Same format as ner-sentences.txt. Never used to pick a Model or tune floors.
+# Written like support emails and chat, with names not in the tuning set. Lines 17-20 of each set contain no entity and measure false alarms.
+en|Hi team, {P:Marcus} from billing says the refund went out yesterday.
+en|Thanks for reaching out! I've asked {P:Priyanka Desai} to look into your ticket.
+en|Please cc {P:Owen} on anything related to the {O:Brightwave Energy} contract.
+en|Our courier lost the parcel somewhere between {L:Lyon} and {L:Geneva}.
+en|{P:Hamid} called again about the invoice, can someone get back to him today?
+en|Kind regards, {P:Fiona MacLeod}, Customer Success, {O:Northgate Insurance}
+en|The {L:Denver} warehouse is closed for inventory until Monday.
+en|I spoke with {P:Tomasz} and {P:Ingrid} and they both confirmed the new address.
+en|Escalating to {P:Ms Okafor} since the customer asked for a manager.
+en|Can you check whether {O:Halcyon Bank} has approved the transfer yet?
+en|hey {P:jake} just saw your msg, will ping {P:Dana} after lunch
+en|The order was shipped from our {L:Rotterdam} hub via {O:DHL}.
+en|Per {P:Dr. Alvarez}, the appointment has been moved to Thursday.
+en|Customer {P:Wei Zhang} reports the app crashes on login since the update.
+en|We'll be onsite at {O:Kingsley Medical Centre} in {L:Bristol} next week.
+en|Forwarding this to {P:Stefan}, he handles all {O:Vantage Logistics} accounts.
+en|Please reset my password, I can't get into the dashboard.
+en|The invoice total looks wrong, it should be 240 not 420.
+en|Thanks, that fixed it! Have a great weekend.
+en|Could you resend the confirmation email? I think it went to spam.
+ja|お世話になっております。{O:北斗商事}の{P:野村}です。
+ja|{P:浅野}さんから返金の件で再度お問い合わせがありました。
+ja|担当の{P:川口 真由美}が本日中に折り返しご連絡いたします。
+ja|{L:金沢}支店宛てに書類を郵送してください。
+ja|先ほど{P:堀}様よりお電話があり、配送先を{L:熊本}に変更したいとのことです。
+ja|{O:みなと信用金庫}への振込が確認できませんでした。
+ja|{P:内田}部長に確認したところ、来週の訪問は問題ないそうです。
+ja|{P:菊地}さん、{P:荒木}さん、資料の共有ありがとうございます。
+ja|{O:ヤマト運輸}の追跡番号をお送りします。
+ja|ご注文の商品は{L:静岡}の倉庫から発送されました。
+ja|{P:松岡 翔太}様のアカウントがロックされているようです。
+ja|{P:小野寺}です。{L:盛岡}出張の件で相談させてください。
+ja|{O:東邦メディカル}の{P:片山}先生から紹介状が届きました。
+ja|{P:望月}さんが不在のため、代わりに{P:黒田}が対応します。
+ja|{L:那覇}の店舗では在庫切れとなっております。
+ja|{P:エミリー}さんから英語での回答を希望すると連絡がありました。
+ja|パスワードの再設定方法を教えてください。
+ja|請求書の金額に誤りがあるようです。ご確認をお願いします。
+ja|本日はお問い合わせいただき、誠にありがとうございました。
+ja|ログインできない状態が昨日から続いています。
+mix|{P:Sam}、{O:Globalink}の件で{P:三上}さんに連絡しました。
+mix|Hi {P:Kaito}, {P:大西}さん will join the call from {L:Hakodate}.
+mix|{P:Isabel}さんが{L:福井}の工場を見学したいそうです。
+mix|FYI {P:岩田}さん's laptop was shipped to the {L:Shibuya} office.
+mix|{O:Pinecrest Labs}の{P:Hugo}さんから見積もりが届きました。
+mix|Please ask {P:谷口} to approve the PO before Friday.
+mix|{P:Nadia Rahman}様、ご注文ありがとうございます。
+mix|The {O:丸紅} team in {L:Dublin} needs the deck by tomorrow.
+mix|{P:桑原 優子}さん, could you check the {O:Zendesk} ticket?
+mix|{P:Leo}と{P:平井}さんで{L:台北}の展示会に参加します。
+mix|{O:Sakura Robotics}の{P:Mei Lin}さんにNDAを送付済みです。
+mix|{P:新井}さん from QA found the bug on {O:Stripe} checkout.
+mix|{L:Nara}オフィスの{P:Arjun}さんがシフトを交代しました。
+mix|Meeting with {P:矢野}さん and {P:Claire} at the {O:Hyatt Regency} lobby.
+mix|{P:Bruno}から{P:関}さんへの引き継ぎは完了しています。
+mix|{O:ANA}のフライトが遅延したため、{P:飯田}さんの到着は夜になります。
+mix|The ログイン page shows an error after the update.
+mix|Please confirm the 請求書 amount before sending.
+mix|来週のMTGはオンラインで行います。
+mix|Thanks for the quick 対応, everything works now.

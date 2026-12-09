@@ -1,6 +1,7 @@
-"""Runs each candidate Model over ner-sentences.txt and writes out/<name>.json for score.test.ts (ADR 0005).
+"""Runs each candidate Model over every sentence set in SETS and writes <out>/<name>.json for score.test.ts (ADR 0005).
 
-Usage: python run_models.py <download-dir>   (needs onnxruntime, tokenizers, huggingface_hub, gliner, janome, optimum)
+Usage: python run_models.py <download-dir> [candidate ...]   (needs onnxruntime, tokenizers, huggingface_hub, gliner, janome, optimum)
+GLiNER's "incorrect regex pattern" warning on load is a false alarm: see ADR 0005, "Tokenizer warning".
 Offsets are Python string indices; they equal JS UTF-16 offsets because the test set has no characters outside the BMP.
 """
 import json, pathlib, re, sys, time
@@ -12,12 +13,9 @@ from tokenizers import Tokenizer
 
 ROOT = pathlib.Path(__file__).parent
 CACHE = pathlib.Path(sys.argv[1])
-OUT = ROOT / 'out'
-OUT.mkdir(exist_ok=True)
 MARK = re.compile(r'\{([POL]):([^}]*)\}')
-TEXTS = [MARK.sub(lambda m: m.group(2), l.split('|', 1)[1])
-         for l in (ROOT / 'ner-sentences.txt').read_text().splitlines() if l and not l.startswith('#')]
-TOTAL_CHARS = sum(map(len, TEXTS))
+# Sentence file -> output folder. Sets whose file is missing are skipped; private/ is git-ignored.
+SETS = {'ner-sentences.txt': 'out', 'ner-holdout.txt': 'out/holdout', 'private/ner-sentences.txt': 'private/out'}
 
 # Every label set mapped onto the app's three types; anything else (product, event, misc) is dropped.
 TYPE = {'PER': 'NAME', '人名': 'NAME',
@@ -148,9 +146,18 @@ CANDIDATES = {
 
 for name in sys.argv[2:] or CANDIDATES:
     run, size = CANDIDATES[name]()
-    run(TEXTS[0])  # warm-up
-    t = time.perf_counter()
-    spans = [run(x) for x in TEXTS]
-    ms = (time.perf_counter() - t) * 1000
-    (OUT / f'{name}.json').write_text(json.dumps({'sizeMB': round(size / 1e6, 1), 'msPer2000': round(ms * 2000 / TOTAL_CHARS), 'spans': spans}, ensure_ascii=False))
-    print(f'{name}: {size / 1e6:.0f} MB, {ms * 2000 / TOTAL_CHARS:.0f} ms per 2,000 chars', flush=True)
+    for file, out in SETS.items():
+        if not (ROOT / file).exists():
+            continue
+        texts = [MARK.sub(lambda m: m.group(2), l.split('|', 1)[1])
+                 for l in (ROOT / file).read_text().splitlines() if l and not l.startswith('#')]
+        if not texts:
+            continue
+        chars = sum(map(len, texts))
+        run(texts[0])  # warm-up
+        t = time.perf_counter()
+        spans = [run(x) for x in texts]
+        ms = (time.perf_counter() - t) * 1000
+        (ROOT / out).mkdir(parents=True, exist_ok=True)
+        (ROOT / out / f'{name}.json').write_text(json.dumps({'sizeMB': round(size / 1e6, 1), 'msPer2000': round(ms * 2000 / chars), 'spans': spans}, ensure_ascii=False))
+        print(f'{name} on {file}: {size / 1e6:.0f} MB, {ms * 2000 / chars:.0f} ms per 2,000 chars', flush=True)

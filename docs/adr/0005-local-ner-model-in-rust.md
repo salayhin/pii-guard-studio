@@ -72,6 +72,32 @@ Sizes are on disk for one architecture: model, tokenizer, ONNX Runtime (35 MB, m
 - On about 60 new sentences that were not used to pick the floors, and on the owner's own texts, Japanese name recall
   stays at or above about 85%. The 150 sentences tuned the floors, so their numbers are optimistic.
 
+**Hold-out result (met).** `eval/ner-holdout.txt`: 60 sentences (20 English, 20 Japanese, 20 mixed) written like
+support emails and chat, with names not in the tuning set, scored once at the converted floors:
+
+| Set | EN names | JA names | Org + place | Precision |
+|---|---|---|---|---|
+| Tuning (150 sentences) | 100% | 91% | 86% | 97% |
+| Hold-out (60 sentences) | 96% (22/23) | **91% (21/23)** | 97% | 93% |
+| Rules only, hold-out | 9% | 65% | 0% | 100% |
+
+The misses were 野村 after a company name, 谷口 inside an English sentence, "Kaito" after "Hi", and "Zendesk". Precision
+fell because chat text gave more false alarms: "I", "Our courier", "Thursday" as a place, 店舗, "QA" and "MTG". The
+false alarms are a cost to watch, not a blocker: a false alarm masks a harmless word, a miss leaks a name. Rules alone
+reach 65% on Japanese names here because support text carries さん and 様.
+
+The owner's own texts are still to be scored: put them in `eval/private/` (see the README there).
+
+## Tokenizer warning
+
+On load, GLiNER prints transformers' "incorrect regex pattern … set `fix_mistral_regex=True`" warning. It is a false
+alarm. transformers 5 treats any local tokenizer whose `config.json` has no `transformers_version` as a possible
+Mistral tokenizer, and GLiNER's config has none. The tokenizer is mDeBERTa's SentencePiece (Unigram, Metaspace),
+which has no such regex, and with the flag unset transformers leaves it untouched. Re-running the eval with
+transformers 5.22.2 gave the same spans and scores on all 150 tuning sentences as the committed output. Setting the
+flag would be wrong: it would put a Mistral split pattern in front of Metaspace. The Rust build loads
+`tokenizer.json` with the `tokenizers` crate, which has no such check.
+
 ## Consequences
 
 - The installer grows by roughly 400 MB, and the Model's name, source, licence and size are listed in the README and in

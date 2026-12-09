@@ -3,15 +3,19 @@ import { describe, expect, it } from 'vitest';
 import { ALL_REGIONS, defaultProfiles, detect, type ModelSpan } from '../src/engine';
 
 /**
- * Scores Rules + each Model candidate on ner-sentences.txt with the rule fixed in ADR 0005.
- * Run `python eval/run_models.py <dir>` first; without its output this file skips.
- * MISSES=<combo name prefix> lists that combo's misses and false alarms. NAME_MIN / PLACE_MIN try other floors.
+ * Scores Rules + each Model candidate on each sentence set with the rule fixed in ADR 0005.
+ * Run `python eval/run_models.py <dir>` first; a set without its output skips.
+ * MISSES=<combo name prefix> lists that combo's misses and false alarms (never for the private set).
+ * NAME_MIN / PLACE_MIN try other raw floors; the defaults 0.5 / 0.6 are the converted floors 0.7 / 0.76.
  */
 const dir = new URL('./', import.meta.url);
 const read = (f: string) => readFileSync(new URL(f, dir), 'utf8');
 const JA = /[぀-ヿ㐀-鿿]/;
 
-const sentences = read('ner-sentences.txt').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => {
+// Set name -> [sentence file, output folder]. tuning picked the Model and floors; holdout never did; private is git-ignored.
+const SETS = { tuning: ['ner-sentences.txt', 'out/'], holdout: ['ner-holdout.txt', 'out/holdout/'], private: ['private/ner-sentences.txt', 'private/out/'] };
+
+const parse = (file: string) => read(file).split('\n').filter((l) => l && !l.startsWith('#')).map((l) => {
   let text = '';
   const gold: { start: number; end: number; kind: string }[] = [];
   const body = l.slice(l.indexOf('|') + 1);
@@ -26,8 +30,9 @@ const sentences = read('ner-sentences.txt').split('\n').filter((l) => l && !l.st
 });
 
 // licence: 0 = permissive throughout, 1 = training-data terms unclear, 2 = ShareAlike training data (legal check)
-const MODELS: Record<string, { licence: number; lang: 'all' | 'en' | 'ja' }> = {
-  'gliner-char': { licence: 0, lang: 'all' }, 'gliner-janome': { licence: 0, lang: 'all' }, 'gliner-tiny': { licence: 0, lang: 'all' },
+// extraMB: files the runner doesn't count, here Janome's IPADIC dictionary (measured, ADR 0005)
+const MODELS: Record<string, { licence: number; lang: 'all' | 'en' | 'ja'; extraMB?: number }> = {
+  'gliner-char': { licence: 0, lang: 'all' }, 'gliner-janome': { licence: 0, lang: 'all', extraMB: 48 }, 'gliner-tiny': { licence: 0, lang: 'all' },
   'bert-base-ner': { licence: 1, lang: 'en' }, 'distilbert-ner': { licence: 1, lang: 'en' },
   'tsmatz-ja': { licence: 2, lang: 'ja' }, 'mizuiro-ja': { licence: 2, lang: 'ja' },
 };
@@ -43,20 +48,27 @@ const COMBOS: Record<string, string[]> = {
 const RUNTIME_MB = 25; // shortcut: estimate for statically linked ONNX Runtime, measure once the Rust build exists
 
 type Out = { sizeMB: number; msPer2000: number; spans: [number, number, ModelSpan['type'], number][][] };
+for (const [set, [file, out]] of Object.entries(SETS)) {
 const outputs: Record<string, Out> = {};
-for (const m of Object.keys(MODELS)) if (existsSync(new URL(`out/${m}.json`, dir))) outputs[m] = JSON.parse(read(`out/${m}.json`));
+if (existsSync(new URL(file, dir))) for (const m of Object.keys(MODELS)) if (existsSync(new URL(`${out}${m}.json`, dir))) outputs[m] = JSON.parse(read(`${out}${m}.json`));
 
-describe.skipIf(!Object.keys(outputs).length)('Model selection (ADR 0005)', () => {
+describe.skipIf(!Object.keys(outputs).length)(`Model scores on the ${set} set (ADR 0005)`, () => {
   it('scores every candidate', () => {
-    // NAME_MIN / PLACE_MIN override the floors for Model types, to try tuning. Rule confidences are all >= 0.72.
+    const sentences = parse(file);
+    // Counts only, so a private sentence never shows up in a failure message.
+    expect(sentences.filter((s) => /[{}]/.test(s.text)).length, 'lines with a broken {P:…} mark').toBe(0);
+    for (const m in outputs) expect(outputs[m].spans.length, `${out}${m}.json is stale, re-run run_models.py`).toBe(sentences.length);
+    // Raw floors for Model types. Model scores aren't converted yet (ner-model 02), so raw 0.5 / 0.6 stand in for 0.7 / 0.76.
+    // Rule confidences are all >= 0.72.
     const profile = defaultProfiles()[0];
-    const nameMin = Number(process.env.NAME_MIN ?? 0.7), placeMin = Number(process.env.PLACE_MIN ?? 0.8);
+    const nameMin = Number(process.env.NAME_MIN ?? 0.5), placeMin = Number(process.env.PLACE_MIN ?? 0.6);
     profile.types.NAME.minConfidence = nameMin;
     profile.types.ORG.minConfidence = profile.types.LOCATION.minConfidence = placeMin;
     const threshold = Math.min(0.7, nameMin, placeMin);
     const rows = Object.entries(COMBOS).filter(([, ms]) => ms.every((m) => outputs[m])).map(([name, ms]) => {
       const hit = { en: [0, 0], ja: [0, 0], orgloc: [0, 0] };
       let correct = 0, flagged = 0;
+      const showMisses = set !== 'private' && process.env.MISSES && name.startsWith(process.env.MISSES);
       sentences.forEach(({ text, gold }, i) => {
         // An English-only model keeps spans without Japanese characters, a Japanese-only model the opposite.
         const model: ModelSpan[] = ms.flatMap((m) => outputs[m].spans[i]
@@ -71,16 +83,16 @@ describe.skipIf(!Object.keys(outputs).length)('Model selection (ADR 0005)', () =
           const bucket = g.kind !== 'P' ? hit.orgloc : JA.test(text.slice(g.start, g.end)) ? hit.ja : hit.en;
           bucket[1]++;
           if (covered(g.start, g.end)) bucket[0]++;
-          else if (process.env.MISSES && name.startsWith(process.env.MISSES)) console.log('missed', g.kind, text.slice(g.start, g.end), '·', text);
+          else if (showMisses) console.log('missed', g.kind, text.slice(g.start, g.end), '·', text);
         }
         for (const d of kept.filter((k) => ['NAME', 'ORG', 'LOCATION'].includes(k.type))) {
           flagged++;
           if (gold.some((g) => d.start < g.end && d.end > g.start)) correct++;
-          else if (process.env.MISSES && name.startsWith(process.env.MISSES)) console.log('false alarm', d.type, d.text, '·', text);
+          else if (showMisses) console.log('false alarm', d.type, d.text, '·', text);
         }
       });
       const pct = ([a, b]: number[]) => Math.round((100 * a) / b);
-      const sizeMB = ms.length ? Math.round(ms.reduce((n, m) => n + outputs[m].sizeMB, 0) + RUNTIME_MB) : 0;
+      const sizeMB = ms.length ? Math.round(ms.reduce((n, m) => n + outputs[m].sizeMB + (MODELS[m].extraMB ?? 0), 0) + RUNTIME_MB) : 0;
       const ms2000 = ms.reduce((n, m) => n + outputs[m].msPer2000, 0);
       return {
         name, 'name EN %': pct(hit.en), 'name JA %': pct(hit.ja), 'weaker %': Math.min(pct(hit.en), pct(hit.ja)),
@@ -90,12 +102,14 @@ describe.skipIf(!Object.keys(outputs).length)('Model selection (ADR 0005)', () =
       };
     });
     console.table(rows);
+    expect(rows.length).toBeGreaterThan(0);
+    if (set !== 'tuning') return; // only the tuning set picks a winner
     const ranked = rows.filter((r) => r.pass && r.models)
       .sort((a, b) => b['weaker %'] - a['weaker %']);
     const top = ranked[0];
     const close = ranked.filter((r) => top['weaker %'] - r['weaker %'] <= 3)
       .sort((a, b) => a.models - b.models || a.licence - b.licence || a.MB - b.MB);
     console.log('Winner:', close[0]?.name ?? 'none qualifies');
-    expect(rows.length).toBeGreaterThan(0);
   });
 });
+}

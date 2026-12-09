@@ -4,10 +4,10 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent (the owner's private texts are an optional extra step for the owner)
+**Status:** done (hold-out Japanese name recall 91%; the owner's private texts are an optional extra step, see `eval/private/README.md`)
 
-- [ ] About 60 new sentences (20 English, 20 Japanese, 20 mixed), written like support emails and chat, in the same marked format and kept apart from the 150 tuning sentences
-- [ ] The scorer reports the tuning set and the new set separately, at the converted floors
-- [ ] Japanese name recall on the new set is at or above about 85%, or the result is written into ADR 0005 and the owner decides what happens next
-- [ ] The tokenizer warning GLiNER prints on load ("incorrect regex pattern") is explained, and either fixed or shown not to change results
-- [ ] A git-ignored folder for the owner's own texts exists and the scorer can run on it, printing numbers only, never the texts
+- [x] About 60 new sentences (20 English, 20 Japanese, 20 mixed), written like support emails and chat, in the same marked format and kept apart from the 150 tuning sentences
+- [x] The scorer reports the tuning set and the new set separately, at the converted floors
+- [x] Japanese name recall on the new set is at or above about 85%, or the result is written into ADR 0005 and the owner decides what happens next
+- [x] The tokenizer warning GLiNER prints on load ("incorrect regex pattern") is explained, and either fixed or shown not to change results
+- [x] A git-ignored folder for the owner's own texts exists and the scorer can run on it, printing numbers only, never the texts
