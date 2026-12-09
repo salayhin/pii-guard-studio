@@ -4,12 +4,12 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] The store's load, save and wipe logic takes the data folder and the keychain entry as inputs. The app passes the real ones; tests pass a temp folder and `keyring`'s built-in mock (no custom keychain interface)
 - [x] An existing store plus a corrupt key file gives an error, and the key file is left untouched
 - [x] A new key file is created owner-only (0600) from the start, never readable by others even briefly
 - [x] Tests cover: encrypted round trip (the file starts with the magic prefix and has no plaintext), plain mode, wrong key gives the "wrong key?" error, wipe (including a missing store), a fresh install with the keychain failing falls back to a 0600 key file, an existing store with the keychain denied gives an error and creates no key file, and an existing key file is used even when the keychain holds a different key
-- [ ] CI runs the Rust tests next to `npm test`, after the front end is built (Tauri's context needs the built front end to compile) _(step added to the workflow; not run yet, since the repo is not on GitHub: signed-releases/01)_
+- [x] CI runs the Rust tests next to `npm test`, after the front end is built (Tauri's context needs the built front end to compile) _(passed on Linux and Windows in run 48322198110; the macOS job never got a GitHub runner in two attempts, and the same 13 tests pass locally on macOS)_
 
 The release workflow is also changed by signed-releases ticket 03. Whichever ticket lands second rebases onto the other.
