@@ -1,0 +1,1172 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PII Guard Studio · ADRs, Specs &amp; Tickets</title><style>
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#16181d;--muted:#6a7280;--line:#e4e7ec;--accent:#3b5bdb}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+code{font:12.5px/1.4 "SF Mono",Menlo,Consolas,monospace;background:#f1f3f5;border:1px solid #e9ecef;border-radius:4px;padding:1px 5px;white-space:break-spaces}
+.s-ready-for-agent,.s-accepted{--st:#2b8a3e}.s-needs-human,.s-proposed,.s-needs-triage,.s-needs-info{--st:#d9480f}.s-done{--st:#1971c2}.s-superseded,.s-draft,.s-unknown,.s-wontfix{--st:#868e96}
+.topbar{position:sticky;top:0;z-index:5;height:56px;display:flex;align-items:center;gap:16px;padding:0 24px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.logo{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#0b7285,#7048e8);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.topbar h1{font-size:15px;margin:0;font-weight:650}.topbar .sub{color:var(--muted);font-size:13px}.topbar .spacer{flex:1}.topbar .gen{color:var(--muted);font-size:12px}
+.layout{display:grid;grid-template-columns:290px 1fr;min-height:calc(100vh - 56px)}
+nav{position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto;padding:16px 12px 40px;border-right:1px solid var(--line);background:var(--panel)}
+nav input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;margin-bottom:8px;outline:none}
+nav input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(59,91,219,.12)}
+.nav-group{margin-top:14px}.nav-head{display:flex;justify-content:space-between;font-size:11px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:0 8px 4px}
+.nav-head span{background:#f1f3f5;border-radius:10px;padding:0 7px;letter-spacing:0}
+nav a{display:flex;gap:8px;padding:5px 8px;border-radius:6px;color:var(--ink);font-size:13px;line-height:1.4}
+nav a:hover{background:#f1f3f5;text-decoration:none}nav a.active{background:#edf2ff;color:var(--accent)}nav a b{flex:none;font:600 11px/1.9 "SF Mono",Menlo,monospace}
+main{padding:28px 40px 120px;max-width:1120px;width:100%}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.stat .n{font-size:24px;font-weight:650;line-height:1.2}.stat .l{color:var(--muted);font-size:12.5px}.stat .n small{font-size:13px;font-weight:500;color:var(--muted)}
+section>h2.sec{font-size:13px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:36px 0 12px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13.5px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:#fafbfc}
+table.overview td:first-child{border-left:4px solid var(--c)}a.adr{font:600 12px "SF Mono",Menlo,monospace;color:var(--c)}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.wave{background:#eef0f3;border-radius:10px;padding:8px;min-width:0}
+.wave-head{font-weight:650;font-size:13px;margin:0 2px 8px;display:flex;flex-direction:column}.wave-head span{font-weight:400;color:var(--muted);font-size:11.5px}
+.card{display:block;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--st,#adb5bd);border-radius:8px;padding:9px 10px;margin-bottom:8px;color:var(--ink);box-shadow:0 1px 1px rgba(16,24,40,.04)}
+.card:hover{border-color:#c5cbd3;border-left-color:var(--st,#adb5bd);text-decoration:none;box-shadow:0 2px 6px rgba(16,24,40,.08)}
+.card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}.card-title{font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.card-st{font-size:10.5px;color:var(--st);margin-top:4px;font-weight:600}.ac{font-size:11px;color:var(--muted)}
+.id{font:600 11.5px/1 "SF Mono",Menlo,monospace;padding:4px 6px;border-radius:5px;color:#fff;background:var(--c)}
+.chip{display:inline-flex;align-items:center;font:600 11.5px/1 "SF Mono",Menlo,monospace;padding:4px 7px;border-radius:5px;margin:0 4px 4px 0;border:1px solid var(--c);color:var(--c);background:#fff}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;margin-right:5px;background:var(--st,#adb5bd)}.chip:hover{text-decoration:none;filter:brightness(.94)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;color:var(--muted);font-size:12.5px;margin:-4px 0 12px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+article{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 26px 14px;margin:0 0 16px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+article header{display:flex;flex-wrap:wrap;gap:6px;align-items:center}article h2{font-size:19px;line-height:1.35;margin:10px 0 12px;font-weight:650}
+.pill{font-size:11.5px;padding:2px 9px;border-radius:20px;background:#f1f3f5;color:#495057;border:1px solid #e9ecef}a.pill:hover{text-decoration:none;border-color:#c5cbd3}
+.pill.st{background:#fff;color:var(--st);border-color:var(--st);font-weight:600}.pill.now{background:#ebfbee;color:#2b8a3e;border-color:#b2f2bb}
+dl.meta{display:grid;grid-template-columns:1fr 1fr 150px;margin:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+dl.meta div{padding:9px 12px;border-right:1px solid var(--line)}dl.meta div:last-child{border-right:0}dl.meta dd .muted{display:block;margin-top:4px;font-size:12px}
+dt{font-size:11px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}dd{margin:0}
+.muted{color:var(--muted);font-size:13px}
+.callout{margin:14px 0 0;padding:10px 14px;border-radius:8px;background:#fff4e6;border:1px solid #ffd8a8;font-size:13.5px}
+li.check{display:flex;gap:10px;align-items:flex-start;list-style:none;padding:6px 0;border-bottom:1px dashed var(--line)}li.check:last-child{border-bottom:0}
+.box{flex:none;width:16px;height:16px;margin-top:3px;border:1.5px solid #adb5bd;border-radius:4px;background:#fff}li.done .box{background:#2b8a3e;border-color:#2b8a3e}
+article footer{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font:11.5px "SF Mono",Menlo,monospace;color:var(--muted)}
+.prose p{margin:8px 0}.prose h2,.prose h3{font-size:15px;margin:22px 0 6px}.prose h4,.prose h5{font-size:13.5px;margin:16px 0 4px}
+.prose ul,.prose ol{padding-left:22px;margin:6px 0}.prose li{margin:3px 0}.prose ul:has(>li.check){padding-left:0}.prose table{margin:10px 0;font-size:12.5px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav{display:none}main{padding:20px}.stats{grid-template-columns:1fr 1fr}dl.meta{grid-template-columns:1fr}}
+@media print{.topbar,nav{display:none}.layout{display:block}main{padding:0;max-width:none}article{break-inside:avoid;box-shadow:none}}
+</style></head><body>
+<div class="topbar"><div class="logo">PG</div><div><h1>PII Guard Studio</h1><div class="sub">ADRs, specs &amp; tickets</div></div>
+<div class="spacer"></div><div class="gen">Generated 2026-12-09 · local snapshot · <code>node scripts/dashboard.mjs</code></div></div>
+<div class="layout"><nav><input id="q" placeholder="Filter tickets and docs…" autocomplete="off">
+<div class="nav-group"><div class="nav-head">audit-chain<span>1</span></div><a href="#AC-01" data-search="ac-01 audit log tampering and erasure rules are pinned by tests"><b style="color:#7048e8">AC-01</b>Audit log tampering and erasure rules are pinned by tests</a></div><div class="nav-group"><div class="nav-head">ner-model<span>9</span></div><a href="#NM-01" data-search="nm-01 the chosen model holds up on text it was not tuned on"><b style="color:#e8590c">NM-01</b>The chosen Model holds up on text it was not tuned on</a><a href="#NM-02" data-search="nm-02 &quot;mask text&quot; finds a bare name with the bundled model"><b style="color:#e8590c">NM-02</b>&quot;Mask text&quot; finds a bare name with the bundled Model</a><a href="#NM-03" data-search="nm-03 long texts are fully checked by the model"><b style="color:#e8590c">NM-03</b>Long texts are fully checked by the Model</a><a href="#NM-04" data-search="nm-04 when the model can't run, masking still works and says so"><b style="color:#e8590c">NM-04</b>When the Model can't run, masking still works and says so</a><a href="#NM-05" data-search="nm-05 copy and the clipboard hotkey use the model, and stale results are marked"><b style="color:#e8590c">NM-05</b>Copy and the clipboard hotkey use the Model, and stale results are marked</a><a href="#NM-06" data-search="nm-06 each profile can turn the model on or off"><b style="color:#e8590c">NM-06</b>Each Profile can turn the Model on or off</a><a href="#NM-07" data-search="nm-07 people can see which model the app uses"><b style="color:#e8590c">NM-07</b>People can see which Model the app uses</a><a href="#NM-08" data-search="nm-08 release builds carry the model and stay within size"><b style="color:#e8590c">NM-08</b>Release builds carry the Model and stay within size</a><a href="#NM-09" data-search="nm-09 adr 0005 is accepted"><b style="color:#e8590c">NM-09</b>ADR 0005 is accepted</a></div><div class="nav-group"><div class="nav-head">rule-detection<span>1</span></div><a href="#RD-01" data-search="rd-01 engine priority and floor rules are pinned by tests"><b style="color:#3b5bdb">RD-01</b>Engine priority and floor rules are pinned by tests</a></div><div class="nav-group"><div class="nav-head">signed-releases<span>5</span></div><a href="#SR-01" data-search="sr-01 repo is on github as a public repo"><b style="color:#c2255c">SR-01</b>Repo is on GitHub as a public repo</a><a href="#SR-02" data-search="sr-02 signing credentials are in github secrets"><b style="color:#c2255c">SR-02</b>Signing credentials are in GitHub secrets</a><a href="#SR-03" data-search="sr-03 a tagged macos release is signed and notarized, or it fails"><b style="color:#c2255c">SR-03</b>A tagged macOS release is signed and notarized, or it fails</a><a href="#SR-04" data-search="sr-04 the linux release can be verified"><b style="color:#c2255c">SR-04</b>The Linux release can be verified</a><a href="#SR-05" data-search="sr-05 first signed release ships, and adr 0004 is accepted"><b style="color:#c2255c">SR-05</b>First signed release ships, and ADR 0004 is accepted</a></div><div class="nav-group"><div class="nav-head">store-key<span>2</span></div><a href="#SK-01" data-search="sk-01 the store key never orphans saved data, and is tested without a real keychain"><b style="color:#0b7285">SK-01</b>The store key never orphans saved data, and is tested without a real keychain</a><a href="#SK-02" data-search="sk-02 an unreadable store is never overwritten"><b style="color:#0b7285">SK-02</b>An unreadable store is never overwritten</a></div>
+<div class="nav-group"><div class="nav-head">Specs<span>5</span></div><a href="#spec-audit-chain" data-search=" audit log as an unkeyed sha-256 hash chain (adr 0003)">Audit log as an unkeyed SHA-256 hash chain (ADR 0003)</a><a href="#spec-ner-model" data-search=" a bundled ner model, run in rust (adr 0005)">A bundled NER Model, run in Rust (ADR 0005)</a><a href="#spec-rule-detection" data-search=" rule-based detection in the web view (adr 0001)">Rule-based detection in the web view (ADR 0001)</a><a href="#spec-signed-releases" data-search=" every release is signed (adr 0004)">Every release is signed (ADR 0004)</a><a href="#spec-store-key" data-search=" store key in the os keychain with a key-file fallback (adr 0002)">Store key in the OS keychain with a key-file fallback (ADR 0002)</a></div>
+<div class="nav-group"><div class="nav-head">Decisions (ADR)<span>5</span></div><a href="#adr-0001" data-search="0001 rule-based detection, in typescript, in the web view"><b style="color:#3b5bdb">0001</b>Rule-based detection, in TypeScript, in the web view</a><a href="#adr-0002" data-search="0002 store key in the os keychain, with a key-file fallback and optional encryption"><b style="color:#0b7285">0002</b>Store key in the OS keychain, with a key-file fallback and optional encryption</a><a href="#adr-0003" data-search="0003 audit log is an unkeyed sha-256 hash chain that &quot;delete all data&quot; can erase"><b style="color:#7048e8">0003</b>Audit log is an unkeyed SHA-256 hash chain that &quot;Delete all data&quot; can erase</a><a href="#adr-0004" data-search="0004 every release is signed: macos through developer id and notarization"><b style="color:#c2255c">0004</b>Every release is signed: macOS through Developer ID and notarization</a><a href="#adr-0005" data-search="0005 a bundled ner model, run in rust, chosen by a fixed test"><b style="color:#e8590c">0005</b>A bundled NER Model, run in Rust, chosen by a fixed test</a></div>
+<div class="nav-group"><div class="nav-head">Glossary<span>1</span></div><a href="#glossary" data-search=" pii guard studio">PII Guard Studio</a></div>
+</nav><main>
+<div class="stats">
+<div class="stat"><div class="n">5 <small>2 proposed</small></div><div class="l">Decisions (ADR)</div></div>
+<div class="stat"><div class="n">5</div><div class="l">Specs</div></div>
+<div class="stat"><div class="n">18 <small>/ 18 · 4 need a human</small></div><div class="l">Open tickets</div></div>
+<div class="stat"><div class="n"><a class="chip s-ready-for-agent" style="--c:#7048e8" href="#AC-01" title="Audit log tampering and erasure rules are pinned by tests · ready-for-agent">AC-01</a><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-01" title="The chosen Model holds up on text it was not tuned on · ready-for-agent">NM-01</a><a class="chip s-ready-for-agent" style="--c:#3b5bdb" href="#RD-01" title="Engine priority and floor rules are pinned by tests · ready-for-agent">RD-01</a><a class="chip s-needs-human" style="--c:#c2255c" href="#SR-01" title="Repo is on GitHub as a public repo · needs-human">SR-01</a><a class="chip s-ready-for-agent" style="--c:#0b7285" href="#SK-01" title="The store key never orphans saved data, and is tested without a real keychain · ready-for-agent">SK-01</a><a class="chip s-ready-for-agent" style="--c:#0b7285" href="#SK-02" title="An unreadable store is never overwritten · ready-for-agent">SK-02</a></div><div class="l">Ready to start now</div></div>
+</div>
+<section><h2 class="sec">ADR → Spec → Tickets</h2>
+<div class="legend"><span><i style="background:#2b8a3e"></i>ready-for-agent / accepted</span><span><i style="background:#d9480f"></i>needs-human / proposed</span><span><i style="background:#1971c2"></i>done</span><span>* no status line in the ADR; counted as accepted because the code follows it</span></div>
+<table class="overview"><thead><tr><th>Decision</th><th>Status</th><th>Spec</th><th>Tickets</th><th>Progress</th></tr></thead><tbody><tr style="--c:#3b5bdb">
+<td><a class="adr" href="#adr-0001">ADR 0001</a><div>Rule-based detection, in TypeScript, in the web view</div></td>
+<td><span class="pill st s-accepted" title="No status line in the ADR; it describes code that is in use">accepted</span><sup title="No status line in the ADR">*</sup></td>
+<td><a href="#spec-rule-detection">Rule-based detection in the web view (ADR 0001)</a><br><span class="pill st s-ready-for-agent">ready-for-agent</span></td>
+<td><a class="chip s-ready-for-agent" style="--c:#3b5bdb" href="#RD-01" title="Engine priority and floor rules are pinned by tests · ready-for-agent">RD-01</a></td>
+<td>0/1 tickets<br><span class="muted">0/5 criteria</span></td></tr><tr style="--c:#0b7285">
+<td><a class="adr" href="#adr-0002">ADR 0002</a><div>Store key in the OS keychain, with a key-file fallback and optional encryption</div></td>
+<td><span class="pill st s-accepted" title="No status line in the ADR; it describes code that is in use">accepted</span><sup title="No status line in the ADR">*</sup></td>
+<td><a href="#spec-store-key">Store key in the OS keychain with a key-file fallback (ADR 0002)</a><br><span class="pill st s-ready-for-agent">ready-for-agent</span></td>
+<td><a class="chip s-ready-for-agent" style="--c:#0b7285" href="#SK-01" title="The store key never orphans saved data, and is tested without a real keychain · ready-for-agent">SK-01</a><a class="chip s-ready-for-agent" style="--c:#0b7285" href="#SK-02" title="An unreadable store is never overwritten · ready-for-agent">SK-02</a></td>
+<td>0/2 tickets<br><span class="muted">4/8 criteria</span></td></tr><tr style="--c:#7048e8">
+<td><a class="adr" href="#adr-0003">ADR 0003</a><div>Audit log is an unkeyed SHA-256 hash chain that &quot;Delete all data&quot; can erase</div></td>
+<td><span class="pill st s-accepted" title="No status line in the ADR; it describes code that is in use">accepted</span><sup title="No status line in the ADR">*</sup></td>
+<td><a href="#spec-audit-chain">Audit log as an unkeyed SHA-256 hash chain (ADR 0003)</a><br><span class="pill st s-ready-for-agent">ready-for-agent</span></td>
+<td><a class="chip s-ready-for-agent" style="--c:#7048e8" href="#AC-01" title="Audit log tampering and erasure rules are pinned by tests · ready-for-agent">AC-01</a></td>
+<td>0/1 tickets<br><span class="muted">0/5 criteria</span></td></tr><tr style="--c:#c2255c">
+<td><a class="adr" href="#adr-0004">ADR 0004</a><div>Every release is signed: macOS through Developer ID and notarization</div></td>
+<td><span class="pill st s-proposed">proposed</span></td>
+<td><a href="#spec-signed-releases">Every release is signed (ADR 0004)</a><br><span class="pill st s-ready-for-agent">ready-for-agent</span></td>
+<td><a class="chip s-needs-human" style="--c:#c2255c" href="#SR-01" title="Repo is on GitHub as a public repo · needs-human">SR-01</a><a class="chip s-needs-human" style="--c:#c2255c" href="#SR-02" title="Signing credentials are in GitHub secrets · needs-human">SR-02</a><a class="chip s-ready-for-agent" style="--c:#c2255c" href="#SR-03" title="A tagged macOS release is signed and notarized, or it fails · ready-for-agent">SR-03</a><a class="chip s-ready-for-agent" style="--c:#c2255c" href="#SR-04" title="The Linux release can be verified · ready-for-agent">SR-04</a><a class="chip s-needs-human" style="--c:#c2255c" href="#SR-05" title="First signed release ships, and ADR 0004 is accepted · needs-human">SR-05</a></td>
+<td>0/5 tickets<br><span class="muted">0/28 criteria</span></td></tr><tr style="--c:#e8590c">
+<td><a class="adr" href="#adr-0005">ADR 0005</a><div>A bundled NER Model, run in Rust, chosen by a fixed test</div></td>
+<td><span class="pill st s-proposed">proposed</span></td>
+<td><a href="#spec-ner-model">A bundled NER Model, run in Rust (ADR 0005)</a><br><span class="pill st s-ready-for-agent">ready-for-agent</span></td>
+<td><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-01" title="The chosen Model holds up on text it was not tuned on · ready-for-agent">NM-01</a><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-02" title="&quot;Mask text&quot; finds a bare name with the bundled Model · ready-for-agent">NM-02</a><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-03" title="Long texts are fully checked by the Model · ready-for-agent">NM-03</a><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-04" title="When the Model can't run, masking still works and says so · ready-for-agent">NM-04</a><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-05" title="Copy and the clipboard hotkey use the Model, and stale results are marked · ready-for-agent">NM-05</a><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-06" title="Each Profile can turn the Model on or off · ready-for-agent">NM-06</a><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-07" title="People can see which Model the app uses · ready-for-agent">NM-07</a><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-08" title="Release builds carry the Model and stay within size · ready-for-agent">NM-08</a><a class="chip s-needs-human" style="--c:#e8590c" href="#NM-09" title="ADR 0005 is accepted · needs-human">NM-09</a></td>
+<td>0/9 tickets<br><span class="muted">0/40 criteria</span></td></tr></tbody></table></section>
+<section><h2 class="sec">Roadmap</h2>
+<div class="legend"><span>Each step starts once the tickets it depends on are done. Card colour = ADR, left edge = status. 86 acceptance criteria in total.</span></div>
+<div class="board"><div class="wave"><div class="wave-head">Step 1<span>6 tickets · parallel</span></div><a class="card s-ready-for-agent" href="#AC-01" style="--c:#7048e8"><div class="card-top"><span class="id">AC-01</span><span class="ac">0/5</span></div><div class="card-title">Audit log tampering and erasure rules are pinned by tests</div><div class="card-st">ready-for-agent</div></a><a class="card s-ready-for-agent" href="#NM-01" style="--c:#e8590c"><div class="card-top"><span class="id">NM-01</span><span class="ac">0/5</span></div><div class="card-title">The chosen Model holds up on text it was not tuned on</div><div class="card-st">ready-for-agent</div></a><a class="card s-ready-for-agent" href="#RD-01" style="--c:#3b5bdb"><div class="card-top"><span class="id">RD-01</span><span class="ac">0/5</span></div><div class="card-title">Engine priority and floor rules are pinned by tests</div><div class="card-st">ready-for-agent</div></a><a class="card s-needs-human" href="#SR-01" style="--c:#c2255c"><div class="card-top"><span class="id">SR-01</span><span class="ac">0/5</span></div><div class="card-title">Repo is on GitHub as a public repo</div><div class="card-st">needs-human</div></a><a class="card s-ready-for-agent" href="#SK-01" style="--c:#0b7285"><div class="card-top"><span class="id">SK-01</span><span class="ac">4/5</span></div><div class="card-title">The store key never orphans saved data, and is tested without a real keychain</div><div class="card-st">ready-for-agent</div></a><a class="card s-ready-for-agent" href="#SK-02" style="--c:#0b7285"><div class="card-top"><span class="id">SK-02</span><span class="ac">0/3</span></div><div class="card-title">An unreadable store is never overwritten</div><div class="card-st">ready-for-agent</div></a></div><div class="wave"><div class="wave-head">Step 2<span>5 tickets · parallel</span></div><a class="card s-ready-for-agent" href="#NM-02" style="--c:#e8590c"><div class="card-top"><span class="id">NM-02</span><span class="ac">0/8</span></div><div class="card-title">&quot;Mask text&quot; finds a bare name with the bundled Model</div><div class="card-st">ready-for-agent</div></a><a class="card s-ready-for-agent" href="#NM-07" style="--c:#e8590c"><div class="card-top"><span class="id">NM-07</span><span class="ac">0/4</span></div><div class="card-title">People can see which Model the app uses</div><div class="card-st">ready-for-agent</div></a><a class="card s-needs-human" href="#SR-02" style="--c:#c2255c"><div class="card-top"><span class="id">SR-02</span><span class="ac">0/6</span></div><div class="card-title">Signing credentials are in GitHub secrets</div><div class="card-st">needs-human</div></a><a class="card s-ready-for-agent" href="#SR-03" style="--c:#c2255c"><div class="card-top"><span class="id">SR-03</span><span class="ac">0/6</span></div><div class="card-title">A tagged macOS release is signed and notarized, or it fails</div><div class="card-st">ready-for-agent</div></a><a class="card s-ready-for-agent" href="#SR-04" style="--c:#c2255c"><div class="card-top"><span class="id">SR-04</span><span class="ac">0/5</span></div><div class="card-title">The Linux release can be verified</div><div class="card-st">ready-for-agent</div></a></div><div class="wave"><div class="wave-head">Step 3<span>6 tickets · parallel</span></div><a class="card s-ready-for-agent" href="#NM-03" style="--c:#e8590c"><div class="card-top"><span class="id">NM-03</span><span class="ac">0/3</span></div><div class="card-title">Long texts are fully checked by the Model</div><div class="card-st">ready-for-agent</div></a><a class="card s-ready-for-agent" href="#NM-04" style="--c:#e8590c"><div class="card-top"><span class="id">NM-04</span><span class="ac">0/4</span></div><div class="card-title">When the Model can't run, masking still works and says so</div><div class="card-st">ready-for-agent</div></a><a class="card s-ready-for-agent" href="#NM-05" style="--c:#e8590c"><div class="card-top"><span class="id">NM-05</span><span class="ac">0/4</span></div><div class="card-title">Copy and the clipboard hotkey use the Model, and stale results are marked</div><div class="card-st">ready-for-agent</div></a><a class="card s-ready-for-agent" href="#NM-06" style="--c:#e8590c"><div class="card-top"><span class="id">NM-06</span><span class="ac">0/4</span></div><div class="card-title">Each Profile can turn the Model on or off</div><div class="card-st">ready-for-agent</div></a><a class="card s-ready-for-agent" href="#NM-08" style="--c:#e8590c"><div class="card-top"><span class="id">NM-08</span><span class="ac">0/4</span></div><div class="card-title">Release builds carry the Model and stay within size</div><div class="card-st">ready-for-agent</div></a><a class="card s-needs-human" href="#SR-05" style="--c:#c2255c"><div class="card-top"><span class="id">SR-05</span><span class="ac">0/6</span></div><div class="card-title">First signed release ships, and ADR 0004 is accepted</div><div class="card-st">needs-human</div></a></div><div class="wave"><div class="wave-head">Step 4<span>1 ticket</span></div><a class="card s-needs-human" href="#NM-09" style="--c:#e8590c"><div class="card-top"><span class="id">NM-09</span><span class="ac">0/4</span></div><div class="card-title">ADR 0005 is accepted</div><div class="card-st">needs-human</div></a></div></div></section>
+<section><h2 class="sec">Tickets</h2><article id="AC-01" style="--c:#7048e8">
+<header><span class="id">AC-01</span><span class="pill st s-ready-for-agent">ready-for-agent</span><a class="pill" href="#adr-0003">ADR 0003</a><a class="pill" href="#spec-audit-chain">audit-chain</a><span class="pill">Step 1</span><span class="pill now">Can start now</span></header>
+<h2>Audit log tampering and erasure rules are pinned by tests</h2>
+<dl class="meta"><div><dt>Blocked by</dt><dd><span class="muted">None, can start now</span></dd></div>
+<div><dt>Blocks</dt><dd><span class="muted">Nothing</span></dd></div>
+<div><dt>Acceptance</dt><dd>0 of 5 done</dd></div></dl>
+
+<div class="prose"><p><strong>What to build:</strong> the promises ADR 0003 makes about the Audit log are checked by store tests: any edit or removal is reported at the first broken entry, auto-delete never touches the log, &quot;Delete all data&quot; starts a fresh chain, and the log never holds scanned text. Tests only. If a test fails, that's a bug to report, not something to rewrite the test around.</p>
+<ul>
+<li class="check"><span class="box"></span><span>Removing an entry from the middle of the chain is reported at that entry</span>
+</li>
+<li class="check"><span class="box"></span><span>One looped test edits each field shown on the Audit screen (time, user, action, detail, Profile, Entity count, output hash) and checks that each edit breaks verification</span>
+</li>
+<li class="check"><span class="box"></span><span>Auto-delete removes old Scans but leaves every earlier Audit log entry unchanged, adds its own entry, and the chain still verifies</span>
+</li>
+<li class="check"><span class="box"></span><span>After &quot;Delete all data&quot;, the log holds exactly one <code>data_deleted</code> entry chained from the genesis hash, and it verifies</span>
+</li>
+<li class="check"><span class="box"></span><span>After masking and copying a text containing a known email address, no Audit log entry contains that address</span>
+</li></ul>
+<p>The existing tests &quot;reports the first edited entry&quot; and &quot;removes old scans and their vault entries&quot; stay; new cases go next to them.</p></div><footer>.scratch/audit-chain/issues/01-tamper-and-erasure-pinned.md</footer></article><article id="NM-01" style="--c:#e8590c">
+<header><span class="id">NM-01</span><span class="pill st s-ready-for-agent">ready-for-agent</span><a class="pill" href="#adr-0005">ADR 0005</a><a class="pill" href="#spec-ner-model">ner-model</a><span class="pill">Step 1</span><span class="pill now">Can start now</span></header>
+<h2>The chosen Model holds up on text it was not tuned on</h2>
+<dl class="meta"><div><dt>Blocked by</dt><dd><span class="muted">None, can start now</span></dd></div>
+<div><dt>Blocks</dt><dd><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-02" title="&quot;Mask text&quot; finds a bare name with the bundled Model · ready-for-agent">NM-02</a><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-07" title="People can see which Model the app uses · ready-for-agent">NM-07</a><a class="chip s-needs-human" style="--c:#e8590c" href="#NM-09" title="ADR 0005 is accepted · needs-human">NM-09</a></dd></div>
+<div><dt>Acceptance</dt><dd>0 of 5 done</dd></div></dl>
+<div class="callout"><strong>ready-for-agent</strong> the owner's private texts are an optional extra step for the owner</div>
+<div class="prose"><p><strong>What to build:</strong> confidence that GLiNER multi with TinySegmenter, at the converted floors, is still good enough on sentences that played no part in choosing it, before any Rust work starts. ADR 0005 makes this a condition of acceptance; doing it first avoids building on a choice that falls apart.</p>
+<ul>
+<li class="check"><span class="box"></span><span>About 60 new sentences (20 English, 20 Japanese, 20 mixed), written like support emails and chat, in the same marked format and kept apart from the 150 tuning sentences</span>
+</li>
+<li class="check"><span class="box"></span><span>The scorer reports the tuning set and the new set separately, at the converted floors</span>
+</li>
+<li class="check"><span class="box"></span><span>Japanese name recall on the new set is at or above about 85%, or the result is written into ADR 0005 and the owner decides what happens next</span>
+</li>
+<li class="check"><span class="box"></span><span>The tokenizer warning GLiNER prints on load (&quot;incorrect regex pattern&quot;) is explained, and either fixed or shown not to change results</span>
+</li>
+<li class="check"><span class="box"></span><span>A git-ignored folder for the owner's own texts exists and the scorer can run on it, printing numbers only, never the texts</span>
+</li></ul></div><footer>.scratch/ner-model/issues/01-holdout-check.md</footer></article><article id="NM-02" style="--c:#e8590c">
+<header><span class="id">NM-02</span><span class="pill st s-ready-for-agent">ready-for-agent</span><a class="pill" href="#adr-0005">ADR 0005</a><a class="pill" href="#spec-ner-model">ner-model</a><span class="pill">Step 2</span></header>
+<h2>&quot;Mask text&quot; finds a bare name with the bundled Model</h2>
+<dl class="meta"><div><dt>Blocked by</dt><dd><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-01" title="The chosen Model holds up on text it was not tuned on · ready-for-agent">NM-01</a></dd></div>
+<div><dt>Blocks</dt><dd><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-03" title="Long texts are fully checked by the Model · ready-for-agent">NM-03</a><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-04" title="When the Model can't run, masking still works and says so · ready-for-agent">NM-04</a><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-05" title="Copy and the clipboard hotkey use the Model, and stale results are marked · ready-for-agent">NM-05</a><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-06" title="Each Profile can turn the Model on or off · ready-for-agent">NM-06</a><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-08" title="Release builds carry the Model and stay within size · ready-for-agent">NM-08</a></dd></div>
+<div><dt>Acceptance</dt><dd>0 of 8 done</dd></div></dl>
+
+<div class="prose"><p><strong>What to build:</strong> the tracer bullet. In the desktop app with the GDPR Profile, typing &quot;Please ask Tanaka to send the file.&quot; or &quot;佐藤が来週大阪に行きます。&quot; and pressing Mask text masks the name (and the place), offline, with the Model shipped inside the app and run in Rust. Live highlighting keeps running Rules only.</p>
+<ul>
+<li class="check"><span class="box"></span><span>The int8 GLiNER multi model and its tokenizer are bundled with the app; nothing is downloaded at run time and the app still has no network permission</span>
+</li>
+<li class="check"><span class="box"></span><span>Rust returns spans (start, end, type, raw score) in UTF-16 offsets of the scanned text, using TinySegmenter to split Japanese into words. Check first whether an existing GLiNER crate can take pre-split words; otherwise port the span decoding</span>
+</li>
+<li class="check"><span class="box"></span><span>Model scores are converted before they meet the Threshold (raw 0.5 → 0.7, 1.0 → 1.0, linear; lower scores scaled down), and the default floors are 0.7 for Name and 0.76 for Organization and Location</span>
+</li>
+<li class="check"><span class="box"></span><span>Rules still win every overlap, and a bare &quot;Tanaka&quot; later in the text joins the same Label token as &quot;Kenji Tanaka&quot; found by the Model</span>
+</li>
+<li class="check"><span class="box"></span><span>Mask text shows a busy state while the Model runs and never freezes the window</span>
+</li>
+<li class="check"><span class="box"></span><span>Running the 150 test sentences through the Rust path gives the same scores as the Python test (within 1 point), so the shipped build is the one that was measured</span>
+</li>
+<li class="check"><span class="box"></span><span>Each Detection from the Model shows &quot;Model&quot; as its source in Review</span>
+</li>
+<li class="check"><span class="box"></span><span>The app's minimum macOS version is 13.4, as ONNX Runtime requires</span>
+</li></ul></div><footer>.scratch/ner-model/issues/02-mask-finds-bare-names.md</footer></article><article id="NM-03" style="--c:#e8590c">
+<header><span class="id">NM-03</span><span class="pill st s-ready-for-agent">ready-for-agent</span><a class="pill" href="#adr-0005">ADR 0005</a><a class="pill" href="#spec-ner-model">ner-model</a><span class="pill">Step 3</span></header>
+<h2>Long texts are fully checked by the Model</h2>
+<dl class="meta"><div><dt>Blocked by</dt><dd><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-02" title="&quot;Mask text&quot; finds a bare name with the bundled Model · ready-for-agent">NM-02</a></dd></div>
+<div><dt>Blocks</dt><dd><a class="chip s-needs-human" style="--c:#e8590c" href="#NM-09" title="ADR 0005 is accepted · needs-human">NM-09</a></dd></div>
+<div><dt>Acceptance</dt><dd>0 of 3 done</dd></div></dl>
+
+<div class="prose"><p><strong>What to build:</strong> a long email or document (10,000+ characters, Japanese or English) gets the Model on all of it, not just the start. GLiNER reads a limited number of words at a time, so text has to be checked in overlapping windows without losing or doubling names at the joins.</p>
+<ul>
+<li class="check"><span class="box"></span><span>A name placed only in the last paragraph of a 10,000-character text is masked</span>
+</li>
+<li class="check"><span class="box"></span><span>A name that straddles a window boundary is found once, whole</span>
+</li>
+<li class="check"><span class="box"></span><span>Time per 2,000 characters stays under 1 s on the owner's Mac for a 20,000-character text</span>
+</li></ul></div><footer>.scratch/ner-model/issues/03-long-texts.md</footer></article><article id="NM-04" style="--c:#e8590c">
+<header><span class="id">NM-04</span><span class="pill st s-ready-for-agent">ready-for-agent</span><a class="pill" href="#adr-0005">ADR 0005</a><a class="pill" href="#spec-ner-model">ner-model</a><span class="pill">Step 3</span></header>
+<h2>When the Model can't run, masking still works and says so</h2>
+<dl class="meta"><div><dt>Blocked by</dt><dd><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-02" title="&quot;Mask text&quot; finds a bare name with the bundled Model · ready-for-agent">NM-02</a></dd></div>
+<div><dt>Blocks</dt><dd><a class="chip s-needs-human" style="--c:#e8590c" href="#NM-09" title="ADR 0005 is accepted · needs-human">NM-09</a></dd></div>
+<div><dt>Acceptance</dt><dd>0 of 4 done</dd></div></dl>
+
+<div class="prose"><p><strong>What to build:</strong> if the Model file is missing or damaged, or inference fails, Mask text still masks with Rules and the result clearly says names, organizations and places may be missed. A silent fallback would let someone share text they believe is covered.</p>
+<ul>
+<li class="check"><span class="box"></span><span>With the Model file removed, Mask text completes with Rules-only Detections and a visible warning on the result</span>
+</li>
+<li class="check"><span class="box"></span><span>The warning is written to the Audit log once per session, not on every Scan</span>
+</li>
+<li class="check"><span class="box"></span><span>Copy and the clipboard hotkey show the same warning in their toast</span>
+</li>
+<li class="check"><span class="box"></span><span>No crash and no lost text in any failure case</span>
+</li></ul></div><footer>.scratch/ner-model/issues/04-model-failure-is-visible.md</footer></article><article id="NM-05" style="--c:#e8590c">
+<header><span class="id">NM-05</span><span class="pill st s-ready-for-agent">ready-for-agent</span><a class="pill" href="#adr-0005">ADR 0005</a><a class="pill" href="#spec-ner-model">ner-model</a><span class="pill">Step 3</span></header>
+<h2>Copy and the clipboard hotkey use the Model, and stale results are marked</h2>
+<dl class="meta"><div><dt>Blocked by</dt><dd><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-02" title="&quot;Mask text&quot; finds a bare name with the bundled Model · ready-for-agent">NM-02</a></dd></div>
+<div><dt>Blocks</dt><dd><a class="chip s-needs-human" style="--c:#e8590c" href="#NM-09" title="ADR 0005 is accepted · needs-human">NM-09</a></dd></div>
+<div><dt>Acceptance</dt><dd>0 of 4 done</dd></div></dl>
+
+<div class="prose"><p><strong>What to build:</strong> copying masked text and pressing ⌘⇧M both run the Model when the active Profile has it on, so copied text is never checked by Rules alone. After an edit, the result card shows a &quot;Model not run since last edit&quot; pill until Mask, copy or the hotkey runs it again.</p>
+<ul>
+<li class="check"><span class="box"></span><span>Typing a bare name and pressing Copy masked (without Mask text) puts the masked name on the clipboard</span>
+</li>
+<li class="check"><span class="box"></span><span>⌘⇧M on clipboard text containing a bare name returns it masked; the toast appears only after the Model has finished</span>
+</li>
+<li class="check"><span class="box"></span><span>Editing the text after a Model run shows the pill; Mask text clears it</span>
+</li>
+<li class="check"><span class="box"></span><span>Profiles with the Model off never show the pill and never wait for the Model</span>
+</li></ul></div><footer>.scratch/ner-model/issues/05-copy-hotkey-and-stale-pill.md</footer></article><article id="NM-06" style="--c:#e8590c">
+<header><span class="id">NM-06</span><span class="pill st s-ready-for-agent">ready-for-agent</span><a class="pill" href="#adr-0005">ADR 0005</a><a class="pill" href="#spec-ner-model">ner-model</a><span class="pill">Step 3</span></header>
+<h2>Each Profile can turn the Model on or off</h2>
+<dl class="meta"><div><dt>Blocked by</dt><dd><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-02" title="&quot;Mask text&quot; finds a bare name with the bundled Model · ready-for-agent">NM-02</a></dd></div>
+<div><dt>Blocks</dt><dd><a class="chip s-needs-human" style="--c:#e8590c" href="#NM-09" title="ADR 0005 is accepted · needs-human">NM-09</a></dd></div>
+<div><dt>Acceptance</dt><dd>0 of 4 done</dd></div></dl>
+
+<div class="prose"><p><strong>What to build:</strong> in Rules, each Profile has a &quot;Use Model&quot; switch, and Organization and Location appear as types with their own Minimum confidence and Replacement style. GDPR and HIPAA have it on; PCI DSS and Internal sharing off. Imported Profiles without the setting default to off.</p>
+<ul>
+<li class="check"><span class="box"></span><span>Turning the switch off makes Mask text skip the Model entirely (no wait, no Model Detections)</span>
+</li>
+<li class="check"><span class="box"></span><span>Organization and Location rows show in Rules and their settings change the output</span>
+</li>
+<li class="check"><span class="box"></span><span>Exported Profiles include the switch; importing one without it gives off; existing saved Profiles keep working after the update</span>
+</li>
+<li class="check"><span class="box"></span><span>Fake replacement gives a made-up organization or place in the text's language</span>
+</li></ul></div><footer>.scratch/ner-model/issues/06-profile-model-switch.md</footer></article><article id="NM-07" style="--c:#e8590c">
+<header><span class="id">NM-07</span><span class="pill st s-ready-for-agent">ready-for-agent</span><a class="pill" href="#adr-0005">ADR 0005</a><a class="pill" href="#spec-ner-model">ner-model</a><span class="pill">Step 2</span></header>
+<h2>People can see which Model the app uses</h2>
+<dl class="meta"><div><dt>Blocked by</dt><dd><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-01" title="The chosen Model holds up on text it was not tuned on · ready-for-agent">NM-01</a></dd></div>
+<div><dt>Blocks</dt><dd><a class="chip s-needs-human" style="--c:#e8590c" href="#NM-09" title="ADR 0005 is accepted · needs-human">NM-09</a></dd></div>
+<div><dt>Acceptance</dt><dd>0 of 4 done</dd></div></dl>
+
+<div class="prose"><p><strong>What to build:</strong> the README has a &quot;Detection models&quot; table and Settings has an &quot;About detection&quot; row, both giving the Model's name, source link, licence, size and languages, plus the word splitter and ONNX Runtime. The licence texts ship inside the app.</p>
+<ul>
+<li class="check"><span class="box"></span><span>README table: GLiNER multi v2.1 (Apache-2.0), TinySegmenter (MIT), ONNX Runtime (MIT), with links, sizes, languages and the test results from ADR 0005</span>
+</li>
+<li class="check"><span class="box"></span><span>Settings shows the same facts in English and Japanese, readable offline</span>
+</li>
+<li class="check"><span class="box"></span><span>The installed app contains the licence text of each bundled component</span>
+</li>
+<li class="check"><span class="box"></span><span>The README states the installer size and that macOS 13.4 or later is required</span>
+</li></ul></div><footer>.scratch/ner-model/issues/07-model-disclosure.md</footer></article><article id="NM-08" style="--c:#e8590c">
+<header><span class="id">NM-08</span><span class="pill st s-ready-for-agent">ready-for-agent</span><a class="pill" href="#adr-0005">ADR 0005</a><a class="pill" href="#spec-ner-model">ner-model</a><span class="pill">Step 3</span></header>
+<h2>Release builds carry the Model and stay within size</h2>
+<dl class="meta"><div><dt>Blocked by</dt><dd><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-02" title="&quot;Mask text&quot; finds a bare name with the bundled Model · ready-for-agent">NM-02</a><div class="muted">Works alongside signed-releases ticket 03, which owns signing.</div></dd></div>
+<div><dt>Blocks</dt><dd><a class="chip s-needs-human" style="--c:#e8590c" href="#NM-09" title="ADR 0005 is accepted · needs-human">NM-09</a></dd></div>
+<div><dt>Acceptance</dt><dd>0 of 4 done</dd></div></dl>
+
+<div class="prose"><p><strong>What to build:</strong> release builds for macOS (universal) and Linux include the Model, run it from the installed location, and fail the build if the download grows past 400 MB.</p>
+<ul>
+<li class="check"><span class="box"></span><span>An installed release build (not a dev build) masks a bare name on both macOS and Linux</span>
+</li>
+<li class="check"><span class="box"></span><span>The release workflow fails when an installer is larger than 400 MB</span>
+</li>
+<li class="check"><span class="box"></span><span>The Model and ONNX Runtime are signed as part of the macOS app, so notarization still passes</span>
+</li>
+<li class="check"><span class="box"></span><span>The Model file is not committed to the repository; the build fetches it from a pinned revision and checks its SHA-256</span>
+</li></ul></div><footer>.scratch/ner-model/issues/08-release-carries-model.md</footer></article><article id="NM-09" style="--c:#e8590c">
+<header><span class="id">NM-09</span><span class="pill st s-needs-human">needs-human</span><a class="pill" href="#adr-0005">ADR 0005</a><a class="pill" href="#spec-ner-model">ner-model</a><span class="pill">Step 4</span></header>
+<h2>ADR 0005 is accepted</h2>
+<dl class="meta"><div><dt>Blocked by</dt><dd><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-01" title="The chosen Model holds up on text it was not tuned on · ready-for-agent">NM-01</a><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-03" title="Long texts are fully checked by the Model · ready-for-agent">NM-03</a><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-04" title="When the Model can't run, masking still works and says so · ready-for-agent">NM-04</a><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-05" title="Copy and the clipboard hotkey use the Model, and stale results are marked · ready-for-agent">NM-05</a><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-06" title="Each Profile can turn the Model on or off · ready-for-agent">NM-06</a><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-07" title="People can see which Model the app uses · ready-for-agent">NM-07</a><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-08" title="Release builds carry the Model and stay within size · ready-for-agent">NM-08</a></dd></div>
+<div><dt>Blocks</dt><dd><span class="muted">Nothing</span></dd></div>
+<div><dt>Acceptance</dt><dd>0 of 4 done</dd></div></dl>
+<div class="callout"><strong>needs-human</strong> the owner accepts the decision</div>
+<div class="prose"><p><strong>What to build:</strong> the decision record matches what shipped. ADR 0005 becomes accepted, ADR 0001 is marked as superseded in part, and the test set is kept as a regression gate.</p>
+<ul>
+<li class="check"><span class="box"></span><span>ADR 0005's conditions are met and its numbers are updated from the shipped build</span>
+</li>
+<li class="check"><span class="box"></span><span>ADR 0001 gets <code>status: superseded in part by 0005</code></span>
+</li>
+<li class="check"><span class="box"></span><span>Running the scorer against the shipped build is a documented step before any Model or word-splitter change</span>
+</li>
+<li class="check"><span class="box"></span><span>The glossary's Rule, Model, Organization and Location entries still match the app</span>
+</li></ul></div><footer>.scratch/ner-model/issues/09-accept-adr-0005.md</footer></article><article id="RD-01" style="--c:#3b5bdb">
+<header><span class="id">RD-01</span><span class="pill st s-ready-for-agent">ready-for-agent</span><a class="pill" href="#adr-0001">ADR 0001</a><a class="pill" href="#spec-rule-detection">rule-detection</a><span class="pill">Step 1</span><span class="pill now">Can start now</span></header>
+<h2>Engine priority and floor rules are pinned by tests</h2>
+<dl class="meta"><div><dt>Blocked by</dt><dd><span class="muted">None, can start now</span></dd></div>
+<div><dt>Blocks</dt><dd><span class="muted">Nothing</span></dd></div>
+<div><dt>Acceptance</dt><dd>0 of 5 done</dd></div></dl>
+
+<div class="prose"><p><strong>What to build:</strong> the order that settles overlaps, and the Threshold floor, are checked by engine tests, so a reordered Rule or a loosened floor fails CI instead of silently changing what gets masked (ADR 0001: &quot;Rule order is behaviour&quot;). Tests only: no engine change is expected. If a test fails, that's a bug to report, not something to rewrite the test around.</p>
+<ul>
+<li class="check"><span class="box"></span><span>An always-mask word overlapping a custom-pattern match is masked as the always-mask Detection, and a custom pattern overlapping an email wins over the Email Rule</span>
+</li>
+<li class="check"><span class="box"></span><span>A type whose Minimum confidence is below the Threshold is still held to the Threshold (a Detection between the two is left as is)</span>
+</li>
+<li class="check"><span class="box"></span><span>A Profile with a broken custom pattern regex still masks everything else in the Scan</span>
+</li>
+<li class="check"><span class="box"></span><span>The never-mask list removes a Detection fully inside an allowed phrase, and keeps one that only partly overlaps it</span>
+</li>
+<li class="check"><span class="box"></span><span>All tests go through the engine's detect-and-mask entry and assert on Detections or masked text, never on individual Rules</span>
+</li></ul>
+<p>The &quot;Model span loses an overlap to a Rule&quot; case belongs to ner-model ticket 02, not here.</p></div><footer>.scratch/rule-detection/issues/01-engine-priority-pinned.md</footer></article><article id="SR-01" style="--c:#c2255c">
+<header><span class="id">SR-01</span><span class="pill st s-needs-human">needs-human</span><a class="pill" href="#adr-0004">ADR 0004</a><a class="pill" href="#spec-signed-releases">signed-releases</a><span class="pill">Step 1</span><span class="pill now">Can start now</span></header>
+<h2>Repo is on GitHub as a public repo</h2>
+<dl class="meta"><div><dt>Blocked by</dt><dd><span class="muted">None, can start now</span></dd></div>
+<div><dt>Blocks</dt><dd><a class="chip s-needs-human" style="--c:#c2255c" href="#SR-02" title="Signing credentials are in GitHub secrets · needs-human">SR-02</a><a class="chip s-ready-for-agent" style="--c:#c2255c" href="#SR-03" title="A tagged macOS release is signed and notarized, or it fails · ready-for-agent">SR-03</a><a class="chip s-ready-for-agent" style="--c:#c2255c" href="#SR-04" title="The Linux release can be verified · ready-for-agent">SR-04</a></dd></div>
+<div><dt>Acceptance</dt><dd>0 of 5 done</dd></div></dl>
+<div class="callout"><strong>needs-human</strong> creating and publishing a repository is an outward action the owner takes</div>
+<div class="prose"><p><strong>What to build:</strong> the project lives in a public GitHub repository, so release workflows can run and Linux artifact attestations work (ADR 0004 requires a public repo for them). Today the folder is not a git repository and has no remote.</p>
+<ul>
+<li class="check"><span class="box"></span><span>The folder is a git repository with an initial commit</span>
+</li>
+<li class="check"><span class="box"></span><span>Ignored and never committed: dependencies, build output (web and Rust), local Claude settings, the tokensave index, Model downloads and test output, and any private test texts</span>
+</li>
+<li class="check"><span class="box"></span><span>Nothing in the first commit is a secret or personal data (no <code>.p12</code>, <code>.p8</code>, key files, store files, or real customer text)</span>
+</li>
+<li class="check"><span class="box"></span><span>The repository is public on GitHub and the existing build workflow shows up under Actions</span>
+</li>
+<li class="check"><span class="box"></span><span>The README's links point to the real repository</span>
+</li></ul></div><footer>.scratch/signed-releases/issues/01-repo-on-github-public.md</footer></article><article id="SR-02" style="--c:#c2255c">
+<header><span class="id">SR-02</span><span class="pill st s-needs-human">needs-human</span><a class="pill" href="#adr-0004">ADR 0004</a><a class="pill" href="#spec-signed-releases">signed-releases</a><span class="pill">Step 2</span></header>
+<h2>Signing credentials are in GitHub secrets</h2>
+<dl class="meta"><div><dt>Blocked by</dt><dd><a class="chip s-needs-human" style="--c:#c2255c" href="#SR-01" title="Repo is on GitHub as a public repo · needs-human">SR-01</a></dd></div>
+<div><dt>Blocks</dt><dd><a class="chip s-needs-human" style="--c:#c2255c" href="#SR-05" title="First signed release ships, and ADR 0004 is accepted · needs-human">SR-05</a></dd></div>
+<div><dt>Acceptance</dt><dd>0 of 6 done</dd></div></dl>
+<div class="callout"><strong>needs-human</strong> requires the owner's Apple Developer account</div>
+<div class="prose"><p><strong>What to build:</strong> the repository holds everything CI needs to sign and notarize macOS builds, under the names ticket 03 reads. The credential files themselves exist only on the owner's machine and in GitHub secrets.</p>
+<ul>
+<li class="check"><span class="box"></span><span>Apple Developer Program membership (Individual) is active</span>
+</li>
+<li class="check"><span class="box"></span><span>A <strong>Developer ID Application</strong> certificate is created and exported as a password-protected <code>.p12</code></span>
+</li>
+<li class="check"><span class="box"></span><span>An App Store Connect API key with the Developer role is created, and its <code>.p8</code> downloaded</span>
+</li>
+<li class="check"><span class="box"></span><span>These repository secrets exist: <code>APPLE_CERTIFICATE</code> (the <code>.p12</code>, base64), <code>APPLE_CERTIFICATE_PASSWORD</code>, <code>APPLE_SIGNING_IDENTITY</code> (for example <code>Developer ID Application: Name (TEAMID)</code>), <code>APPLE_API_KEY</code> (key ID), <code>APPLE_API_ISSUER</code> (issuer ID), <code>APPLE_API_PRIVATE_KEY</code> (the <code>.p8</code> contents)</span>
+</li>
+<li class="check"><span class="box"></span><span>The <code>.p12</code> and <code>.p8</code> are stored somewhere safe outside the repository, and neither file is in git history</span>
+</li>
+<li class="check"><span class="box"></span><span>The Team ID is written down: changing it later gives every user a Keychain prompt (ADR 0004)</span>
+</li></ul></div><footer>.scratch/signed-releases/issues/02-signing-credentials-in-secrets.md</footer></article><article id="SR-03" style="--c:#c2255c">
+<header><span class="id">SR-03</span><span class="pill st s-ready-for-agent">ready-for-agent</span><a class="pill" href="#adr-0004">ADR 0004</a><a class="pill" href="#spec-signed-releases">signed-releases</a><span class="pill">Step 2</span></header>
+<h2>A tagged macOS release is signed and notarized, or it fails</h2>
+<dl class="meta"><div><dt>Blocked by</dt><dd><a class="chip s-needs-human" style="--c:#c2255c" href="#SR-01" title="Repo is on GitHub as a public repo · needs-human">SR-01</a><div class="muted">Credentials from 02 are only needed to see the signed path pass; the failure path can be checked without them.</div></dd></div>
+<div><dt>Blocks</dt><dd><a class="chip s-needs-human" style="--c:#c2255c" href="#SR-05" title="First signed release ships, and ADR 0004 is accepted · needs-human">SR-05</a></dd></div>
+<div><dt>Acceptance</dt><dd>0 of 6 done</dd></div></dl>
+
+<div class="prose"><p><strong>What to build:</strong> pushing a <code>v*</code> tag produces a draft GitHub Release whose universal macOS <code>.dmg</code> is signed with the Developer ID and notarized. If any signing secret is missing, the macOS job fails before building and names what is missing, because the release action otherwise produces an unsigned app without warning (ADR 0004). Windows is no longer built for releases until it can be signed.</p>
+<ul>
+<li class="check"><span class="box"></span><span>A tag run with no signing secrets fails in the macOS job before the build, listing the missing secret names, and no <code>.dmg</code> is uploaded anywhere</span>
+</li>
+<li class="check"><span class="box"></span><span>With the secrets from 02, the workflow checks the built app and fails the job unless: the signature verifies (deep, strict), Gatekeeper reports &quot;Notarized Developer ID&quot;, and the <code>.dmg</code> carries a stapled ticket</span>
+</li>
+<li class="check"><span class="box"></span><span>The API key file and the temporary signing keychain exist only during the job and are removed at the end, even if the job fails</span>
+</li>
+<li class="check"><span class="box"></span><span>Manual (non-tag) runs never create or update a GitHub Release</span>
+</li>
+<li class="check"><span class="box"></span><span>The Windows build is removed from the release matrix, and the README's download section says macOS and Linux only, with Windows waiting on a signing decision</span>
+</li>
+<li class="check"><span class="box"></span><span>The app's bundle identifier is unchanged, since the Keychain recognises the app by Team ID plus identifier</span>
+</li></ul></div><footer>.scratch/signed-releases/issues/03-macos-release-signed-or-fails.md</footer></article><article id="SR-04" style="--c:#c2255c">
+<header><span class="id">SR-04</span><span class="pill st s-ready-for-agent">ready-for-agent</span><a class="pill" href="#adr-0004">ADR 0004</a><a class="pill" href="#spec-signed-releases">signed-releases</a><span class="pill">Step 2</span></header>
+<h2>The Linux release can be verified</h2>
+<dl class="meta"><div><dt>Blocked by</dt><dd><a class="chip s-needs-human" style="--c:#c2255c" href="#SR-01" title="Repo is on GitHub as a public repo · needs-human">SR-01</a></dd></div>
+<div><dt>Blocks</dt><dd><a class="chip s-needs-human" style="--c:#c2255c" href="#SR-05" title="First signed release ships, and ADR 0004 is accepted · needs-human">SR-05</a></dd></div>
+<div><dt>Acceptance</dt><dd>0 of 5 done</dd></div></dl>
+
+<div class="prose"><p><strong>What to build:</strong> a <code>v*</code> tag release ships the Linux AppImage and <code>.deb</code> with a GitHub artifact attestation for each, plus a <code>SHA256SUMS</code> file. A user can check both from the README without any key to import (ADR 0004 chose attestations over GPG).</p>
+<ul>
+<li class="check"><span class="box"></span><span>The tag release lists the AppImage, the <code>.deb</code> and <code>SHA256SUMS</code></span>
+</li>
+<li class="check"><span class="box"></span><span>Each Linux artifact has a build-provenance attestation, and <code>gh attestation verify &lt;file&gt; --repo &lt;owner&gt;/&lt;repo&gt;</code> passes for a downloaded copy</span>
+</li>
+<li class="check"><span class="box"></span><span><code>sha256sum -c SHA256SUMS</code> passes on unchanged downloads and fails on a modified file</span>
+</li>
+<li class="check"><span class="box"></span><span>The extra permissions attestations need are granted only to the Linux job, not the whole workflow</span>
+</li>
+<li class="check"><span class="box"></span><span>The README has a short &quot;Verify your download&quot; section with both commands</span>
+</li></ul></div><footer>.scratch/signed-releases/issues/04-linux-release-verifiable.md</footer></article><article id="SR-05" style="--c:#c2255c">
+<header><span class="id">SR-05</span><span class="pill st s-needs-human">needs-human</span><a class="pill" href="#adr-0004">ADR 0004</a><a class="pill" href="#spec-signed-releases">signed-releases</a><span class="pill">Step 3</span></header>
+<h2>First signed release ships, and ADR 0004 is accepted</h2>
+<dl class="meta"><div><dt>Blocked by</dt><dd><a class="chip s-needs-human" style="--c:#c2255c" href="#SR-02" title="Signing credentials are in GitHub secrets · needs-human">SR-02</a><a class="chip s-ready-for-agent" style="--c:#c2255c" href="#SR-03" title="A tagged macOS release is signed and notarized, or it fails · ready-for-agent">SR-03</a><a class="chip s-ready-for-agent" style="--c:#c2255c" href="#SR-04" title="The Linux release can be verified · ready-for-agent">SR-04</a></dd></div>
+<div><dt>Blocks</dt><dd><span class="muted">Nothing</span></dd></div>
+<div><dt>Acceptance</dt><dd>0 of 6 done</dd></div></dl>
+<div class="callout"><strong>needs-human</strong> publishing a release and testing on a clean Mac</div>
+<div class="prose"><p><strong>What to build:</strong> the first public signed release, checked on real machines the way a user meets it. Then ADR 0004 moves from proposed to accepted.</p>
+<ul>
+<li class="check"><span class="box"></span><span>A <code>v*</code> tag builds, and the draft release is reviewed and published</span>
+</li>
+<li class="check"><span class="box"></span><span>On a Mac running macOS 15 or later that has never had the app, the downloaded <code>.dmg</code> installs and the app opens with no Gatekeeper warning</span>
+</li>
+<li class="check"><span class="box"></span><span>A second signed build installed over the first opens existing data with no Keychain prompt</span>
+</li>
+<li class="check"><span class="box"></span><span>The release notes warn that people who ran an earlier unsigned or ad-hoc build get one Keychain prompt, and must click Allow (Deny leaves their saved data unreadable)</span>
+</li>
+<li class="check"><span class="box"></span><span>The Linux verify commands from the README pass on the published files</span>
+</li>
+<li class="check"><span class="box"></span><span>ADR 0004's status is <code>accepted</code></span>
+</li></ul></div><footer>.scratch/signed-releases/issues/05-first-signed-release.md</footer></article><article id="SK-01" style="--c:#0b7285">
+<header><span class="id">SK-01</span><span class="pill st s-ready-for-agent">ready-for-agent</span><a class="pill" href="#adr-0002">ADR 0002</a><a class="pill" href="#spec-store-key">store-key</a><span class="pill">Step 1</span><span class="pill now">Can start now</span></header>
+<h2>The store key never orphans saved data, and is tested without a real keychain</h2>
+<dl class="meta"><div><dt>Blocked by</dt><dd><span class="muted">None, can start now</span></dd></div>
+<div><dt>Blocks</dt><dd><span class="muted">Nothing</span></dd></div>
+<div><dt>Acceptance</dt><dd>4 of 5 done</dd></div></dl>
+
+<div class="prose"><p><strong>What to build:</strong> a user's saved data is never made unreadable by the app itself. Today a <code>.store-key</code> file that exists but can't be decoded is silently replaced with a new key, even when a store already exists. The original key is then gone for good. The key file is also written readable first and restricted afterwards. Fix both, following the rule the keychain path already follows (ADR 0002: once a store exists, report an error, never make a new key), and add the project's first Rust tests to prove the whole key lookup.</p>
+<ul>
+<li class="check done"><span class="box"></span><span>The store's load, save and wipe logic takes the data folder and the keychain entry as inputs. The app passes the real ones; tests pass a temp folder and <code>keyring</code>'s built-in mock (no custom keychain interface)</span>
+</li>
+<li class="check done"><span class="box"></span><span>An existing store plus a corrupt key file gives an error, and the key file is left untouched</span>
+</li>
+<li class="check done"><span class="box"></span><span>A new key file is created owner-only (0600) from the start, never readable by others even briefly</span>
+</li>
+<li class="check done"><span class="box"></span><span>Tests cover: encrypted round trip (the file starts with the magic prefix and has no plaintext), plain mode, wrong key gives the &quot;wrong key?&quot; error, wipe (including a missing store), a fresh install with the keychain failing falls back to a 0600 key file, an existing store with the keychain denied gives an error and creates no key file, and an existing key file is used even when the keychain holds a different key</span>
+</li>
+<li class="check"><span class="box"></span><span>CI runs the Rust tests next to <code>npm test</code>, after the front end is built (Tauri's context needs the built front end to compile) <em>(step added to the workflow; not run yet, since the repo is not on GitHub: signed-releases/01)</em></span>
+</li></ul>
+<p>The release workflow is also changed by signed-releases ticket 03. Whichever ticket lands second rebases onto the other.</p></div><footer>.scratch/store-key/issues/01-key-never-orphans-data.md</footer></article><article id="SK-02" style="--c:#0b7285">
+<header><span class="id">SK-02</span><span class="pill st s-ready-for-agent">ready-for-agent</span><a class="pill" href="#adr-0002">ADR 0002</a><a class="pill" href="#spec-store-key">store-key</a><span class="pill">Step 1</span><span class="pill now">Can start now</span></header>
+<h2>An unreadable store is never overwritten</h2>
+<dl class="meta"><div><dt>Blocked by</dt><dd><span class="muted">None, can start now</span></dd></div>
+<div><dt>Blocks</dt><dd><span class="muted">Nothing</span></dd></div>
+<div><dt>Acceptance</dt><dd>0 of 3 done</dd></div></dl>
+
+<div class="prose"><p><strong>What to build:</strong> when the app starts and can't read the saved store (key lost, keychain denied), it shows the load-failed message and never saves over that file, so the data can still be recovered once access is restored. &quot;Delete all data&quot; is the only way out, and after it saving works again. The behaviour already exists; this ticket pins it with a store test, since a regression here destroys user data.</p>
+<ul>
+<li class="check"><span class="box"></span><span>With the platform's load stubbed to fail, starting the store shows the load-failed toast, and no save reaches the platform after any later change (a Scan, a settings change)</span>
+</li>
+<li class="check"><span class="box"></span><span>After &quot;Delete all data&quot;, the store is wiped, the next change is saved, and the Audit log holds the <code>data_deleted</code> entry</span>
+</li>
+<li class="check"><span class="box"></span><span>The test uses the store's existing test hooks and stubs only the platform layer</span>
+</li></ul></div><footer>.scratch/store-key/issues/02-unreadable-store-never-overwritten.md</footer></article></section>
+<section><h2 class="sec">Specs</h2><article id="spec-audit-chain" style="--c:#7048e8">
+<header><span class="pill st s-ready-for-agent">ready-for-agent</span><a class="pill" href="#adr-0003">ADR 0003</a><span class="pill">1 tickets</span></header>
+<h2>Audit log as an unkeyed SHA-256 hash chain (ADR 0003)</h2><div><a class="chip s-ready-for-agent" style="--c:#7048e8" href="#AC-01" title="Audit log tampering and erasure rules are pinned by tests · ready-for-agent">AC-01</a></div><div class="prose"><h3>Problem Statement</h3>
+<p>People who mask text before sharing it, often for GDPR, HIPAA or PCI DSS work, need a record of what they did: what was masked, copied, reviewed, restored and changed, by whom and when. They need to spot if someone has quietly edited or removed an entry. They also have the right to erase all their local data, and the record must not stop them.</p>
+<h3>Solution</h3>
+<p>Every action writes an Audit log entry. Each entry holds the previous entry's hash and a SHA-256 hash of its own fields, so editing or removing any entry breaks the chain from that point on, and the Audit screen shows where. The chain has no secret and no outside anchor: it shows casual edits but can't stop someone from rebuilding the whole chain. &quot;Delete all data&quot; erases the log with everything else, and the new log starts with a <code>data_deleted</code> entry. Auto-delete never touches the log.</p>
+<h3>User Stories</h3>
+<ol>
+<li>As a user, I want every Scan from the Workspace recorded, so that I can show what I masked and when.
+</li>
+<li>As a user, I want every clipboard-hotkey Scan recorded, so that masking from outside the app is also on record.
+</li>
+<li>As a user, I want every copy of masked text recorded with a hash of what was copied, so that I can prove which output I shared without storing the text itself.
+</li>
+<li>As a user, I want every Review recorded with how many Detections I left as is and how many I added by hand, so that my manual choices are on record.
+</li>
+<li>As a user, I want every Restore recorded, so that putting original values back is visible.
+</li>
+<li>As a user, I want changes to Profiles, Rules and settings recorded, so that I can see when masking behaviour changed.
+</li>
+<li>As a user, I want clearing History and auto-delete recorded, so that a missing Scan is explained.
+</li>
+<li>As a user, I want unlocking the app recorded, so that access is on record.
+</li>
+<li>As a user, I want each entry to show who, when, which Profile and how many Entities were masked, so that it answers the usual audit questions.
+</li>
+<li>As a user, I want an entry never to change once written, so that the log is a trustworthy record (unlike a Scan, which Review can change).
+</li>
+<li>As a user, I want the Audit screen to tell me the chain is intact, so that I can trust the log.
+</li>
+<li>As a user, I want the Audit screen to point to the first broken entry when one was edited or removed, so that I know where tampering started.
+</li>
+<li>As a user, I want the masked text's hash, not the text itself, in the log, so that the log never holds personal data.
+</li>
+<li>As a user, I want auto-delete to remove old Scans and their Vault entries but never touch the log, so that retention settings don't erase my record.
+</li>
+<li>As a user, I want &quot;Delete all data&quot; to erase the log as well, so that my right to erase my local data is honoured.
+</li>
+<li>As a user, I want the new log after &quot;Delete all data&quot; to start with a <code>data_deleted</code> entry, so that the erasure itself is on record.
+</li>
+<li>As a user, I want to export the log, so that I can hand it to an auditor.
+</li>
+<li>As an auditor, I want to understand the log is tamper-evident, not tamper-proof, so that I give it the right weight.
+</li>
+<li>As a maintainer, I want the hash to cover every field shown on screen, so that no visible field can be edited without breaking the chain.
+</li></ol>
+<h3>Implementation Decisions</h3>
+<ul>
+<li><strong>Entry fields:</strong> id, time, user, action, detail, Profile, Entity count (or none), output hash (or none), previous hash, hash.
+</li>
+<li><strong>Hash:</strong> SHA-256 over all fields except the hash itself, joined with a separator in a fixed order. The first entry's previous hash is 64 zeros.
+</li>
+<li><strong>Verify</strong> walks the chain from the start and returns the index of the first entry whose previous hash or own hash doesn't match, or &quot;intact&quot;.
+</li>
+<li><strong>Actions:</strong> masked, reviewed, copied, clipboard, rule, profile, settings, history_cleared, auto_deleted, restored, exported, data_deleted, unlock. Adding an action is a schema change: the list and the Audit screen's labels change together.
+</li>
+<li><strong>No key, no anchor.</strong> HMAC with the store key was rejected (anyone who can read the store can read the key). An outside anchor was rejected (no network, no second system).
+</li>
+<li><strong>&quot;Delete all data&quot;</strong> wipes the store file, resets all state except the UI language, unblocks saving, then writes <code>data_deleted</code> as the first entry of the new chain.
+</li>
+<li><strong>Auto-delete</strong> filters Scans and Vault entries by age and writes an <code>auto_deleted</code> entry. It never filters the Audit log.
+</li>
+<li><strong>The log never holds the original or masked text.</strong> Copy and Scan entries store a SHA-256 of the output only.
+</li></ul>
+<h3>Testing Decisions</h3>
+<ul>
+<li><strong>Seam:</strong> the store's audit, verify and delete-all-data functions, with the platform layer stubbed. Tests assert on the Audit log entries and on verify's result.
+</li>
+<li><strong>Prior art:</strong> the store test suite already has &quot;reports the first edited entry&quot; (audit chain) and &quot;removes old scans and their vault entries&quot; (auto-delete).
+</li>
+<li><strong>Tests to add:</strong>
+<ul>
+<li>Removing an entry from the middle is reported at that index.
+</li>
+<li>Editing each field shown on screen (user, detail, Profile, Entity count, output hash) breaks verification.
+</li>
+<li>Auto-delete leaves the Audit log unchanged apart from adding its own entry, and the chain still verifies.
+</li>
+<li>&quot;Delete all data&quot; leaves exactly one entry, <code>data_deleted</code>, whose previous hash is the genesis value, and the chain verifies.
+</li>
+<li>No Audit log entry's detail contains the scanned text (a Scan of a known email address leaves no trace of it in the log).
+</li></ul>
+</li></ul>
+<h3>Out of Scope</h3>
+<ul>
+<li>Making the log tamper-proof (keyed hashes, signatures, outside anchoring).
+</li>
+<li>Keeping the log after &quot;Delete all data&quot;.
+</li>
+<li>Append-only storage. The existing <code>shortcut:</code> note covers the move past ~10k entries.
+</li>
+<li>Syncing or shipping the log to a central system.
+</li></ul>
+<h3>Further Notes</h3>
+<ul>
+<li>Anyone who can write the store can rebuild the whole chain. The Audit screen and any export should call the log &quot;tamper-evident&quot;, not &quot;tamper-proof&quot;.
+</li>
+<li>The log lives inside the encrypted store (ADR 0002), so at rest it is protected only by the store key.
+</li></ul></div><footer>.scratch/audit-chain/spec.md</footer></article><article id="spec-ner-model" style="--c:#e8590c">
+<header><span class="pill st s-ready-for-agent">ready-for-agent</span><a class="pill" href="#adr-0005">ADR 0005</a><span class="pill">9 tickets</span></header>
+<h2>A bundled NER Model, run in Rust (ADR 0005)</h2><div><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-01" title="The chosen Model holds up on text it was not tuned on · ready-for-agent">NM-01</a><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-02" title="&quot;Mask text&quot; finds a bare name with the bundled Model · ready-for-agent">NM-02</a><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-03" title="Long texts are fully checked by the Model · ready-for-agent">NM-03</a><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-04" title="When the Model can't run, masking still works and says so · ready-for-agent">NM-04</a><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-05" title="Copy and the clipboard hotkey use the Model, and stale results are marked · ready-for-agent">NM-05</a><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-06" title="Each Profile can turn the Model on or off · ready-for-agent">NM-06</a><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-07" title="People can see which Model the app uses · ready-for-agent">NM-07</a><a class="chip s-ready-for-agent" style="--c:#e8590c" href="#NM-08" title="Release builds carry the Model and stay within size · ready-for-agent">NM-08</a><a class="chip s-needs-human" style="--c:#e8590c" href="#NM-09" title="ADR 0005 is accepted · needs-human">NM-09</a></div><div class="prose"><h3>Problem Statement</h3>
+<p>Rules only find a name when it has a title, a label or an honorific. In real support emails and chats, people write &quot;Please ask Tanaka to send the file.&quot; or &quot;佐藤が来週大阪に行きます。&quot;, and those names go out unmasked. On the eval set, Rules alone catch 2% of English names and 1% of Japanese names, and no company or place names at all. A user who masks text before sharing it with an AI or a vendor is leaking the very data they are trying to protect, without knowing it.</p>
+<h3>Solution</h3>
+<p>A local Model, <code>urchade/gliner_multi-v2.1</code> as int8 ONNX, ships inside the installer and runs in Rust with ONNX Runtime. It finds people, Organizations and Locations from context in English and Japanese. Japanese text is split into words with TinySegmenter first. The Model returns character spans, and TypeScript turns them into Detections through the same pipeline as Rules. Rules win every overlap, and same-person linking and the Threshold apply as before. Model scores are converted before they meet the Threshold, so weak Rule matches don't start being masked. The Model runs on &quot;Mask text&quot;, on copy and on the clipboard hotkey, only in Profiles that turn it on (GDPR and HIPAA by default). Live highlighting stays Rules only. The app keeps no network permission.</p>
+<h3>User Stories</h3>
+<ol>
+<li>As a user, I want a bare name with no title or honorific masked when I press Mask text, so that &quot;Please ask Tanaka…&quot; doesn't leak Tanaka.
+</li>
+<li>As a Japanese user, I want bare Japanese names masked (佐藤が…), so that names in casual Japanese text are protected.
+</li>
+<li>As a user, I want company and institution names found as Organization, so that I can mask who a message is about.
+</li>
+<li>As a user, I want city and region names found as Location, so that I can mask where people are.
+</li>
+<li>As a user, I want a full postal address still found as Address by Rules, so that addresses keep their own Label token and Replacement style.
+</li>
+<li>As a user, I want the Model to run entirely on my machine with no download, so that my text never leaves it and the app keeps its no-network promise.
+</li>
+<li>As a user, I want Rules to win when a Rule and the Model overlap, so that an email address is masked as Email, not as Name.
+</li>
+<li>As a user, I want a bare &quot;Tanaka&quot; later in the text to share the Label token of &quot;Kenji Tanaka&quot; found by the Model, so that one person gets one token.
+</li>
+<li>As a user, I want live highlighting while I type to stay fast, so that typing never lags. It runs Rules only.
+</li>
+<li>As a user, I want Mask text to show a busy state while the Model runs, so that I know it is working.
+</li>
+<li>As a user, I want the window never to freeze while the Model runs, so that the app stays usable.
+</li>
+<li>As a user, I want long texts checked in full by the Model, so that a name on page 3 is not missed. (ticket 03)
+</li>
+<li>As a user, I want copy and the clipboard hotkey to run the Model too when my Profile uses it, so that every path out of the app gets the same protection. (ticket 05)
+</li>
+<li>As a user, I want the result to show when highlighting is stale because the Model hasn't run on the current text yet, so that I don't copy text I think is fully checked. (ticket 05)
+</li>
+<li>As a user, I want to turn the Model on or off per Profile, so that I can trade recall for speed in each sharing context. (ticket 06)
+</li>
+<li>As a user, I want GDPR and HIPAA to use the Model by default, so that the strict Profiles get the best recall out of the box.
+</li>
+<li>As a user, I want Model-found Detections to show &quot;Model&quot; as their source in Review, so that I can tell them from Rule matches.
+</li>
+<li>As a user, I want to leave a Model Detection as is in Review, so that a false hit doesn't spoil the output.
+</li>
+<li>As a user, I want Model confidence to fit the same Threshold slider as Rules, so that one setting controls both.
+</li>
+<li>As a user, I want lowering the Threshold to reach weak Model results without also masking weak Rule matches such as failed-Luhn cards, so that the slider behaves predictably.
+</li>
+<li>As a user, I want the Minimum confidence for Name (0.7) and for Organization and Location (0.76) set to sensible defaults, so that I get good results without tuning.
+</li>
+<li>As a user, I want masking to still finish with Rules if the Model can't load, and to see a clear warning, so that I'm never silently unprotected. (ticket 04)
+</li>
+<li>As a user, I want that warning written to the Audit log once per session, not on every Scan, so that the log stays readable. (ticket 04)
+</li>
+<li>As a user, I want copy and the hotkey toast to show the same warning, so that I see it on every path. (ticket 04)
+</li>
+<li>As a user, I want the Model's name, source, licence and size shown in Settings and the README, so that I know what runs on my data. (ticket 07)
+</li>
+<li>As a macOS user, I want to know the app needs macOS 13.4 or later, so that I'm not surprised when it won't install on an older Mac.
+</li>
+<li>As a user, I want the download to stay under 400 MB, so that installing is still practical. (ticket 08)
+</li>
+<li>As the owner, I want the Model checked on about 60 new sentences and on my own texts before any Rust work, so that we don't build on numbers that were tuned to the test set. (ticket 01)
+</li>
+<li>As the owner, I want my own texts kept out of git and the scorer to print only numbers, so that my private data never ends up in the repository. (ticket 01)
+</li>
+<li>As a maintainer, I want the Rust path to score within 1 point of the Python eval on the same 150 sentences, so that the shipped build is the one that was measured.
+</li>
+<li>As a maintainer, I want the eval set to act as a regression gate, so that a Model or TinySegmenter upgrade that lowers recall is caught.
+</li>
+<li>As a maintainer, I want a release build that fails if the download grows past 400 MB, so that the size limit is enforced, not remembered. (ticket 08)
+</li>
+<li>As a maintainer, I want ADR 0005 marked accepted and ADR 0001 marked superseded in part once the conditions are met, so that the decision record matches the code. (ticket 09)
+</li></ol>
+<h3>Implementation Decisions</h3>
+<ul>
+<li><strong>Model:</strong> <code>urchade/gliner_multi-v2.1</code> (Apache-2.0), int8 ONNX from <code>onnx-community/gliner_multi-v2.1</code>, asked for the labels person, organization and location. It's bundled as an app resource, never downloaded.
+</li>
+<li><strong>Word split:</strong> English splits on whitespace and punctuation. Japanese uses TinySegmenter. Changing or replacing TinySegmenter counts as a Model change and needs the eval re-run.
+</li>
+<li><strong>Rust side:</strong> a new desktop command takes the text and returns spans <code>{start, end, type, score}</code>, with offsets in <strong>UTF-16 code units of the original text</strong> (to match JavaScript string offsets) and type one of Name, Organization, Location. It loads the Model once, lazily, and keeps it in memory. Inference runs off the main thread so the window never freezes. Before porting the span decoding, check whether an existing GLiNER Rust crate can take pre-split words.
+</li>
+<li><strong>Long texts:</strong> text past the Model's token window is split into overlapping chunks, and spans are merged, so the whole text is covered (ticket 03).
+</li>
+<li><strong>Score conversion</strong> happens before the spans reach detection: raw 0.5 → 0.7, raw 1.0 → 1.0, linear in between; raw scores below 0.5 scale down proportionally (raw × 1.4). Default Minimum confidence: Name 0.7, Organization 0.76, Location 0.76.
+</li>
+<li><strong>TypeScript side:</strong> the scan options already accept a list of Model spans. Detection adds them after all Rules, only where nothing overlaps and only for enabled types, with source &quot;Model&quot;. Same-person linking then runs over Rule and Model names together.
+</li>
+<li><strong>Types:</strong> Organization and Location are new Detection types, found only by the Model. Both need labels in both UI languages, a Label token, a fake-value generator and a Minimum confidence in every built-in Profile.
+</li>
+<li><strong>Profile switch:</strong> an optional per-Profile flag, off when missing. It's on by default for GDPR and HIPAA and off for PCI DSS and Internal sharing. Imported Profiles without the flag get the Model off.
+</li>
+<li><strong>When it runs:</strong> Mask text, copy and the clipboard hotkey run the Model when the active Profile uses it. Live highlighting never does. If the Model hasn't run on the current text yet, the result shows it as stale.
+</li>
+<li><strong>Failure:</strong> if the Model can't load or run, the Scan finishes with Rules only, the result shows a warning, the copy/hotkey toast shows it too, and one Audit log entry is written per session.
+</li>
+<li><strong>Platform:</strong> the minimum macOS version rises from 11.0 to 13.4 because of the prebuilt ONNX Runtime. A universal macOS build carries two copies of ONNX Runtime (about 435 MB installed, about 280 MB download).
+</li>
+<li><strong>Releases</strong> bundle the Model for macOS (universal) and Linux and fail if the download is over 400 MB. This shares the release workflow with ADR 0004.
+</li>
+<li><strong>Rejected options:</strong> two models (bert-base-NER + tsmatz), Mizuiro deberta (needs Juman++, too slow, CC-BY-SA base), onnxruntime-web in the web view, downloading on first use, raw scores as confidence, and the Model winning overlaps.
+</li></ul>
+<h3>Testing Decisions</h3>
+<ul>
+<li><strong>Seam 1, the engine (TypeScript):</strong> detection and masking with Model spans passed in as plain data in the scan options. No ONNX is needed, so it runs in Vitest. Tests assert on Detections and masked output:
+<ul>
+<li>A Model Name span over a bare name is Masked with source &quot;Model&quot;.
+</li>
+<li>A Model span overlapping a Rule match (an email) is dropped, and the Rule wins.
+</li>
+<li>A Model span for a type turned off in the Profile is ignored.
+</li>
+<li>&quot;Kenji Tanaka&quot; from the Model and a later bare &quot;Tanaka&quot; share one Label token.
+</li>
+<li>Score conversion: raw 0.5 → 0.7, raw 0.6 → 0.76, raw 1.0 → 1.0, raw 0.4 → 0.56. At default floors a raw 0.55 Organization is left as is and a raw 0.6 is Masked.
+</li>
+<li>A Profile without the Model flag never asks for Model spans.
+</li>
+<li>When the Model call fails, the Scan still returns Rule Detections plus a warning, and only one Audit log entry is written across two Scans.
+</li></ul>
+</li>
+<li><strong>Seam 2, the eval scorer:</strong> the existing eval scores each candidate's output against the marked sentences. It gets a Rust-path output file, and the test fails if Rust's recall or precision differs from the Python run by more than 1 point. It also reports the tuning set and the new hold-out set separately (ticket 01).
+</li>
+<li><strong>Rust unit tests:</strong> UTF-16 offsets for text with emoji and full-width characters (a span over 山田 after an emoji lines up with the JavaScript slice), chunk merging on a text longer than one window, and TinySegmenter output on a few fixed Japanese sentences.
+</li>
+<li><strong>Prior art:</strong> the engine test suite (Same-person linking, Profiles and regions), the store test suite's stubbed platform layer for the clipboard and copy paths, and the eval scorer test.
+</li>
+<li>A good test checks what reaches the user (masked text, Detection source, warnings), not the Model's internals.
+</li></ul>
+<h3>Out of Scope</h3>
+<ul>
+<li>Detection types beyond person, organization and location.
+</li>
+<li>Running the Model during live highlighting.
+</li>
+<li>Downloading or updating the Model separately from the app.
+</li>
+<li>GPU acceleration.
+</li>
+<li>Fine-tuning the Model.
+</li>
+<li>Windows builds (blocked on ADR 0004's Windows signing decision).
+</li>
+<li>Languages other than English and Japanese.
+</li></ul>
+<h3>Further Notes</h3>
+<ul>
+<li><strong>Acceptance condition:</strong> on about 60 new sentences not used to pick the floors, and on the owner's own texts, Japanese name recall stays at or above about 85%. Ticket 01 does this first. If it fails, the result goes into ADR 0005 and the owner decides before any Rust work.
+</li>
+<li>Part of the TypeScript side already exists: the scan options take Model spans, detection merges them after Rules, Profiles have the Model flag, and Organization and Location are in the type list. The Rust command, the score conversion, the busy state and the failure path don't exist yet.
+</li>
+<li>The Model doesn't give the same output across versions. Upgrading it or TinySegmenter is a behaviour change and must pass the eval gate.
+</li>
+<li>GLiNER prints a tokenizer warning on load (&quot;incorrect regex pattern&quot;). Ticket 01 has to explain it, and either fix it or show it doesn't change results.
+</li></ul></div><footer>.scratch/ner-model/spec.md</footer></article><article id="spec-rule-detection" style="--c:#3b5bdb">
+<header><span class="pill st s-ready-for-agent">ready-for-agent</span><a class="pill" href="#adr-0001">ADR 0001</a><span class="pill">1 tickets</span></header>
+<h2>Rule-based detection in the web view (ADR 0001)</h2><div><a class="chip s-ready-for-agent" style="--c:#3b5bdb" href="#RD-01" title="Engine priority and floor rules are pinned by tests · ready-for-agent">RD-01</a></div><div class="prose"><h3>Problem Statement</h3>
+<p>People paste support emails, chat logs and documents in English and Japanese into the app before sharing them with a colleague, a vendor or an AI. They need every piece of personal data in that text found and replaced, the same way every time, without the text leaving their machine. If the same text gives different output on two runs, or a change to one Rule quietly changes what another Rule finds, they can't trust what they are about to share.</p>
+<h3>Solution</h3>
+<p>The engine finds Detections with Rules only: format patterns, checksums (Luhn, My Number check digit, IBAN), label words and honorifics, all running in the web view. The output is deterministic and offline. Overlaps are settled by a fixed priority order, confidences are fixed constants, and a Detection is Masked only when it meets both the Threshold and its type's Minimum confidence. Any later source of Detections (the Model, ADR 0005) plugs into the same Detection type and the same overlap, threshold and same-person rules instead of a second pipeline.</p>
+<h3>User Stories</h3>
+<ol>
+<li>As a user, I want the same text and the same Profile to always give the same masked output, so that I can predict what I am about to share.
+</li>
+<li>As a user, I want masking to work with no network connection, so that my text never leaves my machine.
+</li>
+<li>As a user, I want email addresses, phone numbers, postal codes and addresses found by their format, so that common contact details are always caught.
+</li>
+<li>As a user, I want card numbers checked with Luhn, so that random 16-digit numbers are not treated as cards with full confidence.
+</li>
+<li>As a user, I want a card number that fails Luhn to still be found with low confidence, so that I can choose to mask it by lowering the Threshold.
+</li>
+<li>As a Japanese user, I want My Number found and checked with its check digit, so that real My Numbers are masked and look-alikes are scored lower.
+</li>
+<li>As a European user, I want IBANs checked with their checksum, so that bank accounts are masked reliably.
+</li>
+<li>As a UK user, I want National Insurance numbers found, so that UK identifiers are masked.
+</li>
+<li>As a US user, I want Social Security numbers found, so that US identifiers are masked.
+</li>
+<li>As a user, I want region-specific Rules to run only for the regions I turned on, so that a Japanese-only workflow does not get false hits from UK formats.
+</li>
+<li>As a user, I want a name after a title (&quot;Dr. Priya Shah&quot;) found, so that titled names are masked.
+</li>
+<li>As a Japanese user, I want a name followed by an honorific (山田 花子さん, 山田様) found, so that Japanese names are masked.
+</li>
+<li>As a user, I want a name after a label word (&quot;Name:&quot;, &quot;氏名：&quot;) found, so that form-style text is masked.
+</li>
+<li>As a user, I want a later bare mention of a detected name's part (&quot;Priya&quot;, &quot;山田&quot;) to join the same Label token, so that the masked text stays readable and consistent.
+</li>
+<li>As a user, I want all mentions of the same value to share one Label token, so that a reader can follow who is who without seeing the real value.
+</li>
+<li>As a user, I want Label token numbering to restart in every Scan, so that tokens don't leak how many people I have masked before.
+</li>
+<li>As a user, I want a date of birth scored higher than a plain date, so that birthdays are masked while ordinary dates can be left as is.
+</li>
+<li>As a user, I want IP addresses, MAC addresses and secrets such as API keys found, so that technical identifiers are masked too.
+</li>
+<li>As a user, I want my always-mask list to win over every other Rule, so that words I always want hidden are always hidden.
+</li>
+<li>As a user, I want my own custom patterns to run before the built-in Rules, so that my organisation's identifiers (employee IDs) get my token, not a generic one.
+</li>
+<li>As a user, I want a broken custom pattern to be skipped rather than crash masking, so that one bad regex doesn't stop me working.
+</li>
+<li>As a user, I want my never-mask list to remove any Detection inside an allowed phrase, so that &quot;Support Team&quot; or my company name is left as is.
+</li>
+<li>As a user, I want the Threshold to be a floor that a type's Minimum confidence can only make stricter, so that one Profile setting can't silently loosen masking.
+</li>
+<li>As a user, I want to see the source of each Detection in Review (&quot;Pattern + Luhn check&quot;, &quot;Same person as …&quot;), so that I understand why something was flagged.
+</li>
+<li>As a user, I want to add a Detection by hand in Review, so that I can mask something no Rule found.
+</li>
+<li>As a user, I want full-width and half-width characters treated the same, so that Japanese text typed with either is masked the same way.
+</li>
+<li>As a user, I want a greeting followed by a single capitalised word not to be taken as a name, so that &quot;Hi Team&quot; is left as is.
+</li>
+<li>As a maintainer, I want Rule order to be the only thing that settles overlaps, so that I can reason about which Rule wins.
+</li>
+<li>As a maintainer, I want any new Detection source to use the same Detection type and the same overlap and threshold rules, so that there is one pipeline to test.
+</li>
+<li>As a maintainer, I want the whole engine testable with Vitest without a desktop shell, so that tests are fast and run in CI.
+</li>
+<li>As a maintainer, I want confidences documented as hand-picked constants, so that nobody reads them as calibrated probabilities.
+</li></ol>
+<h3>Implementation Decisions</h3>
+<ul>
+<li><strong>One entry point.</strong> Detection takes the text and scan options (Profile, regions, Threshold, optional Model spans) and returns Detections sorted by position. Masking takes those Detections and mask options and returns the parts, masked text, restore list and Entity counts. These two are the engine's whole public surface.
+</li>
+<li><strong>Fixed priority order:</strong> always-mask list → custom patterns → built-in Rules in their listed order → Model spans (gap-filling only, ADR 0005) → same-person linking → never-mask list removal → masked/left-as-is decision. An earlier stage wins any overlap.
+</li>
+<li><strong>Rule order in the Rule list is behaviour.</strong> Reordering Rules is a behaviour change and must come with a test change.
+</li>
+<li><strong>Confidences are constants</strong> per Rule and per check outcome (e.g. a card failing Luhn gets a lower constant). The Threshold and Minimum confidence values only have meaning relative to these constants.
+</li>
+<li><strong>Masked decision:</strong> a Detection is Masked when its type is on in the Profile and its confidence ≥ max(Threshold, the type's Minimum confidence).
+</li>
+<li><strong>Grouping:</strong> names group by their text with titles and spacing removed, case-folded; other types group by their value with separators removed. One group = one Label token.
+</li>
+<li><strong>Same-person linking</strong> runs after all sources, so it links Model-found names too.
+</li>
+<li><strong>Text normalisation</strong> (full-width to half-width) happens before matching; offsets stay in the original text.
+</li>
+<li><strong>The engine has no I/O.</strong> It does not read the store, the clipboard or the network.
+</li></ul>
+<h3>Testing Decisions</h3>
+<ul>
+<li><strong>Seam:</strong> the engine's detect-and-mask entry point. Tests pass text and options in and assert on Detections (type, text, Masked or left as is, group) and on the masked string. They never reach into individual Rules or regexes.
+</li>
+<li>A good test names a user-visible outcome (&quot;cards become Label tokens, so no digits reach an AI&quot;), not an implementation detail.
+</li>
+<li><strong>Prior art:</strong> the engine test suite already covers validators, language detection, the English, Japanese and mixed samples, same-person linking, Profiles and regions, custom patterns, profile import validation, Restore, fake data and everyday input. New behaviour extends those groups.
+</li>
+<li><strong>Tests to add:</strong>
+<ul>
+<li>Overlap priority: an always-mask word that overlaps a built-in Rule match wins; a custom pattern that overlaps an email wins; a Model span that overlaps a Rule match is dropped.
+</li>
+<li>The Threshold floor: a type Minimum confidence below the Threshold doesn't loosen masking.
+</li>
+<li>A broken custom pattern is skipped and the rest of the Scan still works.
+</li>
+<li>The never-mask list removes Detections fully inside an allowed phrase only, not ones that just touch it.
+</li>
+<li>Determinism: the same input run twice gives identical output.
+</li></ul>
+</li></ul>
+<h3>Out of Scope</h3>
+<ul>
+<li>Any ML model. That is ADR 0005 and its own spec.
+</li>
+<li>Calibrating confidences into probabilities.
+</li>
+<li>Languages other than English and Japanese.
+</li>
+<li>Moving the Rules into Rust.
+</li></ul>
+<h3>Further Notes</h3>
+<ul>
+<li>The known cost is recall: a bare name with no title, label or honorific is missed by Rules. The eval set shows 2% English and 1% Japanese name recall for Rules alone. ADR 0005 exists to close that gap.
+</li>
+<li>When ADR 0005 is accepted, mark ADR 0001 <code>status: superseded in part by 0005</code> (ner-model ticket 09).
+</li></ul></div><footer>.scratch/rule-detection/spec.md</footer></article><article id="spec-signed-releases" style="--c:#c2255c">
+<header><span class="pill st s-ready-for-agent">ready-for-agent</span><a class="pill" href="#adr-0004">ADR 0004</a><span class="pill">5 tickets</span></header>
+<h2>Every release is signed (ADR 0004)</h2><div><a class="chip s-needs-human" style="--c:#c2255c" href="#SR-01" title="Repo is on GitHub as a public repo · needs-human">SR-01</a><a class="chip s-needs-human" style="--c:#c2255c" href="#SR-02" title="Signing credentials are in GitHub secrets · needs-human">SR-02</a><a class="chip s-ready-for-agent" style="--c:#c2255c" href="#SR-03" title="A tagged macOS release is signed and notarized, or it fails · ready-for-agent">SR-03</a><a class="chip s-ready-for-agent" style="--c:#c2255c" href="#SR-04" title="The Linux release can be verified · ready-for-agent">SR-04</a><a class="chip s-needs-human" style="--c:#c2255c" href="#SR-05" title="First signed release ships, and ADR 0004 is accepted · needs-human">SR-05</a></div><div class="prose"><h3>Problem Statement</h3>
+<p>People download the app to protect personal data, so they have to trust the installer they run. Right now a tagged release produces unsigned builds. On macOS 15 and later, Gatekeeper blocks an unsigned app with no right-click way around it, so the app looks broken. Every unsigned or ad-hoc build also gets a new identity, so the Keychain that holds the store key (ADR 0002) prompts after every update. Linux users can't check that a download came from this repository. Windows builds are unsigned and set off SmartScreen.</p>
+<h3>Solution</h3>
+<p>No unsigned installer is ever published. Pushing a <code>v*</code> tag runs GitHub Actions. They build a universal macOS <code>.dmg</code>, signed with an Individual Apple Developer ID and notarized with an App Store Connect API key, plus Linux builds that carry a GitHub artifact attestation and a <code>SHA256SUMS</code> file. The results go to a draft GitHub Release. If any signing secret is missing, the macOS job fails before building and names the missing secrets. Windows isn't released until a separate ADR decides how to sign it.</p>
+<h3>User Stories</h3>
+<ol>
+<li>As a macOS user, I want to open the downloaded app without Gatekeeper blocking it, so that installing is a double-click.
+</li>
+<li>As a macOS user, I want updates to keep access to my saved data without a Keychain prompt, so that updating is painless.
+</li>
+<li>As a macOS user, I want the <code>.dmg</code> to carry a stapled notarization ticket, so that it opens even when I'm offline.
+</li>
+<li>As a macOS user on Apple silicon or Intel, I want one universal download, so that I don't have to pick an architecture.
+</li>
+<li>As a Linux user, I want a <code>SHA256SUMS</code> file with each release, so that I can check my download wasn't corrupted.
+</li>
+<li>As a Linux user, I want a GitHub artifact attestation for each build, so that I can verify with <code>gh attestation verify</code> that it was built from this repository.
+</li>
+<li>As a Linux user, I want the README to show the exact verify commands, so that checking takes one copy-paste.
+</li>
+<li>As a Windows user, I want the README to say plainly that Windows builds are waiting on a signing decision, so that I'm not left looking for a download that doesn't exist.
+</li>
+<li>As a user, I want every published installer to be signed or attested, so that I never run an unverified build of a privacy tool.
+</li>
+<li>As the maintainer, I want a tag run with missing signing secrets to fail before building and list the missing names, so that an unsigned app can never slip out.
+</li>
+<li>As the maintainer, I want the workflow to verify the signature (deep, strict), the Gatekeeper result (&quot;Notarized Developer ID&quot;) and the stapled ticket, and fail otherwise, so that a broken signing step is caught in CI, not by users.
+</li>
+<li>As the maintainer, I want the API key file and the temporary signing keychain removed at the end of the job, even on failure, so that secrets don't linger on the runner.
+</li>
+<li>As the maintainer, I want manual (non-tag) runs never to create or update a GitHub Release, so that test builds can't be mistaken for releases.
+</li>
+<li>As the maintainer, I want releases created as drafts, so that I can check them before publishing.
+</li>
+<li>As the maintainer, I want signing secrets to live only in GitHub repository secrets, so that the <code>.p12</code> and <code>.p8</code> files are never committed.
+</li>
+<li>As the maintainer, I want notarization to use a revocable API key, not my Apple ID, so that a leak can be cut off without touching my personal login.
+</li>
+<li>As the maintainer, I want the bundle identifier never to change, so that the Keychain keeps recognising the app.
+</li>
+<li>As the maintainer, I want the repository public, so that Linux attestations work without GitHub Enterprise or a GPG key.
+</li>
+<li>As the maintainer, I want ADR 0004 marked accepted once the first signed release ships, so that the decision record matches reality.
+</li></ol>
+<h3>Implementation Decisions</h3>
+<ul>
+<li><strong>Trigger:</strong> only <code>v*</code> tags publish. Manual runs build and upload workflow artifacts but pass no tag, so no Release is created.
+</li>
+<li><strong>macOS job:</strong>
+<ul>
+<li>A first step checks that every required secret is present (certificate, its password, signing identity, API key, key ID, issuer ID) and fails with the missing names. It runs before any build step.
+</li>
+<li>Signing and notarization go through the existing release action, using the env vars it expects. The certificate is imported into a temporary keychain.
+</li>
+<li>After the build, a verify step checks the signature (deep, strict), asks Gatekeeper for the &quot;Notarized Developer ID&quot; source, and validates the stapled ticket. Any failure fails the job.
+</li>
+<li>A cleanup step that always runs deletes the API key file and the temporary keychain.
+</li></ul>
+</li>
+<li><strong>Linux job:</strong> builds the AppImage and <code>.deb</code>, writes <code>SHA256SUMS</code> over them, creates a GitHub artifact attestation for each, and attaches all of it to the draft Release. Needs the <code>id-token: write</code> and <code>attestations: write</code> permissions.
+</li>
+<li><strong>Windows</strong> is removed from the release matrix.
+</li>
+<li><strong>The bundle identifier stays unchanged.</strong> The Keychain matches on Team ID plus identifier.
+</li>
+<li><strong>Changing the signing team</strong> (including a later move to an Organization account) is treated as a breaking change and needs its own ADR, because every user gets a Keychain prompt.
+</li>
+<li><strong>Rejected options:</strong> unsigned or ad-hoc preview builds, the Mac App Store (sandbox moves the data file and needs entitlements for the Keychain and the global hotkey), notarization through an Apple ID, an Organization account (needs a D-U-N-S number), and GPG keys for Linux.
+</li></ul>
+<h3>Testing Decisions</h3>
+<ul>
+<li><strong>Seam:</strong> the release workflow run itself. There are no unit tests for CI. Each behaviour is checked by a real run whose outcome is visible in GitHub.
+</li>
+<li>A good check asserts on what a user or maintainer sees: the job failed with named secrets, the Release has these files, <code>gh attestation verify</code> passes, Gatekeeper accepts the app.
+</li>
+<li><strong>Checks:</strong>
+<ul>
+<li>A tag pushed to a fork or test repo with no secrets: the macOS job fails at the secrets check, lists the names, and nothing is uploaded.
+</li>
+<li>A manual run: workflow artifacts exist, no Release is created or changed.
+</li>
+<li>A tag with secrets: the verify step passes, and the downloaded <code>.dmg</code> opens on a clean macOS 15 machine with no prompt.
+</li>
+<li>Linux: <code>sha256sum -c SHA256SUMS</code> passes and <code>gh attestation verify &lt;file&gt; --repo &lt;owner&gt;/&lt;repo&gt;</code> passes on the downloaded files.
+</li>
+<li>Update path: installing version N+1 over version N opens the existing store with no Keychain prompt.
+</li></ul>
+</li>
+<li><strong>Prior art:</strong> the existing build workflow already runs <code>npm test</code> before the release action. The checks above add to it.
+</li></ul>
+<h3>Out of Scope</h3>
+<ul>
+<li>Windows signing. That needs a separate ADR.
+</li>
+<li>Auto-update.
+</li>
+<li>Mac App Store distribution.
+</li>
+<li>An Organization developer account.
+</li>
+<li>Reproducible builds.
+</li></ul>
+<h3>Further Notes</h3>
+<ul>
+<li>The workflow change has to land before the first real <code>v*</code> tag. Until then, the existing workflow would publish unsigned Windows and macOS builds.
+</li>
+<li>When ADR 0005 lands, the release carries the Model (ner-model ticket 08), and the download limit check (400 MB) runs in the same jobs. The two specs share the release workflow, so their changes need to be sequenced, not done in parallel.
+</li>
+<li>Making the repository private later would break Linux attestations.
+</li></ul></div><footer>.scratch/signed-releases/spec.md</footer></article><article id="spec-store-key" style="--c:#0b7285">
+<header><span class="pill st s-ready-for-agent">ready-for-agent</span><a class="pill" href="#adr-0002">ADR 0002</a><span class="pill">2 tickets</span></header>
+<h2>Store key in the OS keychain with a key-file fallback (ADR 0002)</h2><div><a class="chip s-ready-for-agent" style="--c:#0b7285" href="#SK-01" title="The store key never orphans saved data, and is tested without a real keychain · ready-for-agent">SK-01</a><a class="chip s-ready-for-agent" style="--c:#0b7285" href="#SK-02" title="An unreadable store is never overwritten · ready-for-agent">SK-02</a></div><div class="prose"><h3>Problem Statement</h3>
+<p>The app keeps settings, Profiles, History, the Audit log and the Vault on disk. All of that can hold personal data or hints about it. The user wants it unreadable to anyone who copies the file. They also need the app to start every time, including on a headless Linux box or with a locked keychain, without typing a password just to open it. Most of all, they must never lose their saved data because the app replaced a key it couldn't read.</p>
+<h3>Solution</h3>
+<p>All persisted state is one JSON blob encrypted with AES-256-GCM under a random 256-bit key. The key lives in the OS keychain. If the keychain can't be used before anything has been saved, the key goes into a <code>.store-key</code> file with owner-only permissions, and once that file exists it is always used. Once a store exists, a keychain error is reported, never answered with a new key, and the app stops saving so the unreadable file is never overwritten. The user can turn encryption off, and then the file is plain JSON.</p>
+<h3>User Stories</h3>
+<ol>
+<li>As a user, I want my saved data encrypted on disk by default, so that someone who copies the file can't read it.
+</li>
+<li>As a user, I want the app to open without asking me for a password, so that masking text stays quick.
+</li>
+<li>As a macOS user, I want the key kept in the Keychain, so that it is protected by my login.
+</li>
+<li>As a Linux user without a Secret Service, I want the app to still start and save, so that I can use it on a headless or minimal system.
+</li>
+<li>As a Linux user on the fallback, I want the key file readable only by me, so that other local accounts can't read it.
+</li>
+<li>As a user who started on the key-file fallback, I want the app to keep using that file after the keychain becomes available, so that my data stays readable.
+</li>
+<li>As a user, I want a keychain error after I already have saved data to be reported, not silently replaced by a new key, so that my data is never orphaned.
+</li>
+<li>As a user who clicked &quot;Deny&quot; on a keychain prompt, I want the app to say it couldn't read the key, so that I know to allow access and restart.
+</li>
+<li>As a user whose store can't be read, I want the app to stop saving, so that the unreadable file isn't overwritten with an empty store.
+</li>
+<li>As a user whose store can't be read, I want to see a clear message on start, so that I know my data is not lost yet.
+</li>
+<li>As a user whose store can't be read, I want &quot;Delete all data&quot; to clear the unreadable file and let me start fresh, so that I am never stuck.
+</li>
+<li>As a user, I want to turn encryption off, so that I can inspect or back up the file as plain JSON.
+</li>
+<li>As a user who turns encryption back on, I want the next save to be encrypted, so that switching is safe in both directions.
+</li>
+<li>As a user, I want each save to replace the file atomically, so that a crash mid-save never leaves a half-written store.
+</li>
+<li>As a user, I want each save to use a fresh nonce, so that encryption stays sound over many saves.
+</li>
+<li>As a user, I want a damaged key-file to be reported, not replaced, when a store already exists, so that one corrupt file doesn't destroy my data.
+</li>
+<li>As a user, I want to understand that the App lock and the Vault password don't encrypt my data, so that I don't rely on them for protection at rest.
+</li>
+<li>As a maintainer, I want the key logic tested without a real keychain, so that the never-replace-an-existing-key rule is checked in CI.
+</li>
+<li>As a maintainer, I want the file format versioned with a magic prefix, so that encrypted and plain stores are told apart and a future format can be added.
+</li></ol>
+<h3>Implementation Decisions</h3>
+<ul>
+<li><strong>File format:</strong> encrypted files start with a 3-byte magic prefix, then a 12-byte random nonce, then the AES-256-GCM ciphertext of the JSON. Anything else is read as plain JSON.
+</li>
+<li><strong>Key lookup order:</strong>
+<ol>
+<li>If the key file exists, use it.
+</li>
+<li>Otherwise ask the keychain. Found → use it. Not found → create a key and store it in the keychain, but only while no <strong>encrypted</strong> store exists; otherwise report the key as missing.
+</li>
+<li>Only while <strong>no encrypted store exists</strong> (none at all, or a plain one), any keychain failure falls back to creating the key file.
+</li>
+<li>When a store exists, any keychain failure is returned as an error. No new key is ever created.
+</li></ol>
+</li>
+<li><strong>Fix needed:</strong> today, a key file that exists but can't be decoded is silently replaced with a new key, which orphans an existing store. It must follow the same rule as the keychain: replace only when no store exists, otherwise report an error.
+</li>
+<li><strong>Fix needed:</strong> the key file should be created with owner-only permissions from the start, not written first and restricted afterwards.
+</li>
+<li><strong>The front end blocks saving</strong> when the load fails and shows the load-failed message on start and on each save attempt. &quot;Delete all data&quot; wipes the store file and unblocks saving.
+</li>
+<li><strong>Saves are atomic:</strong> write to a temporary file, then rename over the store.
+</li>
+<li><strong>New seam:</strong> the store's load, save and wipe logic takes the data directory and the keychain entry as inputs, and thin wrappers pass the real app data directory and OS keychain entry. Tests pass <code>keyring</code>'s built-in mock entry, which can be set to fail, so no custom keychain interface is needed. This is the only new seam.
+</li></ul>
+<h3>Testing Decisions</h3>
+<ul>
+<li><strong>Seam:</strong> the store core (load/save/wipe) against a temporary data directory, with a fake keychain. Tests assert on outcomes: data round-trips, an error is returned, which files exist. They don't assert on internal calls.
+</li>
+<li><strong>Tests to add (Rust):</strong>
+<ul>
+<li>Round-trip: save encrypted, load gives the same JSON; the file starts with the magic prefix and doesn't contain the plaintext.
+</li>
+<li>Plain mode: save with encryption off, the file is the JSON as-is, and load reads it.
+</li>
+<li>Fresh install + keychain unavailable → the key file is created with 0600 permissions and save succeeds.
+</li>
+<li>Existing store + keychain denied → load returns an error and no key file is created.
+</li>
+<li>Existing key file → used even when the keychain has a different key.
+</li>
+<li>Existing store + corrupt key file → error, and the key file is not overwritten.
+</li>
+<li>Wrong key → load fails with the &quot;wrong key?&quot; error, not garbage.
+</li>
+<li>Wipe removes the store; wiping a missing store is not an error.
+</li></ul>
+</li>
+<li><strong>Front-end test to add:</strong> when loading fails, no save reaches the platform layer until &quot;Delete all data&quot; runs. Prior art: the store test suite (privacy settings, live preview) already stubs the platform layer.
+</li>
+<li><strong>Prior art:</strong> none for Rust yet; these are the first Rust unit tests. Add <code>cargo test</code> to CI next to <code>npm test</code>.
+</li></ul>
+<h3>Out of Scope</h3>
+<ul>
+<li>A password-derived key, which ADR 0002 rejects so the user never types a password to open the app.
+</li>
+<li>Key rotation or re-encryption with a new key.
+</li>
+<li>Recovering data after a lost key. By design, it can't be recovered.
+</li>
+<li>Encrypting individual fields separately, or the Vault under its own password.
+</li></ul>
+<h3>Further Notes</h3>
+<ul>
+<li>On macOS, the Keychain identifies the app by its signing Team ID and bundle identifier. ADR 0004 depends on this: a stable Developer ID means updates never prompt. Changing the identifier or Team ID makes every user see a prompt, and anyone who clicks Deny can't read their data.
+</li>
+<li>The whole store, Audit log included, is rewritten on every change. There is already a <code>shortcut:</code> note about moving to append-only files past ~10k audit entries.
+</li></ul></div><footer>.scratch/store-key/spec.md</footer></article></section>
+<section><h2 class="sec">Decisions (ADR)</h2><article id="adr-0001" style="--c:#3b5bdb">
+<header><span class="id">ADR 0001</span><span class="pill st s-accepted">accepted</span><span class="muted">no status line</span><a class="pill" href="#spec-rule-detection">spec: rule-detection</a></header>
+<h2>Rule-based detection, in TypeScript, in the web view</h2><div class="prose"><p>Detection uses only regex rules, checksums, context words and honorifics, all in <code>src/engine/</code> and running in the web view. Nothing runs in Rust, and there is no ML model. This keeps the app offline, small, deterministic and testable with Vitest. The cost is recall: a bare name with no title, label or honorific is missed.</p>
+<p>A future local NER model (GLiNER or a BERT-based ONNX model) must add Detections through the same <code>Detection</code> type and the same overlap and threshold rules. It should not get a parallel pipeline.</p>
+<h3>Consequences</h3>
+<ul>
+<li>Rule order in <code>RULES</code> is behaviour: when two rules match overlapping text, the earlier one wins. Reordering rules changes the output.
+</li>
+<li>Confidence values are hand-picked constants, not calibrated probabilities. The Threshold and the per-type minimums only mean something relative to those constants.
+</li></ul></div><footer>docs/adr/0001-rule-based-detection-in-webview.md</footer></article><article id="adr-0002" style="--c:#0b7285">
+<header><span class="id">ADR 0002</span><span class="pill st s-accepted">accepted</span><span class="muted">no status line</span><a class="pill" href="#spec-store-key">spec: store-key</a></header>
+<h2>Store key in the OS keychain, with a key-file fallback and optional encryption</h2><div class="prose"><p>All persisted state (settings, profiles, history, audit log, vault) is written as one JSON blob, encrypted with AES-256-GCM using a random 256-bit key. The key is kept in the OS keychain. When the keychain can't be used before the first save, the key falls back to a <code>.store-key</code> file with 0600 permissions, and once that file exists it is always used. Encryption can be turned off, and then the file is plain JSON.</p>
+<p>We chose availability over the strongest protection: the app must always start, even where there's no keychain (headless Linux, a locked keychain). There is no password-derived key, so the user never has to type a password just to open the app.</p>
+<h3>Consequences</h3>
+<ul>
+<li>If the key is lost (keychain reset, key file deleted), the store can't be read. The app then stops saving so the file is never overwritten, and once a store exists a keychain error is reported instead of creating a new key.
+</li>
+<li>The App lock and the Vault password don't protect data at rest. Only this key does.
+</li></ul></div><footer>docs/adr/0002-store-key-in-keychain-with-file-fallback.md</footer></article><article id="adr-0003" style="--c:#7048e8">
+<header><span class="id">ADR 0003</span><span class="pill st s-accepted">accepted</span><span class="muted">no status line</span><a class="pill" href="#spec-audit-chain">spec: audit-chain</a></header>
+<h2>Audit log is an unkeyed SHA-256 hash chain that &quot;Delete all data&quot; can erase</h2><div class="prose"><p>Each audit entry stores the previous entry's hash and a SHA-256 of its own fields. Editing or removing any entry breaks the chain from that point on, and the app shows this. The chain has no secret key and no external anchor, so it is <em>tamper-evident</em> against casual edits. It does not stop someone from rebuilding the whole chain.</p>
+<p>&quot;Delete all data&quot; erases the log along with everything else. We decided the user's right to erase their local data outweighs keeping the trail, and the fresh log starts with a <code>data_deleted</code> entry. Auto-delete never touches the log.</p>
+<h3>Considered options</h3>
+<ul>
+<li>HMAC with the store key: this would stop a rebuild without the key, but anyone who can read the store can read the key too, so it adds little on one machine.
+</li>
+<li>Exporting or anchoring the chain head outside the app: needs a network or another system, and the app deliberately has neither.
+</li></ul></div><footer>docs/adr/0003-audit-hash-chain.md</footer></article><article id="adr-0004" style="--c:#c2255c">
+<header><span class="id">ADR 0004</span><span class="pill st s-proposed">proposed</span><a class="pill" href="#spec-signed-releases">spec: signed-releases</a></header>
+<h2>Every release is signed: macOS through Developer ID and notarization</h2><div class="prose"><h2>Every release is signed: macOS through Developer ID and notarization</h2>
+<p>No unsigned installer is ever published. macOS builds are signed with an Individual Apple Developer ID, notarized with an App Store Connect API key, and distributed through GitHub Releases, not the Mac App Store. Linux builds carry a GitHub artifact attestation and a <code>SHA256SUMS</code> file. Windows is not released until it can be signed, which will be a separate ADR. Signing happens only in GitHub Actions on <code>v*</code> tags, using repository secrets. Local signing is for testing only.</p>
+<p>The status becomes <strong>accepted</strong> once the first signed and notarized release ships.</p>
+<h3>Why</h3>
+<ul>
+<li><strong>Gatekeeper.</strong> macOS blocks downloaded apps that aren't signed and notarized. Since macOS 15, right-click → Open no
+ longer gets around this, so an unsigned app looks broken to most users.
+</li>
+<li><strong>The Keychain trusts the signature.</strong> The store's encryption key lives in the Keychain, which recognises the app by
+ its signing Team ID. A stable Developer ID means updates never trigger a Keychain prompt. Unsigned and ad-hoc builds
+ get a new identity on every build, so every update would ask again.
+</li></ul>
+<h3>Considered options</h3>
+<ul>
+<li><strong>Unsigned or ad-hoc preview builds:</strong> rejected. Gatekeeper blocks them, and the Keychain prompts after every update.
+</li>
+<li><strong>Mac App Store:</strong> rejected. It requires the App Sandbox, which moves the data file into a container and needs
+ entitlements for the Keychain and the global ⌘⇧M hotkey. It also adds a review for every release.
+</li>
+<li><strong>Apple ID with an app-specific password for notarization:</strong> rejected. It's tied to a personal login. An API key can be
+ revoked on its own, which suits CI.
+</li>
+<li><strong>Organization developer account:</strong> not needed yet. It requires a registered company and a D-U-N-S number.
+</li>
+<li><strong>GPG keys for Linux:</strong> rejected while the repo is public. Artifact attestations need no key to manage or protect.
+</li></ul>
+<h3>Consequences</h3>
+<ul>
+<li><strong>Changing the signing team is costly.</strong> Switching to another team, including a later move to an Organization account,
+ gives every user a Keychain prompt. Anyone who clicks Deny can't read their saved data until they allow access.
+</li>
+<li><strong>Signing secrets live only in GitHub</strong> (certificate, its password, signing identity, and the API key and its IDs).
+ The <code>.p12</code> and <code>.p8</code> files are never committed.
+</li>
+<li><strong>The macOS release job must fail when signing secrets are missing</strong>, because <code>tauri-action</code> otherwise builds an
+ unsigned app without warning.
+</li>
+<li><strong>The repo must stay public</strong> for Linux attestations. Making it private would mean GitHub Enterprise or a GPG key.
+</li>
+<li><strong>Windows users get no build</strong> until Windows signing is decided.
+</li></ul></div><footer>docs/adr/0004-signed-releases-developer-id.md</footer></article><article id="adr-0005" style="--c:#e8590c">
+<header><span class="id">ADR 0005</span><span class="pill st s-proposed">proposed</span><a class="pill" href="#spec-ner-model">spec: ner-model</a></header>
+<h2>A bundled NER Model, run in Rust, chosen by a fixed test</h2><div class="prose"><h2>A bundled NER Model, run in Rust, chosen by a fixed test</h2>
+<p>Rules miss names that have no title, label or honorific (ADR 0001). A local Model fills that gap and adds two Detection types, Organization and Location. The Model ships inside the installer: the app keeps no network permission. It runs in Rust with ONNX Runtime, not in the web view, and returns character spans. TypeScript turns them into Detections, so ADR 0001's rule still holds: same <code>Detection</code> type, same overlap, threshold and same-person rules. This replaces ADR 0001's &quot;nothing runs in Rust&quot;.</p>
+<p>The Model is <strong><code>urchade/gliner_multi-v2.1</code></strong> (Apache-2.0), int8 ONNX from <code>onnx-community/gliner_multi-v2.1</code>, asked for the labels person, organization and location. One model covers English and Japanese. Japanese text is split into words with <strong>TinySegmenter</strong> (a ~25 KB statistical splitter) before the Model sees it; without a word split, Japanese name recall falls from 83% to 46%. TinySegmenter matches the IPADIC dictionary on names (91% each at the converted floors) and costs about 48 MB less on disk.</p>
+<p>Rules win every overlap. Live highlighting runs Rules only. The Model runs on &quot;Mask text&quot;, on copy and on the clipboard hotkey, and only in Profiles that turn it on (GDPR and HIPAA by default).</p>
+<h3>Confidence</h3>
+<p>A Model score is converted before it meets the Threshold: 0.5 becomes 0.7 and 1.0 stays 1.0, linearly in between, and scores below 0.5 scale down proportionally. Rules keep their hand-picked confidences, so lowering the Threshold to reach weak Model results would also mask weak Rule matches such as card numbers that fail Luhn (0.55). With this conversion the Minimum confidence is 0.7 for Name and 0.76 for Organization and Location (raw scores 0.5 and 0.6).</p>
+<h3>How the Model was chosen</h3>
+<p>A candidate was out if it failed a hard limit: a licence that forbids bundling in a closed app (NC or ND; ShareAlike needs a legal check), more than 400 MB with the runtime (the test used on-disk size, stricter than the download limit), needing another program such as Juman++, or more than 1 s for 2,000 characters. The rest ran with Rules on the same 150 sentences (<code>eval/</code>). A name counted only if covered whole. English and Japanese were scored apart and a candidate ranked by its weaker language's Name recall, among those with at least 80% precision. Within 3 points: fewer models, then the cleaner licence, then the smaller size.</p>
+<p>Results at the original floors (raw 0.7 for names, 0.8 for places), and for the two leaders at the converted floors:</p>
+<table><thead><tr><th>Candidate</th><th>EN names</th><th>JA names</th><th>Org + place</th><th>Precision</th><th>Size</th><th>ms / 2,000 chars</th><th>Result</th></tr></thead><tbody><tr><td>GLiNER multi, TinySegmenter word split</td><td>100%</td><td>81%</td><td>76%</td><td>99%</td><td>400 MB</td><td>506</td><td><strong>chosen</strong></td></tr><tr><td>…at converted floors</td><td>100%</td><td>91%</td><td>86%</td><td>97%</td><td></td><td></td><td></td></tr><tr><td>GLiNER multi, IPADIC word split</td><td>97%</td><td>83%</td><td>78%</td><td>99%</td><td>448 MB</td><td>541</td><td>bigger, same names</td></tr><tr><td>…at converted floors</td><td>100%</td><td>91%</td><td>89%</td><td>98%</td><td></td><td></td><td></td></tr><tr><td>GLiNER multi, one character per word</td><td>97%</td><td>46%</td><td>49%</td><td>99%</td><td>391 MB</td><td>593</td><td>weaker</td></tr><tr><td>bert-base-NER + tsmatz xlm-roberta-ja</td><td>95%</td><td>91%</td><td>89%</td><td>98%</td><td>430 MB</td><td>274</td><td>over size</td></tr><tr><td>…at converted floors</td><td>95%</td><td>96%</td><td>90%</td><td>97%</td><td></td><td></td><td></td></tr><tr><td>distilbert-NER + tsmatz xlm-roberta-ja</td><td>68%</td><td>93%</td><td>89%</td><td>97%</td><td>387 MB</td><td>220</td><td>weaker</td></tr><tr><td>distilbert-NER + Mizuiro deberta-v2-ja</td><td>69%</td><td>57%</td><td>75%</td><td>95%</td><td>265 MB</td><td>2,430</td><td>too slow</td></tr><tr><td>Rules only (before)</td><td>2%</td><td>1%</td><td>0%</td><td>100%</td><td></td><td></td><td></td></tr></tbody></table>
+<p>Sizes are on disk for one architecture: model, tokenizer, ONNX Runtime (35 MB, measured) and any dictionary (IPADIC 48 MB, measured). The size limit is on the <strong>download</strong>, as agreed when it was set: the chosen setup compresses to about 270 MB (model 255, ONNX Runtime 9, tokenizer 3, gzip -9). Speeds are onnxruntime on an M4 Pro CPU.</p>
+<h3>Considered options</h3>
+<ul>
+<li><strong>bert-base-NER + tsmatz (two models):</strong> about 5 points better on Japanese names at the converted floors, but over
+ 400 MB, two models to ship, and training data with unclear (CoNLL-2003, Reuters) or ShareAlike (Stockmark, CC-BY-SA)
+ terms.
+</li>
+<li><strong>Mizuiro deberta-v2-japanese:</strong> the most trustworthy published Japanese score, but it needs Juman++ word
+ segmentation, its base model is CC-BY-SA, and it is over twice the speed limit.
+</li>
+<li><strong>onnxruntime-web in the web view:</strong> rejected. Single-threaded in WKWebView (no cross-origin isolation on
+ <code>tauri://</code>), an estimated 10× slower, and the wasm heap is too small for a 350 MB model.
+</li>
+<li><strong>Downloading the Model on first use:</strong> rejected. It ends the no-network promise.
+</li>
+<li><strong>Using the raw Model score as confidence:</strong> rejected after the test. Most Japanese misses were found at 0.4–0.7 and
+ dropped by the floors.
+</li>
+<li><strong>Model results win overlaps:</strong> rejected. Rules are exact and more specific (an email is an Email, not a Name).
+</li></ul>
+<h3>Conditions before this is accepted</h3>
+<ul>
+<li>On about 60 new sentences that were not used to pick the floors, and on the owner's own texts, Japanese name recall
+ stays at or above about 85%. The 150 sentences tuned the floors, so their numbers are optimistic.
+</li></ul>
+<h3>Consequences</h3>
+<ul>
+<li>The installer grows by roughly 400 MB, and the Model's name, source, licence and size are listed in the README and in
+ Settings.
+</li>
+<li>The Model is not deterministic across versions: upgrading it changes output, so the test set is a regression gate.
+</li>
+<li>The Model's Detections depend on the word split: changing or replacing TinySegmenter is a Model change and needs the
+ test.
+</li>
+<li><strong>macOS 13.4 or later.</strong> The prebuilt ONNX Runtime is built for macOS 13.4, and the app's minimum rises from 11.0.
+ Building ONNX Runtime ourselves for 11.0 was not worth it.
+</li>
+<li>The installed app is about 400 MB per architecture; a universal macOS build carries two copies of ONNX Runtime
+ (about 435 MB installed, about 280 MB download).
+</li></ul></div><footer>docs/adr/0005-local-ner-model-in-rust.md</footer></article></section>
+<section><h2 class="sec">Glossary</h2><article id="glossary"><div class="prose"><p>PII Guard Studio finds personal data in English and Japanese text and replaces it before the text is shared. It works entirely on the user's own machine.</p>
+<h3>Finding personal data</h3>
+<p><strong>Detection</strong>: A stretch of text that the engine, or the user by hand, has flagged as possible personal data. Each one has a type and a confidence. A Detection may end up masked or left as is. <em>Avoid</em>: match, hit, finding</p>
+<p><strong>Entity</strong>: A Detection that is masked in the output. Entity counts, the risk score and the dashboard count Entities only. <em>Avoid</em>: PII item, detection count</p>
+<p><strong>Masked</strong> / <strong>Left as is</strong>: What happens to a Detection: it is either replaced in the output or left unchanged. <em>Avoid</em>: kept (in the code it means &quot;masked&quot;, in the UI and audit log it means &quot;left as is&quot;)</p>
+<p><strong>Rule</strong> / <strong>Model</strong>: The two ways the engine finds Detections. A Rule matches a pattern: a format, a checksum, a label word or an honorific. The Model is a language model shipped inside the app that recognises people, organizations and places from context, so it can find a name that has no title, label or honorific. The Model is used only in Profiles that turn it on. <em>Avoid</em>: AI, NER, engine (the engine is both together)</p>
+<p><strong>Organization</strong> / <strong>Location</strong>: Detection types that only the Model finds: a company or institution name, and a place name such as a city or region. A full postal address is still an <strong>Address</strong>, found by Rules. <em>Avoid</em>: company, place, geo</p>
+<p><strong>Threshold</strong>: The global minimum confidence. It is a floor: a Detection is masked only if it meets both the Threshold and its type's Minimum confidence. <em>Avoid</em>: sensitivity, cutoff</p>
+<p><strong>Minimum confidence</strong>: A per-type floor set in a Profile. It can make a type stricter than the Threshold, never looser.</p>
+<p><strong>Profile</strong>: A named set of rules for one sharing context (GDPR, HIPAA, PCI DSS, Internal sharing, or the user's own). It says which types are on, each type's Minimum confidence and Replacement style, custom patterns, and the always-mask and never-mask lists. <em>Avoid</em>: preset, policy</p>
+<h3>Replacing</h3>
+<p><strong>Replacement style</strong>: How a masked value is written in the output: <strong>Label token</strong> (<code>[NAME_1]</code>), <strong>Full</strong> (<code>••••</code>), <strong>Partial</strong> (the last characters stay visible) or <strong>Fake</strong> (a realistic made-up value). A profile type set to <strong>Default</strong> follows the global style. <em>Avoid</em>: mode, style, replace-with</p>
+<p><strong>Label token</strong>: A numbered placeholder such as <code>[NAME_1]</code> / <code>［氏名_1］</code>. All mentions of the same value share one token. Numbering restarts in every Scan. <em>Avoid</em>: tag, placeholder</p>
+<h3>Work and records</h3>
+<p><strong>Scan</strong>: One run of masking over one text, from the Workspace or the clipboard, kept in History. Its output can change later (Review, a different replacement style or UI language), so History shows the latest version. <em>Avoid</em>: job, run, history item</p>
+<p><strong>Audit log</strong>: The hash-chained record of every action. Unlike a Scan, an entry never changes after it is written. Only &quot;Delete all data&quot; erases it. <em>Avoid</em>: history, activity log</p>
+<h3>Protection</h3>
+<p><strong>App lock</strong>: A password that hides the app's screen while it is locked or idle. It does not encrypt anything. <em>Avoid</em>: encryption, vault password</p>
+<p><strong>Vault</strong>: The stored mapping from replacements back to the original values, which makes reversible masking possible. It is opened with its own password. <em>Avoid</em>: key store, restore list</p>
+<p><strong>Restore</strong>: Putting the original values back into masked text using the Vault. It is reliable only for label tokens such as <code>[NAME_1]</code>. <em>Avoid</em>: unmask (that word is for Review)</p></div><footer>GLOSSARY.md</footer></article></section>
+</main></div><script>
+const q=document.getElementById('q');q.addEventListener('input',()=>{const v=q.value.toLowerCase();
+document.querySelectorAll('nav a[data-search]').forEach(a=>a.style.display=a.dataset.search.includes(v)?'':'none')});
+const links=[...document.querySelectorAll('nav a[href^="#"]')];const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('active'));map.get(e.target.id)?.classList.add('active')}}),{rootMargin:'-80px 0px -70% 0px'});
+document.querySelectorAll('article[id]').forEach(el=>obs.observe(el));
+</script></body></html>

@@ -1,0 +1,189 @@
+import { describe, expect, it } from 'vitest';
+import {
+  applyMask, defaultProfiles, detect, detectLanguage, ibanValid, isProfile, luhnValid, myNumberValid,
+  restore, SAMPLE_EN, SAMPLE_JA, SAMPLE_MIX, type Detection, type Profile,
+} from './index';
+
+const gdpr = defaultProfiles()[0];
+const regions = ['JP', 'US', 'EU', 'UK'] as const;
+const scan = (text: string, profile: Profile = gdpr) => detect(text, { profile, regions: [...regions], threshold: 0.7 });
+const kept = (ds: Detection[]) => ds.filter((d) => d.kept);
+const types = (ds: Detection[]) => kept(ds).map((d) => `${d.type}:${d.text}`);
+const maskEn = (text: string) => applyMask(text, scan(text), { mode: 'label', uiLang: 'en', profile: gdpr, fake: false });
+
+describe('validators', () => {
+  it('luhn', () => {
+    expect(luhnValid('4111 1111 1111 1111')).toBe(true);
+    expect(luhnValid('4111 1111 1111 1112')).toBe(false);
+  });
+  it('my number check digit', () => {
+    expect(myNumberValid('1234 5678 9018')).toBe(true);
+    expect(myNumberValid('1234 5678 9012')).toBe(false);
+  });
+  it('iban', () => {
+    expect(ibanValid('DE89 3704 0044 0532 0130 00')).toBe(true);
+    expect(ibanValid('DE89 3704 0044 0532 0130 01')).toBe(false);
+  });
+});
+
+describe('language detection', () => {
+  it('detects en / ja / mix', () => {
+    expect(detectLanguage(SAMPLE_EN)).toBe('en');
+    expect(detectLanguage(SAMPLE_JA)).toBe('ja');
+    expect(detectLanguage(SAMPLE_MIX)).toBe('mix');
+  });
+});
+
+describe('English sample', () => {
+  const ds = scan(SAMPLE_EN);
+  const t = types(ds);
+  it('finds every item', () => {
+    expect(t).toContain('NAME:Ms. Priya Raman');
+    expect(t).toContain('EMAIL:priya.raman@example.com');
+    expect(t).toContain('PHONE:+1 415-555-0198');
+    expect(t).toContain('DATE:03/14/2026');
+    expect(t).toContain('CARD:4111 1111 1111 1111');
+    expect(t).toContain('SSN:123-45-6789');
+    expect(t).toContain('DATE:1988-07-02');
+    expect(t).toContain('IP:192.168.10.24');
+    expect(t).toContain('NAME:Dr. Alan Brooks');
+    expect(t).toContain('CUSTOM:Project Falcon');
+  });
+  it('links "Priya" to the same person and keeps Support Team', () => {
+    const priya = kept(ds).find((d) => d.text === 'Priya');
+    const full = kept(ds).find((d) => d.text === 'Ms. Priya Raman');
+    expect(priya?.group).toBe(full?.group);
+    expect(t.some((x) => x.includes('Support Team'))).toBe(false);
+  });
+  it('date of birth scores higher than a plain date', () => {
+    const dob = ds.find((d) => d.text === '1988-07-02')!;
+    const plain = ds.find((d) => d.text === '03/14/2026')!;
+    expect(dob.confidence).toBeGreaterThan(plain.confidence);
+  });
+  it('masks with consistent tokens', () => {
+    const r = maskEn(SAMPLE_EN);
+    expect(r.masked).toContain('[NAME_1] ([EMAIL_1])');
+    expect(r.masked).toContain('[NAME_1] will confirm');
+    expect(r.masked).toContain('[NAME_2]');
+    expect(r.masked).not.toContain('Priya');
+  });
+  it('cards become label tokens, so no digits reach an AI', () => {
+    const r = maskEn(SAMPLE_EN);
+    expect(r.masked).toContain('[CARD_1]');
+    expect(r.masked).not.toContain('1111');
+  });
+});
+
+describe('Japanese sample', () => {
+  const ds = scan(SAMPLE_JA);
+  const t = types(ds);
+  it('finds every item', () => {
+    expect(t).toContain('NAME:田中 太郎');
+    expect(t).toContain('NAME:山田 花子');
+    expect(t).toContain('EMAIL:hanako.yamada@example.jp');
+    expect(t).toContain('PHONE:０９０-１２３４-５６７８');
+    expect(t).toContain('POSTAL:〒150-0001');
+    expect(t).toContain('ADDRESS:東京都渋谷区神宮前1-2-3');
+    expect(t).toContain('MYNUM:1234 5678 9018');
+    expect(t).toContain('DATE:1990年4月1日');
+    expect(t).toContain('NAME:佐藤 健');
+  });
+  it('links 山田 to 山田 花子', () => {
+    const later = kept(ds).find((d) => d.text === '山田');
+    expect(later?.group).toBe(kept(ds).find((d) => d.text === '山田 花子')?.group);
+  });
+  it('uses Japanese tokens', () => {
+    const r = applyMask(SAMPLE_JA, ds, { mode: 'label', uiLang: 'ja', profile: gdpr, fake: false });
+    expect(r.masked).toContain('［氏名_1］様');
+    expect(r.masked).toContain('［マイナンバー_1］');
+    expect(r.masked).toContain('担当：［氏名_3］');
+    expect(r.masked).toContain('［氏名_2］様には明日');
+  });
+});
+
+describe('mixed sample', () => {
+  const t = types(scan(SAMPLE_MIX));
+  it('finds JP and UK items', () => {
+    expect(t).toContain('NAME:鈴木 一郎');
+    expect(t).toContain('PHONE:03-1234-5678');
+    expect(t).toContain('ADDRESS:大阪府大阪市北区梅田3-1-1');
+    expect(t).toContain('NAME:Mr. David Lee');
+    expect(t).toContain('PHONE:+44 7700 900123');
+    expect(t).toContain('POSTAL:SW1A 1AA');
+    expect(t).toContain('NAME:鈴木');
+  });
+});
+
+describe('profiles and regions', () => {
+  it('internal profile keeps names and emails', () => {
+    const internal = defaultProfiles()[3];
+    const t = types(scan(SAMPLE_EN, internal));
+    expect(t.some((x) => x.startsWith('NAME'))).toBe(false);
+    expect(t.some((x) => x.startsWith('EMAIL'))).toBe(false);
+    expect(t).toContain('SSN:123-45-6789');
+  });
+  it('turning off JP skips My Number', () => {
+    const ds = detect(SAMPLE_JA, { profile: gdpr, regions: ['US', 'EU', 'UK'], threshold: 0.7 });
+    expect(types(ds).some((x) => x.startsWith('MYNUM'))).toBe(false);
+  });
+  it('custom patterns and secrets', () => {
+    const t = types(scan('Escalated by EMP-204518 on CS-88412. api_key = "sk_live_51HxQe8LkP0aZtY3n"'));
+    expect(t).toContain('CUSTOM:EMP-204518');
+    expect(t).toContain('CUSTOM:CS-88412');
+    expect(t.some((x) => x.startsWith('SECRET'))).toBe(true);
+  });
+  it('IBAN and NI number', () => {
+    const t = types(scan('IBAN DE89 3704 0044 0532 0130 00, NI number AB 12 34 56 C'));
+    expect(t).toContain('IBAN:DE89 3704 0044 0532 0130 00');
+    expect(t).toContain('NINO:AB 12 34 56 C');
+  });
+});
+
+describe('profile import validation', () => {
+  it('accepts a built-in profile and rejects broken files', () => {
+    expect(isProfile(JSON.parse(JSON.stringify(gdpr)))).toBe(true);
+    expect(isProfile({ ...gdpr, allow: [1] })).toBe(false);
+    expect(isProfile({ ...gdpr, types: { ...gdpr.types, NAME: null } })).toBe(false);
+    expect(isProfile({ ...gdpr, customPatterns: [{ id: 'x', name: 'x', token: 'X', regex: '(' }] })).toBe(false);
+    expect(isProfile(null)).toBe(false);
+  });
+});
+
+describe('restore', () => {
+  it('round-trips the token map', () => {
+    const r = maskEn(SAMPLE_EN);
+    expect(restore(r.masked, r.restoreList)).toBe(SAMPLE_EN);
+    expect(r.total).toBeGreaterThan(10);
+  });
+  it('restores an AI reply with tokens reordered, repeated and re-bracketed', () => {
+    const text = 'Ms. Priya Raman (priya.raman@example.com) asked about a refund. Priya is upset.';
+    const r = maskEn(text);
+    expect(r.masked).toBe('[NAME_1] ([EMAIL_1]) asked about a refund. [NAME_1] is upset.');
+    const reply = 'To [EMAIL_1]: Dear [NAME_1], sorry. [NAME_1], your refund is on its way. Thanks, [NAME_1].';
+    expect(restore(reply, r.restoreList)).toBe(
+      'To priya.raman@example.com: Dear Ms. Priya Raman, sorry. Priya, your refund is on its way. Thanks, Ms. Priya Raman.');
+    const ja = applyMask(SAMPLE_JA, scan(SAMPLE_JA), { mode: 'label', uiLang: 'ja', profile: gdpr, fake: false });
+    expect(restore('[氏名_1]様へ', ja.restoreList)).toBe('田中 太郎様へ');
+  });
+  it('leaves text with no replacements unchanged', () => {
+    expect(restore('nothing here [x]', [])).toBe('nothing here [x]');
+  });
+  it('fake data is deterministic', () => {
+    const a = applyMask(SAMPLE_EN, scan(SAMPLE_EN), { mode: 'label', uiLang: 'en', profile: gdpr, fake: true });
+    const b = applyMask(SAMPLE_EN, scan(SAMPLE_EN), { mode: 'label', uiLang: 'en', profile: gdpr, fake: true });
+    expect(a.masked).toBe(b.masked);
+    expect(a.masked).not.toContain('priya.raman');
+  });
+});
+
+describe('everyday input', () => {
+  it('finds unhyphenated Japanese mobiles and names in plain phrases', () => {
+    const found = types(scan('My name is John Smith. Contact Sarah Connor. Phone 09012345678, 090 1234 5678, +81 90 1234 5678.'));
+    expect(found).toEqual([
+      'NAME:John Smith', 'NAME:Sarah Connor', 'PHONE:09012345678', 'PHONE:090 1234 5678', 'PHONE:+81 90 1234 5678',
+    ]);
+  });
+  it('needs two capitalised words after a greeting', () => {
+    expect(types(scan('Hi team, Hello World is a demo.'))).toEqual([]);
+  });
+});

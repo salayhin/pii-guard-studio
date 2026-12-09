@@ -1,0 +1,152 @@
+# Model test set (ADR 0005). One sentence per line: <set>|<text>. Marked spans: {P:person} {O:organization} {L:location}.
+# Lines 41-50 of each set contain no entity and measure false alarms. Written for this app, not taken from Wikipedia.
+en|Please ask {P:Tanaka} to send the file before noon.
+en|{P:John} flew to {L:Osaka} for the {O:Acme Corp} kickoff.
+en|Can you loop in {P:Maria Gonzalez} from finance?
+en|I spoke with {P:Kevin} yesterday and he agreed to the refund.
+en|Forwarding this from {P:Emily Chen} at {O:Northwind Traders}.
+en|{P:Raj Patel} reported that the login page fails on Safari.
+en|The customer, {P:Olivia Brown}, lives in {L:Manchester} and wants a callback.
+en|Thanks {P:Tom}, I'll check with {P:Sarah} and get back to you.
+en|Our {L:Berlin} office will handle the escalation for {O:Siemens}.
+en|{P:Liam O'Connor} called twice about invoice 4471.
+en|Ticket assigned to {P:Hiroshi Yamamoto} in the {L:Tokyo} team.
+en|Please don't share the draft with {P:Daniel} until legal signs off.
+en|{P:Aisha Khan} moved from {L:Dubai} to {L:Toronto} last month.
+en|The order was shipped to {P:Mark Thompson} via {O:FedEx}.
+en|Meeting notes: {P:Grace} and {P:Ben} will own the migration.
+en|{O:Globex} asked whether {P:Nina Petrova} can join the call.
+en|Account holder {P:Lucas Silva} disputes the charge from {O:Amazon}.
+en|I'm covering for {P:Jessica} while she is on leave.
+en|Ping {P:Ahmed} if the build breaks again.
+en|{P:Sophie Martin} from {O:BNP Paribas} needs the KYC documents.
+en|We met {P:Carlos} in {L:Madrid} during the trade show.
+en|The patient, {P:Robert King}, was transferred to {O:St Mary's Hospital}.
+en|{P:Yuki Sato} will present the {L:Singapore} results on Monday.
+en|Can {P:Chris} approve the expense report today?
+en|Feedback from {P:Hannah Lee}: the app crashes on startup.
+en|{P:Michael} said {O:Initech} renewed for another year.
+en|Send the contract to {P:Anna Kowalski} in {L:Warsaw}.
+en|Her manager, {P:David Wilson}, approved the exception.
+en|Delivery failed because {P:Peter} wasn't home in {L:Leeds}.
+en|{P:Fatima} from the {L:Cairo} branch needs VPN access.
+en|Please call {P:Mr Ito} back after 3pm.
+en|{O:Contoso} is migrating from {O:Oracle} to Postgres.
+en|{P:James} and I visited the {O:Microsoft} office in {L:Seattle}.
+en|{P:Elena Rossi} lost her card in {L:Milan} and needs a replacement.
+en|Escalated by {P:Noah} after {P:Kim} rejected the claim.
+en|{P:Priya} will share the dashboard with {O:Deloitte}.
+en|{P:Oliver Smith} cancelled his subscription yesterday.
+en|Reminder: {P:Laura} owes the vendor in {L:Chicago} a reply.
+en|I forwarded {P:Ken Watanabe}'s complaint to {O:Rakuten}.
+en|{P:Zoe} prefers phone calls over email.
+en|Please review the Q3 report by Friday.
+en|The New Year campaign launches in January.
+en|Click Save, then Submit to finish.
+en|Our Premium Plan includes priority support.
+en|Thanks for your patience, we appreciate it.
+en|Status: Pending Approval since Monday.
+en|The Android app and the iOS app share the same API.
+en|Error 500 appears when the Payment Gateway times out.
+en|Happy to help, let me know if anything else comes up.
+en|The Spring release fixes the Dark Mode bug.
+ja|{P:佐藤}が来週{L:大阪}に行きます。
+ja|{P:田中}さんにファイルを送るよう伝えてください。
+ja|{P:鈴木}から連絡があり、返金に同意しました。
+ja|{O:トヨタ自動車}の{P:中村}部長と打ち合わせをしました。
+ja|{P:高橋}は{L:福岡}支店に異動しました。
+ja|担当の{P:伊藤}が明日折り返します。
+ja|{P:山本}と{P:小林}が移行作業を担当します。
+ja|{O:三菱UFJ銀行}から口座確認の連絡がありました。
+ja|{P:渡辺}は昨日から休暇中です。
+ja|{L:名古屋}の倉庫から{P:加藤}宛に発送しました。
+ja|{P:吉田}によると、ログイン画面でエラーが出るそうです。
+ja|{O:ソニー}の{P:山田}課長が資料を求めています。
+ja|{P:松本}は{L:札幌}出身です。
+ja|本件は{P:井上}に引き継ぎます。
+ja|{P:木村}と{L:京都}で会う予定です。
+ja|{O:楽天}経由で{P:林}から注文が入りました。
+ja|{P:清水}の承認が必要です。
+ja|{P:斎藤}が{L:横浜}の展示会で{O:日立製作所}の方と話しました。
+ja|{P:山口}に請求書を再送してください。
+ja|{P:森}は{O:NTTデータ}に転職しました。
+ja|先日{P:池田}から苦情の電話がありました。
+ja|{P:橋本}は来月{L:シンガポール}に赴任します。
+ja|{P:阿部}が会議の議事録を作成しました。
+ja|{O:みずほ銀行}の窓口で{P:石川}が手続きしました。
+ja|{P:前田}は{L:沖縄}の営業所に所属しています。
+ja|{P:藤田}と{P:岡田}が本番環境の障害に対応しました。
+ja|{P:後藤}によれば、{O:パナソニック}との契約は更新済みです。
+ja|{P:長谷川}の住所変更を反映してください。
+ja|{P:村上}から{L:神戸}のホテル予約の依頼がありました。
+ja|{P:近藤}は{O:東京大学}の研究者です。
+ja|患者の{P:石井}は{O:聖路加国際病院}に転院しました。
+ja|{P:坂本}が{L:ロンドン}から戻りました。
+ja|{P:遠藤}は退職手続き中です。
+ja|{P:青木}と{P:藤井}は同じチームです。
+ja|{P:西村}が{O:KDDI}との打ち合わせに出席します。
+ja|来週の研修は{P:福田}が講師を務めます。
+ja|{P:太田}に{L:仙台}支社の数字を確認してください。
+ja|{P:三浦}は{O:日本郵便}の配達遅延について問い合わせています。
+ja|{P:岡本}から返信がないので再度連絡します。
+ja|{P:松田}と{L:広島}で打ち合わせしました。
+ja|来週の会議は延期になりました。
+ja|請求書の金額に誤りがあります。
+ja|新しいプランは来月から適用されます。
+ja|アプリを再起動すると直りました。
+ja|お手数ですが、もう一度ご確認ください。
+ja|保存ボタンを押してから送信してください。
+ja|年末年始は営業をお休みします。
+ja|管理画面からパスワードを変更できます。
+ja|本日中にご回答いただけますと幸いです。
+ja|配送状況はマイページで確認できます。
+mix|Customer {P:鈴木 一郎} (account 4471) asked for a refund.
+mix|Please forward this to {P:佐々木} in the {L:大阪} office.
+mix|{P:John Smith}さんから問い合わせがありました。
+mix|{P:Emily}が{L:東京}に到着しました。
+mix|Meeting with {P:宮本} from {O:ソフトバンク} tomorrow.
+mix|{P:Michael Brown}は{O:Google}のエンジニアです。
+mix|Ticket from {P:中島}: the app crashes on iPhone.
+mix|{P:Sarah}と{P:田村}がレビューを担当します。
+mix|Ship to {P:小川 美咲}, {L:京都}.
+mix|{P:David}は{L:ニューヨーク}から参加します。
+mix|Approved by {P:原田} (manager) on Monday.
+mix|{O:Amazon}で購入した商品が{P:中川}に届いていません。
+mix|{P:Kenji}, can you check with {P:野口} about the invoice?
+mix|{P:Anna}さんは{O:楽天}に勤めています。
+mix|The {L:名古屋} team led by {P:菅原} finished the audit.
+mix|{P:Lisa}から{P:久保}へ引き継ぎ済みです。
+mix|{P:松井} will join the {O:Salesforce} demo.
+mix|{P:Tom Wilson}が{L:福岡}で講演します。
+mix|Contact person: {P:杉山}, {O:キヤノン}.
+mix|{P:Maria}は{L:大阪}支店の担当者です。
+mix|Escalation: {P:大野} says {O:NEC} needs a quote.
+mix|{P:James}と{O:日立}の{P:小島}が会議に出席しました。
+mix|Refund requested by {P:今井 健太}.
+mix|{P:Chris}が{L:札幌}でデモを行います。
+mix|{P:河野} moved to the {L:London} office.
+mix|{O:Apple}のサポートに{P:千葉}から連絡がありました。
+mix|Cc {P:上田} and {P:Rachel} on the reply.
+mix|{P:Brian}は{O:ユニクロ}で働いています。
+mix|{P:高木}'s laptop was stolen in {L:Paris}.
+mix|{P:Sophia}が{P:市川}に請求書を送りました。
+mix|The order for {P:平野} is stuck in {L:Kobe}.
+mix|{P:Daniel}さんの{L:横浜}の住所を更新しました。
+mix|Thanks {P:増田}, the {O:Mizuho} transfer went through.
+mix|{P:Kevin}は{L:京都}旅行中に財布をなくしました。
+mix|{P:大塚} from {O:Fujitsu} will call you.
+mix|{P:Olivia}と{P:北村}がテストを実施します。
+mix|Please confirm {P:Ryo Hasegawa}'s new address in {L:Osaka}.
+mix|{O:Netflix}の請求について{P:桜井}から質問がありました。
+mix|{P:Ethan}は{L:沖縄}出張から戻りました。
+mix|{P:安藤} and {P:Grace} are reviewing the PR.
+mix|Please 確認 the invoice by Friday.
+mix|次のリリースでDark Modeに対応します。
+mix|The 年末 campaign starts in December.
+mix|ログイン後にSettingsを開いてください。
+mix|Error 500 が発生しました。
+mix|iOS版とAndroid版の両方で再現します。
+mix|Premium Planの料金は月額1,000円です。
+mix|Thanks for the update, 引き続きよろしくお願いします。
+mix|The API返却値がnullになります。
+mix|次回のMeetingは月曜日です。
