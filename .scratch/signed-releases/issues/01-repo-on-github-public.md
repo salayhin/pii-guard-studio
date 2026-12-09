@@ -4,10 +4,12 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** needs-human (creating and publishing a repository is an outward action the owner takes)
+**Status:** done (https://github.com/salayhin/pii-guard-studio, public)
 
-- [ ] The folder is a git repository with an initial commit
-- [ ] Ignored and never committed: dependencies, build output (web and Rust), local Claude settings, the tokensave index, Model downloads and test output, and any private test texts
-- [ ] Nothing in the first commit is a secret or personal data (no `.p12`, `.p8`, key files, store files, or real customer text)
-- [ ] The repository is public on GitHub and the existing build workflow shows up under Actions
-- [ ] The README's links point to the real repository
+- [x] The folder is a git repository with an initial commit
+- [x] Ignored and never committed: dependencies, build output (web and Rust), local Claude settings, the tokensave index, Model downloads and test output, and any private test texts
+- [x] Nothing in the first commit is a secret or personal data (no `.p12`, `.p8`, key files, store files, or real customer text)
+- [x] The repository is public on GitHub and the existing build workflow shows up under Actions
+- [x] The README's links point to the real repository
+
+Note: `eval/out/*.json` stays committed on purpose. It is the Model output `eval/score.test.ts` scores for ADR 0005, not throwaway test output.

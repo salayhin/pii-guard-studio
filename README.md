@@ -24,6 +24,8 @@ Built with Tauri 2 (Rust), React 18, TypeScript and Vite. It runs on macOS, Wind
 You need [Node.js](https://nodejs.org) 20 or newer.
 
 ```bash
+git clone https://github.com/salayhin/pii-guard-studio.git
+cd pii-guard-studio
 npm install
 npm run dev
 ```
