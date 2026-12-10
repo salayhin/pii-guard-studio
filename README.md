@@ -77,6 +77,18 @@ The app is not code-signed. The first time you open it, macOS says it "could not
 
 The GitHub workflow in `.github/workflows/build.yml` builds for macOS, Windows and Linux when you push a `v*` tag.
 
+### Verify your download (Linux)
+
+Each release has a `SHA256SUMS` file, and each Linux installer (`.AppImage`, `.deb`, `.rpm`) has a GitHub attestation:
+proof that it came from this repository's release workflow. Download `SHA256SUMS` next to the installer, then:
+
+```bash
+sha256sum -c SHA256SUMS --ignore-missing   # the file you downloaded must say OK
+gh attestation verify <the installer> --repo salayhin/pii-guard-studio   # needs the GitHub CLI, logged in
+```
+
+Either check failing means the file isn't the one the release built: don't install it.
+
 ---
 
 ## How to use it

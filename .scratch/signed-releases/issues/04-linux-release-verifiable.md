@@ -4,10 +4,12 @@
 
 **Blocked by:** 01 (Repo is on GitHub as a public repo)
 
-**Status:** ready-for-agent
+**Status:** needs a tag run (workflow and README done; the release-side checks are confirmed by the first `v*` tag)
 
 - [ ] The tag release lists the AppImage, the `.deb` and `SHA256SUMS`
 - [ ] Each Linux artifact has a build-provenance attestation, and `gh attestation verify <file> --repo <owner>/<repo>` passes for a downloaded copy
-- [ ] `sha256sum -c SHA256SUMS` passes on unchanged downloads and fails on a modified file
-- [ ] The extra permissions attestations need are granted only to the Linux job, not the whole workflow
-- [ ] The README has a short "Verify your download" section with both commands
+- [x] `sha256sum -c SHA256SUMS` passes on unchanged downloads and fails on a modified file _(tested locally with the README's `--ignore-missing` form)_
+- [x] The extra permissions attestations need are granted only to the Linux job, not the whole workflow _(`linux-verify` job; the workflow default is `contents: read`)_
+- [x] The README has a short "Verify your download" section with both commands
+
+**Also:** the `.rpm` from `targets: "all"` is checksummed and attested too, and the job fails unless both architectures (x64 and arm64) have all three installers.

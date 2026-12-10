@@ -5,8 +5,13 @@ on:
   push:
     tags: ['v*']
 
+permissions:
+  contents: read
+
 jobs:
   build:
+    permissions:
+      contents: write # tauri-action creates the draft release and uploads to it
     strategy:
       fail-fast: false
       matrix:
@@ -77,3 +82,39 @@ jobs:
             src-tauri/target/**/release/bundle/appimage/*.AppImage
             src-tauri/target/**/release/bundle/deb/*.deb
           if-no-files-found: ignore
+
+  # Linux downloads get a checksum file and a build-provenance attestation each (ADR 0004, signed-releases/04).
+  # Its own job, so only it gets the attestation permissions.
+  linux-verify:
+    needs: build
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/') }} # a failed macOS or Windows build doesn't stop Linux
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # read the draft release, add SHA256SUMS
+      id-token: write
+      attestations: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # From the release itself, so the names in SHA256SUMS are the ones users download (GitHub turns spaces into dots).
+      - name: Checksum the Linux installers in the release
+        run: |
+          mkdir linux && cd linux
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern '*.AppImage' --pattern '*.deb' --pattern '*.rpm'
+          ls -l
+          # One of each per architecture (x64 and arm64), so a failed Linux build can't leave one unchecked.
+          for ext in AppImage deb rpm; do
+            n=$(find . -name "*.$ext" | wc -l)
+            [ "$n" -eq 2 ] || { echo "::error::Expected 2 .$ext files in the release, found $n"; exit 1; }
+          done
+          sha256sum -- *.AppImage *.deb *.rpm > SHA256SUMS
+          cat SHA256SUMS
+
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            linux/*.AppImage
+            linux/*.deb
+            linux/*.rpm
+
+      - run: gh release upload "$GITHUB_REF_NAME" linux/SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
