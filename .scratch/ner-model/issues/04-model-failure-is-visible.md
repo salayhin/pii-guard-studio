@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 ("Mask text" finds a bare name with the bundled Model)
 
-**Status:** done (store tests stub the Model failing; the warning on screen was not clicked through in the running app)
+**Status:** done (clicked through 2026-12-11 with the Model file removed: Rules still masked the email, the warning showed on the result and in the Copy and ⌘⇧M toasts, and the Audit log got one `model_failed` entry over two Scans, a Copy and the hotkey)
 
 - [x] With the Model file removed, Mask text completes with Rules-only Detections and a visible warning on the result _(`Ner::load` with no Model files returns an error, checked by hand; the result card shows the warning)_
 - [x] The warning is written to the Audit log once per session, not on every Scan _(new Audit action `model_failed`)_

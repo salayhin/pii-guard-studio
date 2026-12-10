@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 ("Mask text" finds a bare name with the bundled Model)
 
-**Status:** done (engine tests; 2026-12-11: built-ins saved before the Model got the switch but Organization and Location off, fixed in `init` with `src/store/upgrade.test.ts`; the Rules switch was not clicked through in the running app)
+**Status:** done (clicked through 2026-12-11: with Use Model off, Mask text returned at once with no Model Detections and no pill. Built-ins saved before the Model got Organization and Location off, fixed in `init` with `src/store/upgrade.test.ts`)
 
 - [x] Turning the switch off makes Mask text skip the Model entirely (no wait, no Model Detections)
 - [x] Organization and Location rows show in Rules and their settings change the output

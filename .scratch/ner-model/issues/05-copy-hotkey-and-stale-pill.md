@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 ("Mask text" finds a bare name with the bundled Model)
 
-**Status:** done (store tests; the pill was not clicked through in the running app)
+**Status:** done (store tests; 2026-12-11: the pill showed on a typed text and cleared after Mask text in a debug build. Copy-without-Mask with the Model working was not clicked through)
 
 - [x] Typing a bare name and pressing Copy masked (without Mask text) puts the masked name on the clipboard
 - [x] ⌘⇧M on clipboard text containing a bare name returns it masked; the toast appears only after the Model has finished _(done in 04)_
