@@ -538,6 +538,11 @@ export async function checkVaultPassword(password: string): Promise<boolean> {
 
 // ---------- Startup ----------
 
+/** Types the saved built-in lacks (Organization, Location) come from its default, not off. */
+function builtInDefaults(p: Profile, d: Profile | undefined): Profile {
+  return { ...p, model: d?.model, types: { ...d?.types, ...p.types } as Profile['types'] };
+}
+
 export async function init() {
   const user = await currentUser();
   let loaded: Persisted | null = null;
@@ -551,8 +556,8 @@ export async function init() {
   const base = initialPersisted();
   const persisted: Persisted = loaded
     ? { ...base, ...loaded, profiles: (loaded.profiles ?? base.profiles).map((p) => upgradeProfile(
-      // Built-ins saved before the Model existed take its default (GDPR and HIPAA on).
-      p.builtIn && p.model === undefined ? { ...p, model: base.profiles.find((d) => d.id === p.id)?.model } : p)), settings: { ...base.settings, ...loaded.settings, lock: { ...base.settings.lock, ...loaded.settings?.lock }, vault: { ...base.settings.vault, ...loaded.settings?.vault } } }
+      // Built-ins saved before the Model existed take its default (GDPR and HIPAA on), with its Organization and Location types.
+      p.builtIn && p.model === undefined ? builtInDefaults(p, base.profiles.find((d) => d.id === p.id)) : p)), settings: { ...base.settings, ...loaded.settings, lock: { ...base.settings.lock, ...loaded.settings?.lock }, vault: { ...base.settings.vault, ...loaded.settings?.vault } } }
     : base;
   const { mode, hash } = persisted.settings.lock;
   set({ ...persisted, user, ready: true, locked: mode === 'password' && !!hash, current: emptyCurrent() }, false);

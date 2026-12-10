@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 (The chosen Model holds up on text it was not tuned on)
 
-**Status:** done (not yet clicked through by hand in the running app; the Rust and store tests cover each step)
+**Status:** done (clicked through 2026-12-11 in a debug build: both bare names masked, busy state shown, Review shows "Model"; 大阪 was missed because of the 06 upgrade bug, now fixed)
 
 - [x] The int8 GLiNER multi model and its tokenizer are bundled with the app; nothing is downloaded at run time and the app still has no network permission
 - [x] Rust returns spans (start, end, type, raw score) in UTF-16 offsets of the scanned text, using TinySegmenter to split Japanese into words. Check first whether an existing GLiNER crate can take pre-split words; otherwise port the span decoding
