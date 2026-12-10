@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ModelSpan } from '../engine';
 import { findWithModel, readClipboard, writeClipboard } from '../lib/platform';
 import {
-  __test, audit, copyMasked, getState, maskClipboard, maskCurrent, modelStale, openScan, previewCurrent, restoreFromVault, setActiveProfile, setText, runAutoDelete, tryUnlock,
+  __test, audit, copyMasked, getState, maskClipboard, maskCurrent, modelStale, openScan, setMaskStyle, previewCurrent, restoreFromVault, setActiveProfile, setText, runAutoDelete, tryUnlock,
   updateSettings, verifyAudit, type ScanRecord, type VaultEntry,
 } from './store';
 
@@ -223,3 +223,18 @@ describe('Mask text with the Model (ADR 0005)', () => {
   });
 });
 
+describe('Mask style menu includes Fake data', () => {
+  const text = 'Email john@gmail.com';
+  it('every choice re-masks the result, and picking a style after Fake data turns fake off', async () => {
+    updateSettings({ uiLang: 'en' });
+    await maskCurrent(text);
+    setMaskStyle('fake');
+    expect(getState().current.result?.masked).toMatch(/^Email [a-z]+\.[a-z]+@example\.test$/);
+    setMaskStyle('label');
+    expect(getState().settings.fake).toBe(false);
+    expect(getState().current.result?.masked).toBe('Email [EMAIL_1]');
+    setMaskStyle('full');
+    expect(getState().current.result?.masked).not.toContain('john');
+    expect(getState().current.result?.masked).not.toContain('[EMAIL_1]');
+  });
+});

@@ -1,9 +1,9 @@
 import { useMemo, useRef, useState } from 'react';
 import { applyMask, TYPE_INFO } from '../engine';
-import { Icon, TypeChip, useFormat } from '../components/common';
+import { Icon, MaskStyleSelect, TypeChip, useFormat } from '../components/common';
 import {
   activeProfile, go, reviewAddManual, reviewApply, reviewRemoveManual, reviewSetThreshold, reviewToggle,
-  setFake, useApp, useT,
+  useApp, useT,
 } from '../store/store';
 
 export function Review() {
@@ -94,11 +94,8 @@ export function Review() {
           <span className="mono" style={{ width: 36 }}>{Math.round(threshold * 100)}%</span>
         </label>
         <span className="row" style={{ gap: 8 }}>
-          <span className="muted">{t('rv_replace')}</span>
-          <span className="seg" role="group" aria-label={t('rv_replace')}>
-            <button aria-pressed={!fake} onClick={() => setFake(false)}>{t('rv_tokens')}</button>
-            <button aria-pressed={fake} onClick={() => setFake(true)}>{t('rv_fake')}</button>
-          </span>
+          <label className="muted" htmlFor="rv-style">{t('mask_style')}</label>
+          <MaskStyleSelect id="rv-style" />
         </span>
         <span className="muted" style={{ marginLeft: 'auto' }}>{t('rv_count', { a: kept, b: c.detections.length })}</span>
       </div>

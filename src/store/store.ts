@@ -380,8 +380,9 @@ export function reviewRemoveManual(id: string) {
   set((s) => ({ current: { ...s.current, detections: s.current.detections.filter((d) => d.id !== id) } }), false);
 }
 
-export function setFake(fake: boolean) {
-  set((s) => ({ settings: { ...s.settings, fake } }));
+/** One menu for how masked items look: Fake data replaces the style, and picking a style turns it off. */
+export function setMaskStyle(style: MaskMode | 'fake') {
+  updateSettings(style === 'fake' ? { fake: true } : { mode: style, fake: false });
 }
 
 export function reviewApply() {

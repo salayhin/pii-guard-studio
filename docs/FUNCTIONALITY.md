@@ -29,7 +29,7 @@ saves are shown as errors too.
    4. Same-person linking: each part of a detected name (3 or more Latin letters, or 2 or more Japanese characters) is found elsewhere in the text as a NAME at 0.82, in the same group.
    5. Never-mask list: removes any Detection that falls entirely inside an allowed phrase.
 3. **Decide.** A Detection is masked if its type is on **and** `confidence ≥ max(Threshold, Minimum confidence for the type)`. The Threshold can only make masking stricter.
-4. **Replace** (`src/engine/mask.ts`). The replacement style comes from the profile's per-type setting. When that is **Default**, the global style is used (Fake if the Fake switch is on, otherwise label, full or partial). Label tokens are numbered per type, in text order, and a group (the same value, or the same person) shares one number. Tokens are written in the UI language: `[NAME_1]` or `［氏名_1］`.
+4. **Replace** (`src/engine/mask.ts`). The replacement style comes from the profile's per-type setting. When that is **Default**, the global Mask style is used: label, full, partial or fake data. Picking label, full or partial turns fake data off. Label tokens are numbered per type, in text order, and a group (the same value, or the same person) shares one number. Tokens are written in the UI language: `[NAME_1]` or `［氏名_1］`.
 5. **Record.** A Scan is added to History, the audit log gets a `masked` or `clipboard` entry with a SHA-256 of the output, and if reversible masking is on, the restore list is added to the Vault.
 
 Confidence values that matter: checksum-validated IDs (Luhn, IBAN mod-97, My Number, SSN) are 0.96–0.99. Values that fail their check drop to 0.5–0.6, or are rejected outright for IBAN and IPv4. A date is 0.72, or 0.96 when "born", "DOB" or 生年月日 appears in the 24 characters before it.
@@ -37,7 +37,7 @@ Confidence values that matter: checksum-validated IDs (Luhn, IBAN mod-97, My Num
 ## Scans
 
 - **Two sources.** *Workspace* (Mask text, ⌘↵) and *Clipboard* (⌘⇧M or the tray menu). A clipboard scan uses the active profile, writes the result straight back to the clipboard, and never goes through Review. Its message says so, so you can check the text before sending it to an AI.
-- **The output can change after the Scan.** Changing the replacement style, the Fake switch or the UI language re-masks the current Scan, and so does applying Review. Each of these rewrites that Scan's output in History and its Vault entry. The audit log keeps the hash of each version as it happened (Review adds a `reviewed` entry, but re-masking adds none).
+- **The output can change after the Scan.** Changing the Mask style or the UI language re-masks the current Scan, and so does applying Review. Each of these rewrites that Scan's output in History and its Vault entry. The audit log keeps the hash of each version as it happened (Review adds a `reviewed` entry, but re-masking adds none).
 - **Reopening a Scan re-runs detection.** If the original text was stored, opening the Scan from History detects again with *today's* regions and Threshold. Manual selections and mask/unmask decisions from Review are lost. Without the original, only the masked output is shown, and it can only be copied.
 - **History search** matches masked output only, never the original.
 - **Auto-delete** runs at launch and every hour. It removes Scans and their Vault entries. The audit log is never auto-deleted.
@@ -49,7 +49,7 @@ Review works only on the current Workspace Scan, and only while the text hasn't 
 - **Threshold slider** (50–99%): changes the *global* Threshold, saves it, and resets your mask/unmask choices.
 - **Mask / Unmask** on a Detection: overrides the rule for that Detection in this Scan only.
 - **Select text → Mask selection**: adds a manual CUSTOM Detection and removes any Detection it overlaps.
-- **Tokens / Fake**: changes the global Fake switch.
+- **Mask style**: the same menu as on the Workspace (label, full, partial or fake data).
 - **Apply**: rewrites the Scan's output, updates the Vault, and logs `reviewed` with the number of Detections left as is and the number of manual ones.
 
 ## Profiles

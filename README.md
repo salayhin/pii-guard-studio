@@ -97,6 +97,8 @@ can be restored. Restore accepts the AI's reply even when it reorders or repeats
 
 ### How values are replaced
 
+Pick the style from **Mask style** on the Workspace or in Review. A type can override it in **Rules → Replacement**.
+
 | Style | Example | Notes |
 |---|---|---|
 | Label token (default) | `[NAME_1]`, `［氏名_1］` | Every mention of the same value gets the same token. This is the only style that can be reliably restored. |

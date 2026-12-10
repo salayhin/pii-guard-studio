@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { TYPE_INFO, type PiiType, type TextLang, type UiLang } from '../engine';
 import { locale } from '../lib/i18n';
-import { useApp, useT } from '../store/store';
+import { setMaskStyle, useApp, useT } from '../store/store';
 
 export function Icon({ name, size = 16 }: { name: 'shield' | 'check' | 'copy' | 'clock' | 'search' | 'warn' | 'lock' | 'x'; size?: number }) {
   const p = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
@@ -15,6 +15,20 @@ export function Icon({ name, size = 16 }: { name: 'shield' | 'check' | 'copy' | 
     case 'lock': return <svg {...p}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>;
     case 'x': return <svg {...p}><path d="M6 6l12 12M18 6L6 18" /></svg>;
   }
+}
+
+/** How masked items look. Fake data is one of the choices, so the menu never silently stops applying. */
+export function MaskStyleSelect({ id }: { id: string }) {
+  const t = useT();
+  const value = useApp((s) => (s.settings.fake ? 'fake' : s.settings.mode));
+  return (
+    <select id={id} value={value} onChange={(e) => setMaskStyle(e.target.value as Parameters<typeof setMaskStyle>[0])}>
+      <option value="label">{t('mode_label')}</option>
+      <option value="full">{t('mode_full')}</option>
+      <option value="partial">{t('mode_partial')}</option>
+      <option value="fake">{t('mode_fake')}</option>
+    </select>
+  );
 }
 
 export function Switch({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {

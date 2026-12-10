@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ALL_TYPES, TYPE_INFO, type MaskMode } from '../engine';
-import { Icon, useFormat, useLangLabel } from '../components/common';
+import { ALL_TYPES, TYPE_INFO } from '../engine';
+import { Icon, MaskStyleSelect, useFormat, useLangLabel } from '../components/common';
 import {
   clearCurrent, copyMasked, go, maskCurrent, modelStale, openScan, previewCurrent, setActiveProfile, setText,
   updateSettings, useApp, useT,
@@ -11,7 +11,6 @@ export function Workspace() {
   const f = useFormat();
   const langLabel = useLangLabel();
   const lang = useApp((s) => s.settings.uiLang);
-  const mode = useApp((s) => s.settings.mode);
   const profiles = useApp((s) => s.profiles);
   const activeId = useApp((s) => s.settings.activeProfileId);
   const c = useApp((s) => s.current);
@@ -56,11 +55,7 @@ export function Workspace() {
             {profiles.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
           <label className="small muted" htmlFor="mode">{t('mask_style')}</label>
-          <select id="mode" value={mode} onChange={(e) => updateSettings({ mode: e.target.value as MaskMode })}>
-            <option value="label">{t('mode_label')}</option>
-            <option value="full">{t('mode_full')}</option>
-            <option value="partial">{t('mode_partial')}</option>
-          </select>
+          <MaskStyleSelect id="mode" />
           <button className="btn btn-primary btn-lg" onClick={() => maskCurrent()} disabled={!c.text.trim() || busy} aria-busy={busy}>
             <Icon name="shield" />{busy ? t('mask_busy') : t('mask_btn')}
           </button>
