@@ -13,7 +13,8 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--accent)}
 img{max-width:100%;height:auto;display:block}
-code{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--accent-soft);padding:2px 6px;border-radius:4px;word-break:break-all}
+code{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--accent-soft);padding:2px 6px;border-radius:4px;white-space:nowrap}
+.note code{white-space:normal;word-break:break-all}
 .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
 header{position:sticky;top:0;z-index:10;background:rgba(244,246,250,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;gap:24px;height:60px}
@@ -67,6 +68,22 @@ h2{font-size:32px;letter-spacing:-.01em;margin:0 0 10px}
 .files .btn{justify-content:center;padding:9px 14px;font-size:14px}
 .note{font-size:13.5px;color:var(--muted);margin:0}
 .dl-foot{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;color:var(--muted);font-size:14.5px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.steps li{counter-increment:s;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 20px 20px 62px;position:relative;color:var(--muted);font-size:15px}
+.steps li::before{content:counter(s);position:absolute;left:20px;top:18px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+.steps li b{color:var(--ink)}
+.steps li>b:first-child{display:block;margin-bottom:4px}
+h3.block{font-size:21px;margin:48px 0 16px}
+h3.block:first-of-type{margin-top:0}
+.callout{background:var(--accent-soft);border-radius:12px;padding:18px 22px;margin-top:16px;font-size:15px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600;background:#fafbfd}
+tr:last-child td{border-bottom:0}
+kbd{font:600 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--panel);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:3px 7px}
+.tips{color:var(--muted);padding-left:20px;margin:0}
+.tips li{margin:8px 0}
+.tips b{color:var(--ink)}
 footer{padding:36px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 @media (max-width:820px){.screen,.screen:nth-child(even){grid-template-columns:1fr;gap:20px}.screen:nth-child(even) .text{order:0}nav{display:none}}
@@ -78,6 +95,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   <div class="wrap">
     <a class="brand" href="#top"><img src="icon.png" alt="">PII Guard Studio</a>
     <nav aria-label="Sections">
+      <a href="#how">How to use</a>
       <a href="#screens">Screens</a>
       <a href="#privacy">Privacy</a>
       <a href="#download">Download</a>
@@ -95,7 +113,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
       <a class="btn btn-primary" href="#download">Download</a>
       <a class="btn btn-ghost" href="https://github.com/salayhin/pii-guard-studio">View on GitHub</a>
     </div>
-    <a class="shot" href="screenshots/workspace.jpg"><img src="screenshots/workspace.jpg" width="1460" height="786" alt="The Workspace screen: original text on the left, the same text with every name, email, phone, card number and ID highlighted on the right."></a>
+    <a class="shot" href="screenshots/workspace.png"><img src="screenshots/workspace.png" width="1440" height="810" alt="The Workspace screen: original text on the left, the same text with every name, email, phone, card number and ID highlighted on the right."></a>
   </div>
 
   <div class="wrap points">
@@ -104,6 +122,63 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     <div class="point"><b>Review before you share</b><span>Check every detection, unmask false positives, mask anything missed.</span></div>
     <div class="point"><b>Audit trail</b><span>Every action goes into a tamper-evident log you can export as a report.</span></div>
   </div>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>How to use it</h2>
+      <p class="sub">Set it up once, then mask every text before it goes into ChatGPT, Claude, Copilot or any other AI tool.</p>
+
+      <h3 class="block">1. Set up (once)</h3>
+      <ol class="steps">
+        <li><b>Install the app</b>Pick the file for your computer in <a href="#download">Download</a>. On a Mac, open the .dmg and drag the app into Applications.</li>
+        <li><b>Check Settings &amp; security</b>The security checklist shows what is off. Turn on <b>Encrypt history and audit log</b>, set an <b>app password</b>, and choose when history is deleted automatically.</li>
+        <li><b>Choose a profile</b>In Rules &amp; profiles, pick what counts as personal data: GDPR (the default), HIPAA, PCI DSS or Internal sharing. Add your own words, such as project or customer names, to <b>Always mask</b>.</li>
+      </ol>
+
+      <h3 class="block">2. Mask text before you share it</h3>
+      <ol class="steps">
+        <li><b>Paste</b>Paste the email, ticket, chat log or document into the Workspace.</li>
+        <li><b>Mask</b>Press <b>Mask text</b> (<kbd>⌘</kbd> <kbd>↵</kbd>). Every detection is highlighted by type.</li>
+        <li><b>Review</b>Open Review. Unmask anything that isn't personal data, and select missed text and press <b>Mask selection</b>.</li>
+        <li><b>Copy and share</b>Press <b>Copy masked</b> (<kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>C</kbd>) and paste the safe version into the AI tool.</li>
+      </ol>
+      <div class="callout"><b>Quicker:</b> copy text in any app, press <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>M</kbd>, then paste into the AI. Your clipboard now holds the masked version. The same command is in the menu bar (tray) menu. On Windows and Linux use <kbd>Ctrl</kbd> instead of <kbd>⌘</kbd>.</div>
+
+      <h3 class="block">3. Get the real values back (optional)</h3>
+      <ol class="steps">
+        <li><b>Before you mask</b>Turn on <b>Reversible masking</b> in Settings and set a vault password. Use the Label style, such as <code>[NAME_1]</code>.</li>
+        <li><b>Ask the AI</b>Paste the masked text into the AI. Its answer will use the same tokens.</li>
+        <li><b>Restore</b>Paste the AI's answer into <b>Settings → Restore text</b>. The tokens turn back into the real names, emails and numbers, on your computer only.</li>
+      </ol>
+
+      <h3 class="block">Choose how values are replaced</h3>
+      <table>
+        <tr><th>Mask style</th><th>Example</th><th>Good for</th></tr>
+        <tr><td>Label (default)</td><td><code>[NAME_1]</code>, <code>［氏名_1］</code></td><td>AI prompts. The same value always gets the same token, so the AI can still follow who is who, and it is the only style that can be restored.</td></tr>
+        <tr><td>Full</td><td><code>•••••@•••••.com</code></td><td>Hiding the value completely.</td></tr>
+        <tr><td>Partial</td><td><code>•••• •••• •••• 1111</code></td><td>Keeping the last few characters visible, for example to tell cards apart.</td></tr>
+        <tr><td>Fake data</td><td><code>Elena Park</code></td><td>Text that should still read naturally. The same input always gets the same made-up value.</td></tr>
+      </table>
+
+      <h3 class="block">Keyboard shortcuts</h3>
+      <table>
+        <tr><th>Keys (Mac)</th><th>Windows / Linux</th><th>Action</th></tr>
+        <tr><td><kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>M</kbd></td><td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>M</kbd></td><td>Mask the clipboard from any app</td></tr>
+        <tr><td><kbd>⌘</kbd> <kbd>↵</kbd></td><td><kbd>Ctrl</kbd> <kbd>Enter</kbd></td><td>Mask text</td></tr>
+        <tr><td><kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>C</kbd></td><td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>C</kbd></td><td>Copy masked text</td></tr>
+        <tr><td><kbd>⌘</kbd> <kbd>K</kbd></td><td><kbd>Ctrl</kbd> <kbd>K</kbd></td><td>Command palette: jump to any screen or action</td></tr>
+        <tr><td><kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>L</kbd></td><td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>L</kbd></td><td>Switch English ⇄ 日本語</td></tr>
+      </table>
+
+      <h3 class="block">Tips for good results</h3>
+      <ul class="tips">
+        <li><b>Always review before sharing.</b> Detection is very good, not perfect. A quick look in Review catches what was missed.</li>
+        <li><b>Names without a title or label.</b> On a Mac with Apple M2 or later, the built-in Model finds names like "Please ask Tanaka" from context in the GDPR and HIPAA profiles. Elsewhere, names are found from titles, labels and honorifics ("Ms. Priya Raman", "山田 花子様"), so add names you share often to <b>Always mask</b>.</li>
+        <li><b>Restore soon after masking.</b> Restore matches the newest scan with those tokens, and shows its time so you can check.</li>
+        <li><b>Lower the threshold for payment data.</b> A card number that fails its checksum scores lower; drag the confidence threshold down in Review to include it.</li>
+      </ul>
+    </div>
+  </section>
 
   <section id="screens">
     <div class="wrap">
@@ -121,7 +196,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
             <li>Mask the clipboard from any app with ⌘⇧M (Ctrl+Shift+M)</li>
           </ul>
         </div>
-        <a class="shot" href="screenshots/workspace.jpg"><img src="screenshots/workspace.jpg" width="1460" height="786" loading="lazy" alt="Workspace screen with original and highlighted text, entity counts and recent history."></a>
+        <a class="shot" href="screenshots/workspace.png"><img src="screenshots/workspace.png" width="1440" height="810" loading="lazy" alt="Workspace screen with original and highlighted text, entity counts and recent history."></a>
       </div>
 
       <div class="screen">
@@ -135,7 +210,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
             <li>The highest-risk scans, one click from reopening</li>
           </ul>
         </div>
-        <a class="shot" href="screenshots/dashboard.jpg"><img src="screenshots/dashboard.jpg" width="1460" height="786" loading="lazy" alt="Dashboard screen with scan totals, a scans-per-day chart, the most found types and the highest-risk scans."></a>
+        <a class="shot" href="screenshots/dashboard.png"><img src="screenshots/dashboard.png" width="1440" height="810" loading="lazy" alt="Dashboard screen with scan totals, a scans-per-day chart, the most found types and the highest-risk scans."></a>
       </div>
 
       <div class="screen">
@@ -149,7 +224,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
             <li>Unmask false positives, or select text to mask it yourself</li>
           </ul>
         </div>
-        <a class="shot" href="screenshots/review.jpg"><img src="screenshots/review.jpg" width="1460" height="786" loading="lazy" alt="Review screen with the document, its masked preview and a list of detections with confidence bars and Unmask buttons."></a>
+        <a class="shot" href="screenshots/review.png"><img src="screenshots/review.png" width="1440" height="810" loading="lazy" alt="Review screen with the document, its masked preview and a list of detections with confidence bars and Unmask buttons."></a>
       </div>
 
       <div class="screen">
@@ -163,7 +238,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
             <li>Old scans can be deleted automatically</li>
           </ul>
         </div>
-        <a class="shot" href="screenshots/history.jpg"><img src="screenshots/history.jpg" width="1460" height="786" loading="lazy" alt="History screen listing past scans with masked previews, entity counts and an Open button."></a>
+        <a class="shot" href="screenshots/history.png"><img src="screenshots/history.png" width="1440" height="810" loading="lazy" alt="History screen listing past scans with masked previews, entity counts and an Open button."></a>
       </div>
 
       <div class="screen">
@@ -178,7 +253,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
             <li>Import and export profiles to share them</li>
           </ul>
         </div>
-        <a class="shot" href="screenshots/rules.jpg"><img src="screenshots/rules.jpg" width="1460" height="786" loading="lazy" alt="Rules and profiles screen with profile cards, a table of detection types, custom patterns and word lists."></a>
+        <a class="shot" href="screenshots/rules.png"><img src="screenshots/rules.png" width="1440" height="810" loading="lazy" alt="Rules and profiles screen with profile cards, a table of detection types, custom patterns and word lists."></a>
       </div>
 
       <div class="screen">
@@ -191,7 +266,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
             <li>Export to CSV or a PDF compliance report</li>
           </ul>
         </div>
-        <a class="shot" href="screenshots/audit.jpg"><img src="screenshots/audit.jpg" width="1460" height="786" loading="lazy" alt="Audit log screen listing masking actions with profile, entity count and output hash, and a 'Log chain verified' check."></a>
+        <a class="shot" href="screenshots/audit.png"><img src="screenshots/audit.png" width="1440" height="810" loading="lazy" alt="Audit log screen listing masking actions with profile, entity count and output hash, and a 'Log chain verified' check."></a>
       </div>
 
       <div class="screen">
@@ -205,7 +280,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
             <li>Reversible masking, tray icon, language, theme and regions</li>
           </ul>
         </div>
-        <a class="shot" href="screenshots/settings.jpg"><img src="screenshots/settings.jpg" width="1460" height="786" loading="lazy" alt="Settings screen with a security status checklist and sections for privacy, app lock, network, shortcuts and language."></a>
+        <a class="shot" href="screenshots/settings.png"><img src="screenshots/settings.png" width="1440" height="810" loading="lazy" alt="Settings screen with a security status checklist and sections for privacy, app lock, network, shortcuts and language."></a>
       </div>
     </div>
   </section>
@@ -276,7 +351,6 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
       <div class="dl-foot">
         <a class="btn btn-ghost" href="https://github.com/salayhin/pii-guard-studio">Source code on GitHub</a>
         <a class="btn btn-ghost" href="https://github.com/salayhin/pii-guard-studio/releases">All releases</a>
-        <span>Or try it in your browser: clone the repo and run <code>npm install && npm run dev</code></span>
       </div>
     </div>
   </section>
