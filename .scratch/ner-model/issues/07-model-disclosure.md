@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 (The chosen Model holds up on text it was not tuned on)
 
-**Status:** done (the licence files are bundled by `tauri.conf.json`; not yet checked inside an installed app)
+**Status:** done (all four licence texts confirmed inside the app installed on 2026-12-10: `licenses/` and `model/`)
 
 - [x] README table: GLiNER multi v2.1 (Apache-2.0), TinySegmenter (MIT), ONNX Runtime (MIT), with links, sizes, languages and the test results from ADR 0005
 - [x] Settings shows the same facts in English and Japanese, readable offline
