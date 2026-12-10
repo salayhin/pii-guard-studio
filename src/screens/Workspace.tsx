@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ALL_TYPES, TYPE_INFO, type MaskMode } from '../engine';
 import { Icon, useFormat, useLangLabel } from '../components/common';
 import {
-  clearCurrent, copyMasked, go, maskCurrent, openScan, previewCurrent, setActiveProfile, setText,
+  clearCurrent, copyMasked, go, maskCurrent, modelStale, openScan, previewCurrent, setActiveProfile, setText,
   updateSettings, useApp, useT,
 } from '../store/store';
 
@@ -16,6 +16,7 @@ export function Workspace() {
   const activeId = useApp((s) => s.settings.activeProfileId);
   const c = useApp((s) => s.current);
   const busy = useApp((s) => s.modelBusy);
+  const stale = useApp(modelStale);
   const scans = useApp((s) => s.scans);
   const [tab, setTab] = useState<'hl' | 'mk'>('hl');
   const [copied, setCopied] = useState(false);
@@ -91,6 +92,7 @@ export function Workspace() {
             </div>
           </div>
             <div className="result" aria-live="polite">
+            {stale && <span className="pill" style={{ display: 'inline-block', marginBottom: 12, background: '#FEF3C7', color: '#92400E' }}>{t('model_stale')}</span>}
             {res && c.modelFailed && (
               <div className="note" role="alert" style={{ margin: '0 0 12px', fontFamily: 'var(--font)', color: 'var(--danger)', background: 'var(--danger-bg)', borderColor: 'var(--danger-border)' }}>
                 {t('t_model_failed', { e: c.modelFailed })}

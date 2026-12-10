@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ModelSpan } from '../engine';
 import { findWithModel, readClipboard, writeClipboard } from '../lib/platform';
 import {
-  __test, audit, copyMasked, getState, maskClipboard, maskCurrent, previewCurrent, restoreFromVault, setActiveProfile, setText, runAutoDelete, tryUnlock,
+  __test, audit, copyMasked, getState, maskClipboard, maskCurrent, modelStale, openScan, previewCurrent, restoreFromVault, setActiveProfile, setText, runAutoDelete, tryUnlock,
   updateSettings, verifyAudit, type ScanRecord, type VaultEntry,
 } from './store';
 
@@ -167,6 +167,51 @@ describe('Mask text with the Model (ADR 0005)', () => {
       expect(writeClipboard).toHaveBeenLastCalledWith('Please ask Tanaka to email [EMAIL_1].');
       expect(lastToast()?.kind).toBe('err');
       expect(lastToast()?.text).toContain('Only Rules were used');
+    });
+  });
+
+  describe('Copy and stale results (ner-model/05)', () => {
+    it('Copy masked without Mask text runs the Model, so the bare name is masked on the clipboard', async () => {
+      setText(text);
+      previewCurrent();
+      await copyMasked();
+      expect(findWithModel).toHaveBeenCalledWith(text);
+      expect(writeClipboard).toHaveBeenLastCalledWith('Please ask [NAME_1] to send the file.');
+    });
+
+    it('editing after a Model run marks the result stale; Mask text clears it', async () => {
+      await maskCurrent(text);
+      expect(modelStale()).toBe(false);
+      setText(text + ' Thanks.');
+      previewCurrent();
+      expect(modelStale()).toBe(true);
+      await maskCurrent();
+      expect(modelStale()).toBe(false);
+    });
+
+    it('a History scan opened without a Model run is stale, and Copy runs the Model on it', async () => {
+      updateSettings({ storeOriginal: true });
+      await maskCurrent(text);
+      openScan(getState().scans[0].id);
+      expect(modelStale()).toBe(true);
+      await copyMasked();
+      expect(writeClipboard).toHaveBeenLastCalledWith('Please ask [NAME_1] to send the file.');
+      expect(modelStale()).toBe(false);
+    });
+
+    it('Profiles with the Model off are never stale and never ask the Model', async () => {
+      setActiveProfile('pci');
+      setText(text);
+      previewCurrent();
+      expect(modelStale()).toBe(false);
+      await copyMasked();
+      expect(findWithModel).not.toHaveBeenCalled();
+    });
+
+    it('a failed Model run shows its warning, not the stale pill', async () => {
+      vi.mocked(findWithModel).mockRejectedValueOnce('boom');
+      await maskCurrent(text);
+      expect(modelStale()).toBe(false);
     });
   });
 

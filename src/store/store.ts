@@ -89,6 +89,8 @@ export interface Current {
   maskedOnly?: string; // history entry opened without original text
   /** The Profile uses the Model but it could not run: the error. The result is Rules only. */
   modelFailed?: string;
+  /** The Model was asked for this result (it may have failed: see `modelFailed`). */
+  modelRan?: boolean;
 }
 
 export interface Toast { id: number; text: string; kind: 'ok' | 'err' }
@@ -273,7 +275,7 @@ async function maskNow(textArg?: string) {
   const { detections, result, ms } = scanText(text, profile, s, model);
   const rec = recordScan(text, result, ms, 'workspace', s);
   set({
-    current: { text, scannedText: text, detections, overrides: {}, result, ms, at: rec.at, scanId: rec.id, lang: rec.lang, modelFailed: failed },
+    current: { text, scannedText: text, detections, overrides: {}, result, ms, at: rec.at, scanId: rec.id, lang: rec.lang, modelFailed: failed, modelRan: profile.model },
     scans: [rec, ...s.scans],
     vault: vaultFor(rec, result, s),
   });
@@ -324,10 +326,15 @@ export function openScan(id: string) {
   }
 }
 
+/** The active Profile uses the Model but the current result was found without asking it (edited, opened from History, Profile switched). */
+export function modelStale(s: AppState = state): boolean {
+  return !!activeProfile(s).model && !!s.current.result && !s.current.modelRan;
+}
+
 export async function copyMasked() {
   await masking; // a running Mask text: copying the Rules-only preview now would leak what the Model finds
-  // A live preview has no history entry yet: copying it counts as masking it.
-  if (state.current.result && !state.current.scanId) await maskCurrent();
+  // A live preview has no history entry yet: copying it counts as masking it. A stale result would leak what the Model finds.
+  if (state.current.result && (!state.current.scanId || modelStale())) await maskCurrent();
   const r = state.current.result;
   const text = r?.masked ?? state.current.maskedOnly;
   if (!text) return;

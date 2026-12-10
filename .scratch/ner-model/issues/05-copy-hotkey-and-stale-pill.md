@@ -4,9 +4,9 @@
 
 **Blocked by:** 02 ("Mask text" finds a bare name with the bundled Model)
 
-**Status:** ready-for-agent
+**Status:** done (store tests; the pill was not clicked through in the running app)
 
-- [ ] Typing a bare name and pressing Copy masked (without Mask text) puts the masked name on the clipboard
+- [x] Typing a bare name and pressing Copy masked (without Mask text) puts the masked name on the clipboard
 - [x] ⌘⇧M on clipboard text containing a bare name returns it masked; the toast appears only after the Model has finished _(done in 04)_
-- [ ] Editing the text after a Model run shows the pill; Mask text clears it
-- [ ] Profiles with the Model off never show the pill and never wait for the Model
+- [x] Editing the text after a Model run shows the pill; Mask text clears it _(also shown for a History scan or a Profile switch with no Model run; Copy re-masks those first)_
+- [x] Profiles with the Model off never show the pill and never wait for the Model
