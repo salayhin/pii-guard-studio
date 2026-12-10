@@ -17,12 +17,14 @@ jobs:
             args: ''
           - platform: ubuntu-22.04
             args: ''
+          - platform: ubuntu-22.04-arm # the Model needs arm64 with i8mm; Linux x64 gets Rules only (ner-model/08)
+            args: ''
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Linux dependencies
-        if: matrix.platform == 'ubuntu-22.04'
+        if: startsWith(matrix.platform, 'ubuntu')
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libssl-dev libdbus-1-dev

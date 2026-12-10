@@ -252,3 +252,13 @@ src-tauri/       Rust side: encrypted store, keychain, tray, plugins
 
 To add a detection rule, add an entry to `RULES` in `src/engine/rules.ts`. Order matters: when two rules match
 overlapping text, the earlier one wins. Add a test case to `src/engine/engine.test.ts`.
+
+Before changing the Model, ONNX Runtime, the word splitter (TinySegmenter) or the Model types' Minimum confidence, score the shipped
+Rust path on an arm64 Mac (M2 or later) and compare it with the numbers in ADR 0005. The eval sentences are the
+regression gate:
+
+```bash
+sh scripts/fetch-model.sh
+cargo run --release --example ner_eval --manifest-path src-tauri/Cargo.toml   # writes eval/out*/gliner-rust.json
+npx vitest run eval/score.test.ts                                             # prints the A4 (shipped) row per set
+```

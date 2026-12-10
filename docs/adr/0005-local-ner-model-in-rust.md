@@ -105,23 +105,27 @@ runs the int8 matrix products with KleidiAI kernels and scores "Please ask Tanak
 Without them it scores 0.14–0.24 and the bare name is missed: ONNX Runtime 1.20–1.23, the `ort` crate's own prebuilt
 1.31, KleidiAI turned off, and x86-64 (measured under Rosetta). The eval numbers above were measured with KleidiAI.
 
-So the app bundles Microsoft's official ONNX Runtime 1.32 next to the Model and loads it at run time, and the
+So the app bundles Microsoft's official ONNX Runtime 1.32 next to the Model (on macOS, in `Contents/Frameworks`) and loads it at run time, and the
 Rust path scores exactly like the Python run on both sets (`A4` in `eval/score.test.ts`). gline-rs was not used: it
 pins ONNX Runtime 1.20 through `ort` rc.9; loading the official library into it was not tried, because its greedy
-decoding (spans in text order) also differs from Python's and the port is about 100 lines. Two consequences are open for ner-model/08 and the owner:
+decoding (spans in text order) also differs from Python's and the port is about 100 lines. What follows:
 
-- **Only arm64 reaches the measured quality.** Linux x64 and Intel Macs run the Model but miss bare names. Official
-  ONNX Runtime has no Intel Mac build since 1.24, so an Intel Mac gets Rules only.
-- **Probably Apple M2 or later, not M1 (found in CI, unconfirmed).** GitHub's arm64 Mac runner (an M1) misses
-  "Tanaka" in the same tests that pass on an M4 Pro. The likely cause is that the M1 lacks i8mm, which the KleidiAI
-  int8 kernels need. The Model tests now skip on CPUs without i8mm; ner-model/08 decides what M1 users get.
+- **Only arm64 with i8mm reaches the measured quality.** The KleidiAI int8 kernels need i8mm. x86-64 misses bare
+  names. GitHub's arm64 Mac runner is an M1, which lacks i8mm, and it misses "Tanaka" in tests that pass on an M4 Pro.
+- **Decided by the owner (2026-12-10):** without i8mm (Apple M1, Intel Macs, Linux x64, Windows) the Model refuses to
+  load and masking uses Rules only, with ner-model/04's warning. Of the Linux releases, only the arm64 one can run the
+  Model, and only on a processor with i8mm. A Model that works everywhere is ner-model/10.
+- **In the macOS app, ONNX Runtime is in `Contents/Frameworks`**, not next to the Model in Resources. Tauri signs
+  frameworks with the app and leaves Resources unsigned, and notarization rejects an unsigned library (ner-model/08).
+  So `tauri.macos.conf.json` lists the macOS resources file by file: a new file in `model/` must be added there too.
 - **macOS 14.0 or later**, not 13.4: every official ONNX Runtime that scores correctly is built for macOS 14.0.
 
 ## Consequences
 
 - The installer grows by roughly 400 MB, and the Model's name, source, licence and size are listed in the README and in
   Settings.
-- The Model is not deterministic across versions: upgrading it changes output, so the test set is a regression gate.
+- The Model is not deterministic across versions: upgrading it changes output, so the test set is a regression gate
+  (the steps are in the README, "For developers").
 - The Model's Detections depend on the word split: changing or replacing TinySegmenter is a Model change and needs the
   test.
 - **macOS 14.0 or later** (see Runtime). The app's minimum rises from 11.0.

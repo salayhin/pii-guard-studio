@@ -1,0 +1,6 @@
+{
+  "bundle": {
+    "resources": ["model/model_int8.onnx", "model/tokenizer.json", "model/onnxruntime-*", "licenses/*"],
+    "macOS": { "frameworks": ["model/libonnxruntime.dylib"] }
+  }
+}

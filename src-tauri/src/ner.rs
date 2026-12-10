@@ -15,7 +15,7 @@ use ort::session::{builder::GraphOptimizationLevel, Session};
 use ort::value::Tensor;
 use regex::Regex;
 use serde::Serialize;
-use std::{path::Path, sync::LazyLock, sync::Mutex};
+use std::{path::Path, path::PathBuf, sync::LazyLock, sync::Mutex};
 use tokenizers::Tokenizer;
 
 const JA: &str = "\u{3040}-\u{30ff}\u{3400}-\u{9fff}\u{ff66}-\u{ff9f}";
@@ -79,6 +79,19 @@ fn utf16(text: &str, byte: usize) -> usize {
     text[..byte].encode_utf16().count()
 }
 
+/// ONNX Runtime's path: next to the Model, but in a macOS app in Contents/Frameworks, where Tauri signs it (ner-model/08).
+/// `dir` is Contents/Resources/model there (lib.rs). Debug builds use scripts/fetch-model.sh's copy: macOS `tauri dev` copies none.
+fn ort_lib(dir: &Path) -> PathBuf {
+    let (framework, beside) = (dir.join("../../Frameworks").join(ORT_LIB), dir.join(ORT_LIB));
+    if cfg!(target_os = "macos") && framework.exists() {
+        framework
+    } else if cfg!(debug_assertions) && !beside.exists() {
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("model").join(ORT_LIB)
+    } else {
+        beside
+    }
+}
+
 /// The int8 Model only scores like the eval with KleidiAI's i8mm kernels (Apple M2 or later, recent arm64 Linux).
 /// Elsewhere it runs but misses bare names, so it isn't run at all and masking says Rules only (ADR 0005, Runtime).
 // shortcut: no i8mm means Rules only, ner-model/10 makes a Model that scores the same on every processor.
@@ -105,7 +118,7 @@ impl Ner {
             return Err(err(&"this processor lacks the int8 instructions (i8mm) the Model needs to find names reliably"));
         }
         let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
-        let env = ort::init_from(dir.join(ORT_LIB)).map_err(|e| err(&e))?.with_telemetry(false).build().map_err(|e| err(&e))?;
+        let env = ort::init_from(ort_lib(dir)).map_err(|e| err(&e))?.with_telemetry(false).build().map_err(|e| err(&e))?;
         let session = Session::builder(&env)
             .and_then(|b| b.with_intra_threads(threads).map_err(Into::into))
             .and_then(|b| b.with_optimization_level(GraphOptimizationLevel::Level3).map_err(Into::into))
@@ -257,6 +270,19 @@ mod tests {
             eprintln!("skipped: no i8mm here, so the Model refuses to load (ADR 0005, Runtime)");
         }
         fast_int8()
+    }
+
+    #[test]
+    #[cfg(target_os = "macos")]
+    fn macos_app_loads_onnx_runtime_from_frameworks() {
+        let root = std::env::temp_dir().join(format!("ner-bundle-{}", std::process::id()));
+        let (model, frameworks) = (root.join("X.app/Contents/Resources/model"), root.join("X.app/Contents/Frameworks"));
+        std::fs::create_dir_all(&model).unwrap();
+        std::fs::create_dir_all(&frameworks).unwrap();
+        std::fs::write(frameworks.join(ORT_LIB), b"").unwrap();
+        let (found, want) = (ort_lib(&model).canonicalize(), frameworks.join(ORT_LIB).canonicalize().unwrap());
+        std::fs::remove_dir_all(&root).unwrap();
+        assert_eq!(found.ok(), Some(want));
     }
 
     #[test]
