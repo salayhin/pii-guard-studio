@@ -113,12 +113,36 @@ impl Ner {
         Ok(enc.get_ids().iter().map(|&i| i as i64).collect())
     }
 
+    /// Long texts are read in windows of MAX_WORDS overlapping by 2 × EDGE words. Each window keeps only spans
+    /// starting in the part it owns, at least EDGE words from a cut, so a kept span sits whole inside its window
+    /// with context on both sides, and no span comes from two windows.
     pub fn find(&self, text: &str) -> Result<Vec<ModelSpan>, String> {
-        // shortcut: words past MAX_WORDS are not checked, ner-model/03 splits long texts into chunks.
-        let words: Vec<_> = words(text).into_iter().take(MAX_WORDS).collect();
-        if words.is_empty() {
-            return Ok(Vec::new());
+        const EDGE: usize = 32;
+        const _: () = assert!(EDGE >= MAX_WIDTH && MAX_WORDS > 2 * EDGE);
+        let words = words(text);
+        let mut spans = Vec::new();
+        let mut start = 0;
+        while start < words.len() {
+            let end = (start + MAX_WORDS).min(words.len());
+            let own = if start == 0 { 0 } else { start + EDGE }..if end == words.len() { end } else { end - EDGE };
+            for (a, b, l, p) in self.window(text, &words[start..end])? {
+                if own.contains(&(start + a)) {
+                    spans.push((start + a, start + b, l, p));
+                }
+            }
+            if end == words.len() {
+                break;
+            }
+            start = end - 2 * EDGE;
         }
+        Ok(greedy(spans)
+            .into_iter()
+            .map(|(a, b, l, p)| ModelSpan { start: utf16(text, words[a].0), end: utf16(text, words[b].1), kind: LABELS[l].1, score: p })
+            .collect())
+    }
+
+    /// Scores every span of up to MAX_WIDTH words in one window of at most MAX_WORDS words.
+    fn window(&self, text: &str, words: &[(usize, usize)]) -> Result<Vec<(usize, usize, usize, f32)>, String> {
         let mut ids = vec![CLS];
         ids.extend(&self.prompt);
         let mut word_mask = vec![0i64; ids.len()];
@@ -168,10 +192,7 @@ impl Ner {
                 }
             }
         }
-        Ok(greedy(spans)
-            .into_iter()
-            .map(|(a, b, l, p)| ModelSpan { start: utf16(text, words[a].0), end: utf16(text, words[b].1), kind: LABELS[l].1, score: p })
-            .collect())
+        Ok(spans)
     }
 }
 
@@ -225,6 +246,52 @@ mod tests {
         let ja = found("👋 佐藤が来週大阪に行きます。");
         assert!(ja.contains(&("佐藤".into(), "NAME")), "{ja:?}");
         assert!(ja.contains(&("大阪".into(), "LOCATION")), "{ja:?}");
+    }
+
+    /// About `chars` characters of plain text with no names, places or organizations in it.
+    fn filler(chars: usize) -> String {
+        "The quarterly report covers shipping costs and storage fees for the year. ".repeat(chars / 74)
+    }
+
+    #[test]
+    #[cfg_attr(not(target_arch = "aarch64"), ignore = "the int8 Model needs arm64 (KleidiAI), see ADR 0005")]
+    fn model_checks_the_end_of_a_long_text() {
+        let text = filler(10_000) + "\n\nPlease ask Tanaka to send the file.";
+        assert!(text.len() > 10_000);
+        let got = found(&text);
+        assert!(got.contains(&("Tanaka".into(), "NAME")), "{got:?}");
+    }
+
+    #[test]
+    #[cfg_attr(not(target_arch = "aarch64"), ignore = "the int8 Model needs arm64 (KleidiAI), see ADR 0005")]
+    fn model_finds_a_name_across_a_window_boundary_once_and_whole() {
+        // The Model's Japanese scores swing with the words before a name, windows or not; this sentence scores steadily.
+        let ja = "いつもご利用いただきありがとうございます。".repeat(300);
+        let cases = [(filler(4_000), "Kenji Tanaka", " will call you tomorrow."), (ja, "担当の佐藤花子", "が対応します。")];
+        // Word 383/384 is the first window's cut; word 351/352 is where the next window takes over.
+        for at in [383, 351] {
+            for (f, name, tail) in &cases {
+                let text = format!("{}{name}{tail}", &f[..words(f)[at].0]);
+                assert!(text[words(&text)[at].0..].starts_with(name));
+                let name = name.trim_start_matches("担当の");
+                let names: Vec<_> = found(&text).into_iter().filter(|s| s.1 == "NAME").collect();
+                assert_eq!(names, [(name.into(), "NAME")], "{name} at word {at}");
+            }
+        }
+    }
+
+    // Timing is only fair alone: the other Model tests share the CPU when run in parallel.
+    #[test]
+    #[ignore = "timing; run alone on an arm64 Mac: cargo test --release -- --ignored model_reads"]
+    fn model_reads_20000_characters_in_under_a_second_per_2000() {
+        let text = filler(10_100) + &"いつもご利用いただきありがとうございます。".repeat(10_000 / 21);
+        assert!(text.chars().count() >= 20_000);
+        NER.find("warm up").unwrap();
+        let t = std::time::Instant::now();
+        NER.find(&text).unwrap();
+        let per_2000 = t.elapsed().as_secs_f64() * 2_000.0 / text.chars().count() as f64;
+        eprintln!("{per_2000:.3} s per 2,000 characters");
+        assert!(per_2000 < 1.0, "{per_2000:.3} s per 2,000 characters");
     }
 
     #[test]
