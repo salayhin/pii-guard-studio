@@ -4,12 +4,12 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done (`src/store/store.test.ts`; field-edit loop checked: it fails when a field is dropped from the hash)
 
-- [ ] Removing an entry from the middle of the chain is reported at that entry
-- [ ] One looped test edits each field shown on the Audit screen (time, user, action, detail, Profile, Entity count, output hash) and checks that each edit breaks verification
-- [ ] Auto-delete removes old Scans but leaves every earlier Audit log entry unchanged, adds its own entry, and the chain still verifies
-- [ ] After "Delete all data", the log holds exactly one `data_deleted` entry chained from the genesis hash, and it verifies
-- [ ] After masking and copying a text containing a known email address, no Audit log entry contains that address
+- [x] Removing an entry from the middle of the chain is reported at that entry
+- [x] One looped test edits each field shown on the Audit screen (time, user, action, detail, Profile, Entity count, output hash) and checks that each edit breaks verification
+- [x] Auto-delete removes old Scans but leaves every earlier Audit log entry unchanged, adds its own entry, and the chain still verifies
+- [x] After "Delete all data", the log holds exactly one `data_deleted` entry chained from the genesis hash, and it verifies
+- [x] After masking and copying a text containing a known email address, no Audit log entry contains that address
 
 The existing tests "reports the first edited entry" and "removes old scans and their vault entries" stay; new cases go next to them.

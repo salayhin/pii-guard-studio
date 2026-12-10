@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ModelSpan } from '../engine';
 import { findWithModel, readClipboard, writeClipboard } from '../lib/platform';
 import {
-  __test, audit, copyMasked, getState, maskClipboard, maskCurrent, modelStale, openScan, setMaskStyle, previewCurrent, restoreFromVault, setActiveProfile, setText, runAutoDelete, tryUnlock,
-  updateSettings, verifyAudit, type ScanRecord, type VaultEntry,
+  __test, audit, copyMasked, deleteAllData, getState, maskClipboard, maskCurrent, modelStale, openScan, setMaskStyle, previewCurrent, restoreFromVault, setActiveProfile, setText, runAutoDelete, tryUnlock,
+  updateSettings, verifyAudit, type AuditEntry, type ScanRecord, type VaultEntry,
 } from './store';
 
 // The Model runs in Rust; here it is a stub that finds "Tanaka".
@@ -15,6 +15,7 @@ vi.mock('../lib/platform', async (orig) => ({
   }),
   writeClipboard: vi.fn(async () => {}),
   readClipboard: vi.fn(async () => ''),
+  wipeStore: vi.fn(async () => {}),
 }));
 
 const scan = (id: string, at: number, original?: string): ScanRecord => ({
@@ -32,6 +33,24 @@ describe('audit chain', () => {
     const log = getState().audit.map((e, i) => (i === 1 ? { ...e, detail: 'edited' } : e));
     expect(verifyAudit(log)).toBe(1);
   });
+
+  it('reports a removed middle entry at that position', () => {
+    audit('settings', 'a'); audit('settings', 'b'); audit('settings', 'c');
+    const [a, , c] = getState().audit;
+    expect(verifyAudit([a, c])).toBe(1);
+  });
+
+  it('breaks on an edit to any field shown on the Audit screen', () => {
+    audit('settings', 'a'); audit('copied', 'b', { entities: 2, outputHash: 'a'.repeat(64) }); audit('settings', 'c');
+    const edits: Partial<AuditEntry>[] = [
+      { at: 1 }, { user: 'someone else' }, { action: 'exported' }, { detail: 'edited' },
+      { profile: 'Other' }, { entities: 3 }, { outputHash: 'b'.repeat(64) },
+    ];
+    for (const edit of edits) {
+      const log = getState().audit.map((e, i) => (i === 1 ? { ...e, ...edit } : e));
+      expect(verifyAudit(log), JSON.stringify(edit)).toBe(1);
+    }
+  });
 });
 
 describe('auto-delete', () => {
@@ -41,6 +60,38 @@ describe('auto-delete', () => {
     runAutoDelete();
     expect(getState().scans.map((s) => s.id)).toEqual(['new']);
     expect(getState().vault.map((v) => v.scanId)).toEqual(['new']);
+  });
+
+  it('leaves earlier Audit log entries unchanged, adds its own, and the chain verifies', () => {
+    audit('settings', 'a'); audit('settings', 'b');
+    const before = getState().audit;
+    __test.set({ scans: [scan('new', Date.now()), scan('old', Date.now() - 40 * 864e5)] }, false);
+    runAutoDelete();
+    const after = getState().audit;
+    expect(after.slice(0, before.length)).toEqual(before);
+    expect(after.slice(before.length).map((e) => e.action)).toEqual(['auto_deleted']);
+    expect(verifyAudit()).toBe(-1);
+  });
+});
+
+describe('Delete all data (ADR 0003)', () => {
+  it('starts a fresh chain with one data_deleted entry from the genesis hash', async () => {
+    audit('settings', 'a'); audit('settings', 'b');
+    await deleteAllData();
+    const log = getState().audit;
+    expect(log.map((e) => e.action)).toEqual(['data_deleted']);
+    expect(log[0].prevHash).toBe('0'.repeat(64));
+    expect(verifyAudit()).toBe(-1);
+  });
+});
+
+describe('Audit log privacy', () => {
+  it('never holds scanned text after masking and copying', async () => {
+    await maskCurrent('Write to bob.secret@example.com today');
+    await copyMasked();
+    const log = getState().audit;
+    expect(log.map((e) => e.action)).toEqual(expect.arrayContaining(['masked', 'copied']));
+    expect(JSON.stringify(log)).not.toContain('bob.secret@example.com');
   });
 });
 
