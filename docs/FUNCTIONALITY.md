@@ -81,6 +81,6 @@ Passwords are hashed with PBKDF2-SHA256 (210,000 rounds) and need at least 6 cha
 The Restore dialog takes masked text, usually an AI's reply, and the Vault password.
 
 1. **Pick the Scan.** If the pasted text is exactly a Scan's output, that Scan is used. Otherwise it's the Scan with the most of its tokens in the text, and the newest one on a tie. The dialog shows the chosen Scan's time.
-2. **Replace.** Tokens can appear in any order, any number of times, and with `[ ]` or `［ ］` brackets. The n-th copy of a token gets the n-th value it stood for (`[NAME_1]` → "Ms. Priya Raman", then "Priya"). Extra copies get the first value.
+2. **Replace.** Tokens can appear in any order, any number of times, and with `[ ]` or `［ ］` brackets. The n-th copy of a token gets the n-th value it stood for (`[NAME_1]` → "Mr. John Doe", then "John"). Extra copies get the first value.
 
 This works reliably only with **label tokens**. Full and Partial output and Fake values can match in the wrong place. Every restore is logged.

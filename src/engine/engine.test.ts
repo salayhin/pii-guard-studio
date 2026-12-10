@@ -38,25 +38,25 @@ describe('English sample', () => {
   const ds = scan(SAMPLE_EN);
   const t = types(ds);
   it('finds every item', () => {
-    expect(t).toContain('NAME:Ms. Priya Raman');
-    expect(t).toContain('EMAIL:priya.raman@example.com');
-    expect(t).toContain('PHONE:+1 415-555-0198');
+    expect(t).toContain('NAME:Mr. John Doe');
+    expect(t).toContain('EMAIL:john.doe@example.com');
+    expect(t).toContain('PHONE:+1 415-555-0123');
     expect(t).toContain('DATE:03/14/2026');
     expect(t).toContain('CARD:4111 1111 1111 1111');
     expect(t).toContain('SSN:123-45-6789');
-    expect(t).toContain('DATE:1988-07-02');
+    expect(t).toContain('DATE:1985-04-12');
     expect(t).toContain('IP:192.168.10.24');
-    expect(t).toContain('NAME:Dr. Alan Brooks');
+    expect(t).toContain('NAME:Ms. Jane Smith');
     expect(t).toContain('CUSTOM:Project Falcon');
   });
-  it('links "Priya" to the same person and keeps Support Team', () => {
-    const priya = kept(ds).find((d) => d.text === 'Priya');
-    const full = kept(ds).find((d) => d.text === 'Ms. Priya Raman');
-    expect(priya?.group).toBe(full?.group);
+  it('links "John" to the same person and keeps Support Team', () => {
+    const john = kept(ds).find((d) => d.text === 'John');
+    const full = kept(ds).find((d) => d.text === 'Mr. John Doe');
+    expect(john?.group).toBe(full?.group);
     expect(t.some((x) => x.includes('Support Team'))).toBe(false);
   });
   it('date of birth scores higher than a plain date', () => {
-    const dob = ds.find((d) => d.text === '1988-07-02')!;
+    const dob = ds.find((d) => d.text === '1985-04-12')!;
     const plain = ds.find((d) => d.text === '03/14/2026')!;
     expect(dob.confidence).toBeGreaterThan(plain.confidence);
   });
@@ -65,7 +65,7 @@ describe('English sample', () => {
     expect(r.masked).toContain('[NAME_1] ([EMAIL_1])');
     expect(r.masked).toContain('[NAME_1] will confirm');
     expect(r.masked).toContain('[NAME_2]');
-    expect(r.masked).not.toContain('Priya');
+    expect(r.masked).not.toContain('John');
   });
   it('cards become label tokens, so no digits reach an AI', () => {
     const r = maskEn(SAMPLE_EN);
@@ -80,13 +80,13 @@ describe('Japanese sample', () => {
   it('finds every item', () => {
     expect(t).toContain('NAME:田中 太郎');
     expect(t).toContain('NAME:山田 花子');
-    expect(t).toContain('EMAIL:hanako.yamada@example.jp');
+    expect(t).toContain('EMAIL:hanako.yamada@example.com');
     expect(t).toContain('PHONE:０９０-１２３４-５６７８');
     expect(t).toContain('POSTAL:〒150-0001');
     expect(t).toContain('ADDRESS:東京都渋谷区神宮前1-2-3');
     expect(t).toContain('MYNUM:1234 5678 9018');
     expect(t).toContain('DATE:1990年4月1日');
-    expect(t).toContain('NAME:佐藤 健');
+    expect(t).toContain('NAME:佐藤 次郎');
   });
   it('links 山田 to 山田 花子', () => {
     const later = kept(ds).find((d) => d.text === '山田');
@@ -104,7 +104,7 @@ describe('Japanese sample', () => {
 describe('mixed sample', () => {
   const t = types(scan(SAMPLE_MIX));
   it('finds JP and UK items', () => {
-    expect(t).toContain('NAME:鈴木 一郎');
+    expect(t).toContain('NAME:鈴木 太郎');
     expect(t).toContain('PHONE:03-1234-5678');
     expect(t).toContain('ADDRESS:大阪府大阪市北区梅田3-1-1');
     expect(t).toContain('NAME:Mr. David Lee');
@@ -156,12 +156,12 @@ describe('restore', () => {
     expect(r.total).toBeGreaterThan(10);
   });
   it('restores an AI reply with tokens reordered, repeated and re-bracketed', () => {
-    const text = 'Ms. Priya Raman (priya.raman@example.com) asked about a refund. Priya is upset.';
+    const text = 'Mr. John Doe (john.doe@example.com) asked about a refund. John is upset.';
     const r = maskEn(text);
     expect(r.masked).toBe('[NAME_1] ([EMAIL_1]) asked about a refund. [NAME_1] is upset.');
     const reply = 'To [EMAIL_1]: Dear [NAME_1], sorry. [NAME_1], your refund is on its way. Thanks, [NAME_1].';
     expect(restore(reply, r.restoreList)).toBe(
-      'To priya.raman@example.com: Dear Ms. Priya Raman, sorry. Priya, your refund is on its way. Thanks, Ms. Priya Raman.');
+      'To john.doe@example.com: Dear Mr. John Doe, sorry. John, your refund is on its way. Thanks, Mr. John Doe.');
     const ja = applyMask(SAMPLE_JA, scan(SAMPLE_JA), { mode: 'label', uiLang: 'ja', profile: gdpr, fake: false });
     expect(restore('[氏名_1]様へ', ja.restoreList)).toBe('田中 太郎様へ');
   });
@@ -172,7 +172,7 @@ describe('restore', () => {
     const a = applyMask(SAMPLE_EN, scan(SAMPLE_EN), { mode: 'label', uiLang: 'en', profile: gdpr, fake: true });
     const b = applyMask(SAMPLE_EN, scan(SAMPLE_EN), { mode: 'label', uiLang: 'en', profile: gdpr, fake: true });
     expect(a.masked).toBe(b.masked);
-    expect(a.masked).not.toContain('priya.raman');
+    expect(a.masked).not.toContain('john.doe');
   });
 });
 

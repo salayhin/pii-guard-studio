@@ -9,7 +9,7 @@ emails, phone numbers, card numbers, IDs and secrets in it (in **English and Jap
 the AI can still work with:
 
 ```
-Before:  Ms. Priya Raman (priya.raman@example.com) called from +1 415-555-0198.
+Before:  Mr. John Doe (john.doe@example.com) called from +1 415-555-0123.
 After:   [NAME_1] ([EMAIL_1]) called from [PHONE_1].
 ```
 
@@ -143,7 +143,7 @@ imported as JSON.
 
 | Type | Examples |
 |---|---|
-| Names | `Ms. Priya Raman`, `Name: John Smith`, `山田 花子様`, `担当：佐藤 健`. Later mentions such as "Priya" or "山田" are linked to the same person. With the Model (GDPR and HIPAA Profiles), also bare names: "Please ask Tanaka", "佐藤が来週". |
+| Names | `Mr. John Doe`, `Name: Jane Smith`, `山田 花子様`, `担当：佐藤 次郎`. Later mentions such as "John" or "山田" are linked to the same person. With the Model (GDPR and HIPAA Profiles), also bare names: "Please ask Tanaka", "佐藤が来週". |
 | Organizations and places | Found by the Model only: `Acme Corp`, `株式会社山田商事`, `Osaka`, `大阪`. |
 | Email | `name@example.com` |
 | Phone | Japan, US, UK and EU formats |
@@ -231,7 +231,7 @@ Speed: about 0.5 s per 2,000 characters on an M4 Pro.
 ## Limitations
 
 - **The Model misses some names** (about 1 in 10 Japanese names in testing), and it runs only on Apple M2 or later.
-  Elsewhere, and in Profiles with "Use Model" off, a name with no title, label or honorific ("Priya will
+  Elsewhere, and in Profiles with "Use Model" off, a name with no title, label or honorific ("John will
   call") can be missed. Check the result in Review, or add the name to the always-mask list.
 - **Always review before sharing.** Confidence scores are fixed values set per rule, not probabilities.
 - **Restore** works only for scans made while reversible masking was on, and only reliably with label tokens.

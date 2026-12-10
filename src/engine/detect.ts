@@ -91,7 +91,7 @@ export function detect(text: string, opts: ScanOptions): Detection[] {
     push({ start: m.start, end: m.end, type: m.type, confidence: modelConfidence(m.score), source: 'Model', group: groupKey(m.type, text.slice(m.start, m.end)) });
   }
 
-  // 4. Same-person linking: other mentions of a detected name's parts ("Priya", "山田").
+  // 4. Same-person linking: other mentions of a detected name's parts ("John", "山田").
   if (profile.types.NAME.enabled) {
     const names = found.filter((d) => d.type === 'NAME');
     // A short name that is part of a longer one ("山田様" after "山田 花子さん") joins its group.

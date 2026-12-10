@@ -38,7 +38,7 @@ export function fakeValue(type: PiiType, value: string, group: string): string {
       const title = /^(Mr|Mrs|Ms|Miss|Mx|Dr|Prof)\.?\s+/.exec(value)?.[0] ?? '';
       const full = ja ? pick(JA_NAMES, group) : pick(EN_NAMES, group);
       const bare = value.slice(title.length);
-      // A single-word mention (e.g. "Priya") gets the matching first word of the fake name.
+      // A single-word mention (e.g. "John") gets the matching first word of the fake name.
       if (!/[\s　]/.test(bare) && group.includes(' ')) {
         const realParts = group.slice(5).split(' ');
         const idx = realParts.indexOf(bare.toLowerCase());
