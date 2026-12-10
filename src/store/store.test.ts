@@ -289,3 +289,21 @@ describe('Mask style menu includes Fake data', () => {
     expect(getState().current.result?.masked).not.toContain('[EMAIL_1]');
   });
 });
+
+describe('switching Profile', () => {
+  it('re-masks text that was already masked', async () => {
+    await maskCurrent('Mail bob@example.com card 4111 1111 1111 1111');
+    setActiveProfile('internal'); // keeps emails, hides cards
+    expect(getState().current.result?.masked).toMatch(/^Mail bob@example\.com card \S/);
+    expect(getState().current.result?.masked).not.toContain('4111');
+  });
+});
+
+describe('opening a scan saved without its original', () => {
+  it('keeps showing the masked text when the live preview runs', () => {
+    __test.set({ scans: [{ ...scan('s1', Date.now()), masked: 'Hi [NAME_1]' }] }, false);
+    openScan('s1');
+    previewCurrent();
+    expect(getState().current.maskedOnly).toBe('Hi [NAME_1]');
+  });
+});

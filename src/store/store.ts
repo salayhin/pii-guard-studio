@@ -299,7 +299,7 @@ export function remaskCurrent(): MaskResult | null {
 export function previewCurrent() {
   const s = state;
   const text = s.current.text;
-  if (text === s.current.scannedText) return; // already scanned (or opened from history)
+  if (text === s.current.scannedText || s.current.maskedOnly) return; // already scanned, or opened from history without its original
   if (!text.trim()) { set({ current: emptyCurrent(text) }, false); return; }
   const { detections, result, ms } = scanText(text, activeProfile(s), s);
   set({ current: { ...emptyCurrent(text), scannedText: text, detections, result, ms, lang: detectLanguage(text) } }, false);
@@ -435,7 +435,8 @@ export function setActiveProfile(id: string) {
   if (!p) return;
   updateSettings({ activeProfileId: id });
   audit('profile', `Active profile → ${p.name}`, { profile: p.name });
-  if (!state.current.scanId) { set((s) => ({ current: { ...s.current, scannedText: null } }), false); previewCurrent(); }
+  // Re-scan with the new Profile; the recorded scan keeps the old one, and Copy records the new result.
+  if (!state.current.maskedOnly) { set((s) => ({ current: { ...s.current, scannedText: null } }), false); previewCurrent(); }
 }
 
 export function updateProfile(id: string, fn: (p: Profile) => Profile, auditDetail: string) {
