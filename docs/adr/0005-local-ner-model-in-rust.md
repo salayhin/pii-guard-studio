@@ -112,6 +112,9 @@ decoding (spans in text order) also differs from Python's and the port is about 
 
 - **Only arm64 reaches the measured quality.** Linux x64 and Intel Macs run the Model but miss bare names. Official
   ONNX Runtime has no Intel Mac build since 1.24, so an Intel Mac gets Rules only.
+- **Probably Apple M2 or later, not M1 (found in CI, unconfirmed).** GitHub's arm64 Mac runner (an M1) misses
+  "Tanaka" in the same tests that pass on an M4 Pro. The likely cause is that the M1 lacks i8mm, which the KleidiAI
+  int8 kernels need. The Model tests now skip on CPUs without i8mm; ner-model/08 decides what M1 users get.
 - **macOS 14.0 or later**, not 13.4: every official ONNX Runtime that scores correctly is built for macOS 14.0.
 
 ## Consequences

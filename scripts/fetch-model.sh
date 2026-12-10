@@ -5,10 +5,12 @@ set -eu
 DIR="$(dirname "$0")/../src-tauri/model" # bundled as is: only what the app loads goes here
 CACHE="$(dirname "$0")/../src-tauri/target"
 mkdir -p "$DIR" "$CACHE"
+# macOS has shasum; the Windows runner's Git Bash has only sha256sum.
+sha256_check() { if command -v shasum >/dev/null 2>&1; then shasum -a 256 -c -; else sha256sum -c -; fi; }
 fetch() { # <url> <path> <sha256>
-  if [ -f "$2" ] && echo "$3  $2" | shasum -a 256 -c - >/dev/null 2>&1; then return; fi
+  if [ -f "$2" ] && echo "$3  $2" | sha256_check >/dev/null 2>&1; then return; fi
   curl -fL --retry 3 -o "$2.part" "$1"
-  echo "$3  $2.part" | shasum -a 256 -c - >/dev/null || { echo "sha256 mismatch for $1" >&2; rm -f "$2.part"; exit 1; }
+  echo "$3  $2.part" | sha256_check >/dev/null || { echo "sha256 mismatch for $1" >&2; rm -f "$2.part"; exit 1; }
   mv "$2.part" "$2"
 }
 

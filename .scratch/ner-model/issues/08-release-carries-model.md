@@ -6,6 +6,8 @@
 
 **Status:** ready-for-agent
 
+**Open question for the owner (found 2026-12-10):** the Model probably misses bare names on Apple M1 too, not only on Intel (CI's M1 runner fails the tests an M4 Pro passes; likely no i8mm, unconfirmed). Decide whether M1 gets Rules only like Intel Macs, after confirming on a real M1 or in CI.
+
 - [ ] An installed release build (not a dev build) masks a bare name on both macOS and Linux
 - [ ] The release workflow fails when an installer is larger than 400 MB
 - [ ] The Model and ONNX Runtime are signed as part of the macOS app, so notarization still passes
