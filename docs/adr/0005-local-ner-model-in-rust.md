@@ -98,6 +98,22 @@ transformers 5.22.2 gave the same spans and scores on all 150 tuning sentences a
 flag would be wrong: it would put a Mistral split pattern in front of Metaspace. The Rust build loads
 `tokenizer.json` with the `tokenizers` crate, which has no such check.
 
+## Runtime (found building ner-model/02)
+
+The Model's quality depends on which ONNX Runtime runs it. On arm64, Microsoft's official ONNX Runtime 1.24 and later
+runs the int8 matrix products with KleidiAI kernels and scores "Please ask Tanaka to send the file." 0.94 for Tanaka.
+Without them it scores 0.14–0.24 and the bare name is missed: ONNX Runtime 1.20–1.23, the `ort` crate's own prebuilt
+1.31, KleidiAI turned off, and x86-64 (measured under Rosetta). The eval numbers above were measured with KleidiAI.
+
+So the app bundles Microsoft's official ONNX Runtime 1.32 next to the Model and loads it at run time, and the
+Rust path scores exactly like the Python run on both sets (`A4` in `eval/score.test.ts`). gline-rs was not used: it
+pins ONNX Runtime 1.20 through `ort` rc.9; loading the official library into it was not tried, because its greedy
+decoding (spans in text order) also differs from Python's and the port is about 100 lines. Two consequences are open for ner-model/08 and the owner:
+
+- **Only arm64 reaches the measured quality.** Linux x64 and Intel Macs run the Model but miss bare names. Official
+  ONNX Runtime has no Intel Mac build since 1.24, so an Intel Mac gets Rules only.
+- **macOS 14.0 or later**, not 13.4: every official ONNX Runtime that scores correctly is built for macOS 14.0.
+
 ## Consequences
 
 - The installer grows by roughly 400 MB, and the Model's name, source, licence and size are listed in the README and in
@@ -105,7 +121,6 @@ flag would be wrong: it would put a Mistral split pattern in front of Metaspace.
 - The Model is not deterministic across versions: upgrading it changes output, so the test set is a regression gate.
 - The Model's Detections depend on the word split: changing or replacing TinySegmenter is a Model change and needs the
   test.
-- **macOS 13.4 or later.** The prebuilt ONNX Runtime is built for macOS 13.4, and the app's minimum rises from 11.0.
+- **macOS 14.0 or later** (see Runtime). The app's minimum rises from 11.0.
   Building ONNX Runtime ourselves for 11.0 was not worth it.
-- The installed app is about 400 MB per architecture; a universal macOS build carries two copies of ONNX Runtime
-  (about 435 MB installed, about 280 MB download).
+- The installed app is about 400 MB. A universal macOS build carries the arm64 ONNX Runtime only (see Runtime).

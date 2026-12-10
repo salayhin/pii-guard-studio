@@ -26,6 +26,15 @@ function overlaps(list: Detection[], s: number, e: number): boolean {
 }
 
 /**
+ * Puts a raw Model score on the Rules' confidence scale (ADR 0005): 0.5 → 0.7 and 1.0 → 1.0, linear in between;
+ * lower scores scale down (× 1.4). So lowering the Threshold reaches weak Model results without weak Rule matches.
+ */
+export function modelConfidence(raw: number): number {
+  const c = raw >= 0.5 ? 0.4 + 0.6 * raw : raw * 1.4;
+  return Math.round(c * 1e4) / 1e4; // 0.4 × 1.4 must be 0.56, not 0.5599999
+}
+
+/**
  * Finds personal data in `text`. Returns detections sorted by position.
  * `kept` is set from the profile's per-type minimum and the global threshold.
  */
@@ -79,7 +88,7 @@ export function detect(text: string, opts: ScanOptions): Detection[] {
   // 3b. The Model's spans fill gaps only: Rules win every overlap (ADR 0005).
   for (const m of opts.model ?? []) {
     if (!profile.types[m.type]?.enabled || overlaps(found, m.start, m.end)) continue;
-    push({ start: m.start, end: m.end, type: m.type, confidence: m.score, source: 'Model', group: groupKey(m.type, text.slice(m.start, m.end)) });
+    push({ start: m.start, end: m.end, type: m.type, confidence: modelConfidence(m.score), source: 'Model', group: groupKey(m.type, text.slice(m.start, m.end)) });
   }
 
   // 4. Same-person linking: other mentions of a detected name's parts ("Priya", "山田").

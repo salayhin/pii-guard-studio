@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyMask, defaultProfiles, detect, detectLanguage, ibanValid, isProfile, luhnValid, myNumberValid,
-  restore, SAMPLE_EN, SAMPLE_JA, SAMPLE_MIX, type Detection, type Profile,
+  restore, SAMPLE_EN, SAMPLE_JA, SAMPLE_MIX, type Detection, type ModelSpan, type Profile,
 } from './index';
 
 const gdpr = defaultProfiles()[0];
@@ -187,3 +187,55 @@ describe('everyday input', () => {
     expect(types(scan('Hi team, Hello World is a demo.'))).toEqual([]);
   });
 });
+
+describe('Model spans (ADR 0005)', () => {
+  const withModel = (text: string, model: ModelSpan[], profile: Profile = gdpr) => detect(text, { profile, regions: [...regions], threshold: 0.7, model });
+  const span = (text: string, part: string, type: ModelSpan['type'], score: number, from = 0): ModelSpan => {
+    const start = text.indexOf(part, from);
+    return { start, end: start + part.length, type, score };
+  };
+
+  it('masks a bare name the Model found, with source "Model" and the converted score', () => {
+    const text = 'Please ask Tanaka to send the file.';
+    const ds = withModel(text, [span(text, 'Tanaka', 'NAME', 0.5)]);
+    expect(ds.map((d) => [d.text, d.type, d.source, d.confidence, d.kept])).toEqual([['Tanaka', 'NAME', 'Model', 0.7, true]]);
+    expect(applyMask(text, ds, { mode: 'label', uiLang: 'en', profile: gdpr, fake: false }).masked).toBe('Please ask [NAME_1] to send the file.');
+  });
+
+  it('converts raw scores before the Threshold: 0.5 → 0.7, 0.6 → 0.76, 1.0 → 1.0, 0.4 → 0.56', () => {
+    const text = 'Ana met Bo and Cy and Di.';
+    const ds = withModel(text, [span(text, 'Ana', 'NAME', 0.5), span(text, 'Bo', 'NAME', 0.6), span(text, 'Cy', 'NAME', 1), span(text, 'Di', 'NAME', 0.4)]);
+    expect(ds.map((d) => d.confidence)).toEqual([0.7, 0.76, 1, 0.56]);
+  });
+
+  it('keeps a raw 0.55 Organization as is and masks a raw 0.6 one at the default floors', () => {
+    for (const p of defaultProfiles()) {
+      expect([p.types.NAME.minConfidence, p.types.ORG.minConfidence, p.types.LOCATION.minConfidence], p.name).toEqual([0.7, 0.76, 0.76]);
+    }
+    const text = 'Sent by Acme Corp to Globex.';
+    const ds = withModel(text, [span(text, 'Acme Corp', 'ORG', 0.55), span(text, 'Globex', 'ORG', 0.6)]);
+    expect(ds.map((d) => [d.text, d.kept])).toEqual([['Acme Corp', false], ['Globex', true]]);
+  });
+
+  it('drops a Model span that overlaps a Rule match: the Rule wins', () => {
+    const text = 'Write to kenji.tanaka@example.com today.';
+    const ds = withModel(text, [span(text, 'kenji.tanaka@example.com', 'NAME', 0.9)]);
+    expect(ds.map((d) => [d.type, d.source])).toEqual([['EMAIL', expect.not.stringMatching(/^Model$/)]]);
+  });
+
+  it('ignores a Model span for a type the Profile turns off', () => {
+    const pci = defaultProfiles().find((p) => p.id === 'pci')!;
+    const text = 'Order from Acme Corp.';
+    expect(withModel(text, [span(text, 'Acme Corp', 'ORG', 0.95)], pci)).toEqual([]);
+  });
+
+  it('gives a later bare "Tanaka" the Label token of "Kenji Tanaka" found by the Model', () => {
+    const text = 'Kenji Tanaka called. Tanaka wants a refund.';
+    const ds = withModel(text, [span(text, 'Kenji Tanaka', 'NAME', 0.9)]);
+    expect(applyMask(text, ds, { mode: 'label', uiLang: 'en', profile: gdpr, fake: false }).masked).toBe('[NAME_1] called. [NAME_1] wants a refund.');
+    // Also when the Model finds the bare mention itself.
+    const both = withModel(text, [span(text, 'Kenji Tanaka', 'NAME', 0.9), span(text, 'Tanaka', 'NAME', 0.6, 13)]);
+    expect(applyMask(text, both, { mode: 'label', uiLang: 'en', profile: gdpr, fake: false }).masked).toBe('[NAME_1] called. [NAME_1] wants a refund.');
+  });
+});
+

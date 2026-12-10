@@ -46,6 +46,7 @@ Then:
 
 ```bash
 npm install
+sh scripts/fetch-model.sh   # once: the Model and ONNX Runtime (~400 MB), pinned by sha256
 npm run tauri dev
 ```
 
@@ -62,7 +63,7 @@ On macOS this creates `PII Guard Studio.app` in `src-tauri/target/release/bundle
 open "src-tauri/target/release/bundle/macos/PII Guard Studio.app"
 ```
 
-For one build that runs on both Apple Silicon and Intel Macs:
+For one build that runs on both Apple Silicon and Intel Macs (on Intel Macs the Model can't run, so masking uses Rules only):
 
 ```bash
 rustup target add aarch64-apple-darwin x86_64-apple-darwin

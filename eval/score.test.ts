@@ -4,9 +4,10 @@ import { ALL_REGIONS, defaultProfiles, detect, type ModelSpan } from '../src/eng
 
 /**
  * Scores Rules + each Model candidate on each sentence set with the rule fixed in ADR 0005.
- * Run `python eval/run_models.py <dir>` first; a set without its output skips.
+ * Run `python eval/run_models.py <dir>` first; a set without its output skips. The shipped Rust path writes gliner-rust:
+ * `cargo run --release --example ner_eval --manifest-path src-tauri/Cargo.toml`.
  * MISSES=<combo name prefix> lists that combo's misses and false alarms (never for the private set).
- * NAME_MIN / PLACE_MIN try other raw floors; the defaults 0.5 / 0.6 are the converted floors 0.7 / 0.76.
+ * NAME_MIN / PLACE_MIN try other floors (converted scale); the defaults are the Profiles' 0.7 / 0.76 (raw 0.5 / 0.6).
  */
 const dir = new URL('./', import.meta.url);
 const read = (f: string) => readFileSync(new URL(f, dir), 'utf8');
@@ -33,6 +34,7 @@ const parse = (file: string) => read(file).split('\n').filter((l) => l && !l.sta
 // extraMB: files the runner doesn't count, here Janome's IPADIC dictionary (measured, ADR 0005)
 const MODELS: Record<string, { licence: number; lang: 'all' | 'en' | 'ja'; extraMB?: number }> = {
   'gliner-char': { licence: 0, lang: 'all' }, 'gliner-janome': { licence: 0, lang: 'all', extraMB: 48 }, 'gliner-tiny': { licence: 0, lang: 'all' },
+  'gliner-rust': { licence: 0, lang: 'all' },
   'bert-base-ner': { licence: 1, lang: 'en' }, 'distilbert-ner': { licence: 1, lang: 'en' },
   'tsmatz-ja': { licence: 2, lang: 'ja' }, 'mizuiro-ja': { licence: 2, lang: 'ja' },
 };
@@ -41,6 +43,7 @@ const COMBOS: Record<string, string[]> = {
   'A  gliner (per character)': ['gliner-char'],
   'A2 gliner (Janome words)': ['gliner-janome'],
   'A3 gliner (TinySegmenter)': ['gliner-tiny'],
+  'A4 gliner in Rust (shipped)': ['gliner-rust'],
   'B  distilbert + tsmatz': ['distilbert-ner', 'tsmatz-ja'],
   'B2 bert-base + tsmatz': ['bert-base-ner', 'tsmatz-ja'],
   'C  distilbert + mizuiro': ['distilbert-ner', 'mizuiro-ja'],
@@ -58,10 +61,9 @@ describe.skipIf(!Object.keys(outputs).length)(`Model scores on the ${set} set (A
     // Counts only, so a private sentence never shows up in a failure message.
     expect(sentences.filter((s) => /[{}]/.test(s.text)).length, 'lines with a broken {P:…} mark').toBe(0);
     for (const m in outputs) expect(outputs[m].spans.length, `${out}${m}.json is stale, re-run run_models.py`).toBe(sentences.length);
-    // Raw floors for Model types. Model scores aren't converted yet (ner-model 02), so raw 0.5 / 0.6 stand in for 0.7 / 0.76.
-    // Rule confidences are all >= 0.72.
+    // detect() converts Model scores, so the floors are on the Rules' scale. Rule confidences are all >= 0.72.
     const profile = defaultProfiles()[0];
-    const nameMin = Number(process.env.NAME_MIN ?? 0.5), placeMin = Number(process.env.PLACE_MIN ?? 0.6);
+    const nameMin = Number(process.env.NAME_MIN ?? 0.7), placeMin = Number(process.env.PLACE_MIN ?? 0.76);
     profile.types.NAME.minConfidence = nameMin;
     profile.types.ORG.minConfidence = profile.types.LOCATION.minConfidence = placeMin;
     const threshold = Math.min(0.7, nameMin, placeMin);
@@ -103,6 +105,9 @@ describe.skipIf(!Object.keys(outputs).length)(`Model scores on the ${set} set (A
     });
     console.table(rows);
     expect(rows.length).toBeGreaterThan(0);
+    // The shipped build is the one that was measured: Rust within 1 point of the Python run on every score.
+    const py = rows.find((r) => r.name.startsWith('A3')), rust = rows.find((r) => r.name.startsWith('A4'));
+    if (py && rust) for (const k of ['name EN %', 'name JA %', 'org+loc %', 'precision %'] as const) expect(Math.abs(rust[k] - py[k]), `Rust vs Python ${k}`).toBeLessThanOrEqual(1);
     if (set !== 'tuning') return; // only the tuning set picks a winner
     const ranked = rows.filter((r) => r.pass && r.models)
       .sort((a, b) => b['weaker %'] - a['weaker %']);

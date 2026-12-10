@@ -9,6 +9,7 @@ src-tauri/gen/
 coverage/
 # Model downloads (the build fetches them by pinned hash) and the owner's private test texts
 *.onnx
+src-tauri/model/
 eval/private/*
 !eval/private/README.md
 # Signing credentials live only in GitHub secrets (ADR 0004)

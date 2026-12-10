@@ -41,7 +41,7 @@ A local Model, `urchade/gliner_multi-v2.1` as int8 ONNX, ships inside the instal
 23. As a user, I want that warning written to the Audit log once per session, not on every Scan, so that the log stays readable. (ticket 04)
 24. As a user, I want copy and the hotkey toast to show the same warning, so that I see it on every path. (ticket 04)
 25. As a user, I want the Model's name, source, licence and size shown in Settings and the README, so that I know what runs on my data. (ticket 07)
-26. As a macOS user, I want to know the app needs macOS 13.4 or later, so that I'm not surprised when it won't install on an older Mac.
+26. As a macOS user, I want to know the app needs macOS 14.0 or later, so that I'm not surprised when it won't install on an older Mac.
 27. As a user, I want the download to stay under 400 MB, so that installing is still practical. (ticket 08)
 28. As the owner, I want the Model checked on about 60 new sentences and on my own texts before any Rust work, so that we don't build on numbers that were tuned to the test set. (ticket 01)
 29. As the owner, I want my own texts kept out of git and the scorer to print only numbers, so that my private data never ends up in the repository. (ticket 01)
@@ -62,7 +62,7 @@ A local Model, `urchade/gliner_multi-v2.1` as int8 ONNX, ships inside the instal
 - **Profile switch:** an optional per-Profile flag, off when missing. It's on by default for GDPR and HIPAA and off for PCI DSS and Internal sharing. Imported Profiles without the flag get the Model off.
 - **When it runs:** Mask text, copy and the clipboard hotkey run the Model when the active Profile uses it. Live highlighting never does. If the Model hasn't run on the current text yet, the result shows it as stale.
 - **Failure:** if the Model can't load or run, the Scan finishes with Rules only, the result shows a warning, the copy/hotkey toast shows it too, and one Audit log entry is written per session.
-- **Platform:** the minimum macOS version rises from 11.0 to 13.4 because of the prebuilt ONNX Runtime. A universal macOS build carries two copies of ONNX Runtime (about 435 MB installed, about 280 MB download).
+- **Platform:** the minimum macOS version rises from 11.0 to 14.0 because of the official ONNX Runtime (ADR 0005, "Runtime"). A universal macOS build carries the arm64 ONNX Runtime only: there is no official Intel Mac build, so Intel Macs mask with Rules only.
 - **Releases** bundle the Model for macOS (universal) and Linux and fail if the download is over 400 MB. This shares the release workflow with ADR 0004.
 - **Rejected options:** two models (bert-base-NER + tsmatz), Mizuiro deberta (needs Juman++, too slow, CC-BY-SA base), onnxruntime-web in the web view, downloading on first use, raw scores as confidence, and the Model winning overlaps.
 

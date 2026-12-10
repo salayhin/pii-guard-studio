@@ -1,8 +1,20 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ModelSpan } from '../engine';
+import { findWithModel, writeClipboard } from '../lib/platform';
 import {
-  __test, audit, copyMasked, getState, previewCurrent, restoreFromVault, setText, runAutoDelete, tryUnlock, updateSettings, verifyAudit,
-  type ScanRecord, type VaultEntry,
+  __test, audit, copyMasked, getState, maskCurrent, previewCurrent, restoreFromVault, setActiveProfile, setText, runAutoDelete, tryUnlock,
+  updateSettings, verifyAudit, type ScanRecord, type VaultEntry,
 } from './store';
+
+// The Model runs in Rust; here it is a stub that finds "Tanaka".
+vi.mock('../lib/platform', async (orig) => ({
+  ...(await orig<typeof import('../lib/platform')>()),
+  findWithModel: vi.fn(async (text: string): Promise<ModelSpan[]> => {
+    const start = text.indexOf('Tanaka');
+    return start < 0 ? [] : [{ start, end: start + 6, type: 'NAME', score: 0.9 }];
+  }),
+  writeClipboard: vi.fn(async () => {}),
+}));
 
 const scan = (id: string, at: number, original?: string): ScanRecord => ({
   id, at, lang: 'en', profileId: 'gdpr', profileName: 'GDPR', mode: 'label', fake: false, chars: 0, maskedChars: 0,
@@ -70,3 +82,47 @@ describe('live preview', () => {
     expect(getState().scans).toHaveLength(1);
   });
 });
+
+describe('Mask text with the Model (ADR 0005)', () => {
+  const text = 'Please ask Tanaka to send the file.';
+  beforeEach(() => {
+    vi.mocked(findWithModel).mockClear();
+    updateSettings({ uiLang: 'en' });
+  });
+
+  it('masks a bare name the Model found when the Profile uses the Model', async () => {
+    await maskCurrent(text);
+    expect(findWithModel).toHaveBeenCalledWith(text);
+    expect(getState().current.result?.masked).toBe('Please ask [NAME_1] to send the file.');
+    expect(getState().current.detections.map((d) => d.source)).toEqual(['Model']);
+    expect(getState().scans[0].masked).toBe('Please ask [NAME_1] to send the file.');
+  });
+
+  it('never asks the Model when the Profile does not use it', async () => {
+    setActiveProfile('pci');
+    await maskCurrent(text);
+    expect(findWithModel).not.toHaveBeenCalled();
+    expect(getState().current.result?.masked).toBe(text);
+  });
+
+  it('copying while the Model runs waits for it, so the bare name never reaches the clipboard', async () => {
+    let release = () => {};
+    vi.mocked(findWithModel).mockImplementationOnce(() => new Promise((r) => { release = () => r([{ start: 11, end: 17, type: 'NAME', score: 0.9 }]); }));
+    setText(text);
+    previewCurrent(); // Rules only: Tanaka is not found yet
+    const run = maskCurrent();
+    const copy = copyMasked();
+    await new Promise((r) => setTimeout(r, 0)); // the Model is still running
+    release();
+    await Promise.all([run, copy]);
+    expect(writeClipboard).toHaveBeenLastCalledWith('Please ask [NAME_1] to send the file.');
+  });
+
+  it('shows a busy state while the Model runs', async () => {
+    const run = maskCurrent(text);
+    expect(getState().modelBusy).toBe(true);
+    await run;
+    expect(getState().modelBusy).toBe(false);
+  });
+});
+

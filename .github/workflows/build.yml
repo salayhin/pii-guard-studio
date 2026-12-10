@@ -40,6 +40,8 @@ jobs:
         with:
           workspaces: './src-tauri -> target'
 
+      - run: sh scripts/fetch-model.sh # the Model + ONNX Runtime, bundled as resources (ADR 0005)
+        shell: bash
       - run: npm ci
       - run: npm test
       - run: npm run build # tauri::generate_context! needs the built front end before the Rust tests compile

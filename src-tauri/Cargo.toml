@@ -23,6 +23,10 @@ aes-gcm = "0.10"
 rand = "0.8"
 base64 = "0.22"
 keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
+# The Model (ADR 0005). ONNX Runtime itself is the official build, bundled and loaded at run time (see ner.rs).
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic"] }
+tokenizers = { version = "0.21", default-features = false, features = ["onig"] }
+regex = "1"
 
 [profile.release]
 codegen-units = 1

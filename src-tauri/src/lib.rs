@@ -1,16 +1,22 @@
 //! PII Guard Studio desktop shell.
 //!
 //! The detection engine runs in the web view (TypeScript). This side provides:
+//! - the bundled Model, which returns spans for the engine (ADR 0005),
 //! - an encrypted store (AES-256-GCM, key in the OS keychain),
 //! - the tray / menu-bar icon,
 //! - the current user name for the audit log.
 //! No network access is granted to the app (see capabilities/default.json and the CSP).
 
+pub mod ner;
+mod tinysegmenter;
 mod store;
+
+use std::sync::OnceLock;
 
 use tauri::{
     menu::{Menu, MenuItem},
     tray::TrayIconBuilder,
+    path::BaseDirectory,
     AppHandle, Emitter, Manager,
 };
 
@@ -27,6 +33,21 @@ fn store_save(app: AppHandle, data: String, encrypt: bool) -> Result<(), String>
 #[tauri::command]
 fn store_wipe(app: AppHandle) -> Result<(), String> {
     store::wipe(&app).map_err(|e| e.to_string())
+}
+
+/// Runs the Model on `text`. Loads it once, on first use. Async and off the main thread, so the window never freezes.
+#[tauri::command]
+async fn ner_find(app: AppHandle, text: String) -> Result<Vec<ner::ModelSpan>, String> {
+    static NER: OnceLock<Result<ner::Ner, String>> = OnceLock::new();
+    tauri::async_runtime::spawn_blocking(move || {
+        let ner = NER
+            .get_or_init(|| ner::Ner::load(&app.path().resolve("model", BaseDirectory::Resource).map_err(|e| e.to_string())?))
+            .as_ref()
+            .map_err(Clone::clone)?;
+        ner.find(&text)
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
@@ -86,6 +107,7 @@ pub fn run() {
             store_load,
             store_save,
             store_wipe,
+            ner_find,
             current_user,
             set_tray_visible
         ])

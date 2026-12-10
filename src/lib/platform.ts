@@ -2,6 +2,8 @@
  * Thin layer over Tauri. Every function also works in a normal browser
  * (for `npm run dev` and tests), falling back to web APIs and localStorage.
  */
+import type { ModelSpan } from '../engine';
+
 export const isDesktop = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 
 const LS_KEY = 'pii-guard-studio-store';
@@ -24,6 +26,12 @@ export async function saveStore(data: string, encrypt: boolean): Promise<void> {
 export async function wipeStore(): Promise<void> {
   if (isDesktop) return invoke('store_wipe');
   localStorage.removeItem(LS_KEY);
+}
+
+/** Runs the bundled Model in Rust (ADR 0005). Off the main thread; loads the Model on first use. */
+export async function findWithModel(text: string): Promise<ModelSpan[]> {
+  if (!isDesktop) return []; // shortcut: the browser build (npm run dev) has no Model and finds nothing, fine while it is a dev tool only
+  return invoke<ModelSpan[]>('ner_find', { text });
 }
 
 export async function currentUser(): Promise<string> {

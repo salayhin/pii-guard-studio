@@ -1,11 +1,11 @@
 import { useSyncExternalStore } from 'react';
 import {
   applyMask, defaultProfiles, detect, detectLanguage, halfWidth, manualDetection, restore, riskScore, SAMPLE_EN, SAMPLE_JA, shouldMask,
-  type Detection, type MaskMode, type MaskResult, type PiiType, type Profile, type Region, type TextLang, type UiLang,
+  type Detection, type MaskMode, type MaskResult, type ModelSpan, type PiiType, type Profile, type Region, type TextLang, type UiLang,
 } from '../engine';
 import { hashPassword, randomHex, safeEqual, sha256Hex } from '../lib/crypto';
 import { translate, type MsgKey } from '../lib/i18n';
-import { currentUser, isDesktop, loadStore, readClipboard, saveStore, setTrayVisible, wipeStore, writeClipboard } from '../lib/platform';
+import { currentUser, findWithModel, isDesktop, loadStore, readClipboard, saveStore, setTrayVisible, wipeStore, writeClipboard } from '../lib/platform';
 
 // ---------- Types ----------
 
@@ -98,6 +98,8 @@ export interface AppState extends Persisted {
   user: string;
   locked: boolean;
   paletteOpen: boolean;
+  /** Mask text is waiting for the Model. */
+  modelBusy: boolean;
   toasts: Toast[];
   now: number;
 }
@@ -125,7 +127,7 @@ function initialPersisted(): Persisted {
 
 let state: AppState = {
   ...initialPersisted(), ready: false, screen: 'workspace', current: emptyCurrent(),
-  user: 'local user', locked: false, paletteOpen: false, toasts: [], now: Date.now(),
+  user: 'local user', locked: false, paletteOpen: false, modelBusy: false, toasts: [], now: Date.now(),
 };
 const listeners = new Set<() => void>();
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -210,9 +212,9 @@ export function verifyAudit(entries: AuditEntry[] = state.audit): number {
 
 // ---------- Scanning ----------
 
-function scanText(text: string, profile: Profile, s: AppState) {
+function scanText(text: string, profile: Profile, s: AppState, model?: ModelSpan[]) {
   const t0 = performance.now();
-  const detections = detect(text, { profile, regions: s.settings.regions, threshold: s.settings.threshold });
+  const detections = detect(text, { profile, regions: s.settings.regions, threshold: s.settings.threshold, model });
   const result = applyMask(text, detections, { mode: s.settings.mode, uiLang: s.settings.uiLang, profile, fake: s.settings.fake });
   const ms = performance.now() - t0;
   return { detections, result, ms };
@@ -233,13 +235,31 @@ function vaultFor(scan: ScanRecord, result: MaskResult, s: AppState): VaultEntry
   return [...s.vault.filter((v) => v.scanId !== scan.id), { scanId: scan.id, masked: result.masked, restoreList: result.restoreList }];
 }
 
-/** Workspace “Mask text”. */
-export function maskCurrent(textArg?: string) {
-  const s = state;
-  const text = textArg ?? s.current.text;
+let masking: Promise<void> | null = null;
+
+/** Workspace “Mask text”. Runs the Model first when the active Profile uses it (ADR 0005). While one runs, returns it. */
+export function maskCurrent(textArg?: string): Promise<void> {
+  masking ??= maskNow(textArg).finally(() => { masking = null; });
+  return masking;
+}
+
+async function maskNow(textArg?: string) {
+  const text = textArg ?? state.current.text;
   if (!text.trim()) return;
-  const profile = activeProfile(s);
-  const { detections, result, ms } = scanText(text, profile, s);
+  const profile = activeProfile();
+  let model: ModelSpan[] | undefined;
+  if (profile.model) {
+    set({ modelBusy: true }, false);
+    try {
+      model = await findWithModel(text);
+    } catch (e) {
+      toast(t('t_model_failed', { e: String(e) }), 'err'); // shortcut: a toast only, ner-model/04 adds the result warning and the Audit entry
+    } finally {
+      set({ modelBusy: false }, false);
+    }
+  }
+  const s = state;
+  const { detections, result, ms } = scanText(text, profile, s, model);
   const rec = recordScan(text, result, ms, 'workspace', s);
   set({
     current: { text, scannedText: text, detections, overrides: {}, result, ms, at: rec.at, scanId: rec.id, lang: rec.lang },
@@ -294,8 +314,9 @@ export function openScan(id: string) {
 }
 
 export async function copyMasked() {
+  await masking; // a running Mask text: copying the Rules-only preview now would leak what the Model finds
   // A live preview has no history entry yet: copying it counts as masking it.
-  if (state.current.result && !state.current.scanId) maskCurrent();
+  if (state.current.result && !state.current.scanId) await maskCurrent();
   const r = state.current.result;
   const text = r?.masked ?? state.current.maskedOnly;
   if (!text) return;
@@ -513,7 +534,7 @@ export async function init() {
   set({ ...persisted, user, ready: true, locked: mode === 'password' && !!hash, current: emptyCurrent() }, false);
   if (saveBlocked) toast(t('t_load_failed'), 'err');
   // First launch: show a scanned sample so the app is not empty.
-  else if (!loaded) maskCurrent(persisted.settings.uiLang === 'ja' ? SAMPLE_JA : SAMPLE_EN);
+  else if (!loaded) void maskCurrent(persisted.settings.uiLang === 'ja' ? SAMPLE_JA : SAMPLE_EN);
   runAutoDelete();
   if (isDesktop) void setTrayVisible(persisted.settings.tray);
   setInterval(() => set({ now: Date.now() }, false), 1000);

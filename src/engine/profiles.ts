@@ -19,7 +19,8 @@ export function isProfile(x: unknown): x is Profile {
 function types(on: PiiType[], overrides: Partial<Record<PiiType, Partial<TypeRule>>> = {}): Record<PiiType, TypeRule> {
   const out = {} as Record<PiiType, TypeRule>;
   for (const t of ALL_TYPES) {
-    out[t] = { enabled: on.includes(t), minConfidence: 0.7, replacement: 'default', ...overrides[t] };
+    // Model-only types: 0.76 is raw Model score 0.6 after conversion (ADR 0005).
+    out[t] = { enabled: on.includes(t), minConfidence: t === 'ORG' || t === 'LOCATION' ? 0.76 : 0.7, replacement: 'default', ...overrides[t] };
   }
   return out;
 }
@@ -30,7 +31,7 @@ export function defaultProfiles(): Profile[] {
       id: 'gdpr', builtIn: true, name: 'GDPR',
       description: { en: 'EU customer data. Names, contact details, IDs, IBAN, addresses.', ja: 'EUの顧客データ。氏名・連絡先・ID・IBAN・住所。' },
       types: types(['NAME', 'ORG', 'LOCATION', 'EMAIL', 'PHONE', 'ADDRESS', 'POSTAL', 'MYNUM', 'SSN', 'NINO', 'CARD', 'IBAN', 'IP', 'MAC', 'SECRET', 'DATE', 'CUSTOM'], {
-        PHONE: { minConfidence: 0.8 }, CARD: { minConfidence: 0.9 }, ORG: { minConfidence: 0.8 }, LOCATION: { minConfidence: 0.8 },
+        PHONE: { minConfidence: 0.8 }, CARD: { minConfidence: 0.9 },
       }),
       model: true,
       customPatterns: [
@@ -44,7 +45,7 @@ export function defaultProfiles(): Profile[] {
       id: 'hipaa', builtIn: true, name: 'HIPAA',
       description: { en: 'Health records. Every identifier including dates and record numbers.', ja: '医療記録。日付やカルテ番号を含むすべての識別子。' },
       types: types(['NAME', 'ORG', 'LOCATION', 'EMAIL', 'PHONE', 'ADDRESS', 'POSTAL', 'MYNUM', 'SSN', 'NINO', 'CARD', 'IBAN', 'IP', 'MAC', 'SECRET', 'DATE', 'CUSTOM'], {
-        DATE: { minConfidence: 0.6 }, ORG: { minConfidence: 0.8 }, LOCATION: { minConfidence: 0.8 },
+        DATE: { minConfidence: 0.6 },
       }),
       model: true,
       customPatterns: [{ id: 'mrn', name: 'Medical record number', regex: '\\bMRN[-: ]?\\d{6,10}\\b', token: 'MRN' }],

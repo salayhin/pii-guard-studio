@@ -15,6 +15,7 @@ export function Workspace() {
   const profiles = useApp((s) => s.profiles);
   const activeId = useApp((s) => s.settings.activeProfileId);
   const c = useApp((s) => s.current);
+  const busy = useApp((s) => s.modelBusy);
   const scans = useApp((s) => s.scans);
   const [tab, setTab] = useState<'hl' | 'mk'>('hl');
   const [copied, setCopied] = useState(false);
@@ -50,7 +51,7 @@ export function Workspace() {
         </div>
         <div className="row">
           <label className="small muted" htmlFor="profile">{t('profile')}</label>
-          <select id="profile" value={activeId} onChange={(e) => setActiveProfile(e.target.value)}>
+          <select id="profile" value={activeId} onChange={(e) => setActiveProfile(e.target.value)} disabled={busy}>
             {profiles.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
           <label className="small muted" htmlFor="mode">{t('mask_style')}</label>
@@ -59,8 +60,8 @@ export function Workspace() {
             <option value="full">{t('mode_full')}</option>
             <option value="partial">{t('mode_partial')}</option>
           </select>
-          <button className="btn btn-primary btn-lg" onClick={() => maskCurrent()} disabled={!c.text.trim()}>
-            <Icon name="shield" />{t('mask_btn')}
+          <button className="btn btn-primary btn-lg" onClick={() => maskCurrent()} disabled={!c.text.trim() || busy} aria-busy={busy}>
+            <Icon name="shield" />{busy ? t('mask_busy') : t('mask_btn')}
           </button>
         </div>
       </header>
@@ -74,7 +75,7 @@ export function Workspace() {
               <button className="btn btn-sm" onClick={clearCurrent}>{t('clear')}</button>
             </div>
           </div>
-          <textarea id="src" className="editor" value={c.text} placeholder={t('placeholder')} onChange={(e) => setText(e.target.value)} spellCheck={false} />
+          <textarea id="src" className="editor" value={c.text} placeholder={t('placeholder')} onChange={(e) => setText(e.target.value)} readOnly={busy} spellCheck={false} />
         </section>
 
         <section className="card" style={{ flex: '1 1 420px', display: 'flex', flexDirection: 'column' }}>

@@ -9,4 +9,4 @@
 - [ ] README table: GLiNER multi v2.1 (Apache-2.0), TinySegmenter (MIT), ONNX Runtime (MIT), with links, sizes, languages and the test results from ADR 0005
 - [ ] Settings shows the same facts in English and Japanese, readable offline
 - [ ] The installed app contains the licence text of each bundled component
-- [ ] The README states the installer size and that macOS 13.4 or later is required
+- [ ] The README states the installer size and that macOS 14.0 or later is required
