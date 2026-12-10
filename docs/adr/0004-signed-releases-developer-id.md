@@ -35,7 +35,8 @@ The status becomes **accepted** once the first signed and notarized release ship
 - **Changing the signing team is costly.** Switching to another team, including a later move to an Organization account,
   gives every user a Keychain prompt. Anyone who clicks Deny can't read their saved data until they allow access.
 - **Signing secrets live only in GitHub** (certificate, its password, signing identity, and the API key and its IDs).
-  The `.p12` and `.p8` files are never committed.
+  The `.p12` and `.p8` files are never committed. `scripts/setup-signing-secrets.sh` walks through creating them and sets
+  the secrets; run it again when the certificate expires or the API key is rotated.
 - **The macOS release job must fail when signing secrets are missing**, because `tauri-action` otherwise builds an
   unsigned app without warning.
 - **The repo must stay public** for Linux attestations. Making it private would mean GitHub Enterprise or a GPG key.

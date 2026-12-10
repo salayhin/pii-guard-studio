@@ -6,6 +6,8 @@
 
 **Status:** needs-human (requires the owner's Apple Developer account)
 
+**To do it:** run `./scripts/setup-signing-secrets.sh` from the repository root on your Mac. It opens each Apple page, checks the certificate is in your keychain and the `.p12` password is right, and sets the six secrets with `gh`. The secrets never pass through an agent.
+
 - [ ] Apple Developer Program membership (Individual) is active
 - [ ] A **Developer ID Application** certificate is created and exported as a password-protected `.p12`
 - [ ] An App Store Connect API key with the Developer role is created, and its `.p8` downloaded
