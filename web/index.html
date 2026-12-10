@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PII Guard Studio · Share with AI. Keep the personal data.</title>
+<meta name="description" content="Share with AI. Keep the personal data. PII Guard Studio masks personal info before you paste it into an AI tool. Nothing leaves your computer.">
+<link rel="icon" href="icon.png">
+<style>
+:root{--bg:#f4f6fa;--panel:#fff;--ink:#141826;--muted:#5d6577;--line:#e3e7ef;--accent:#3b4bdb;--accent-hover:#2a36a8;--accent-soft:#eef0fd;--dark:#0b1020}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+img{max-width:100%;height:auto;display:block}
+code{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--accent-soft);padding:2px 6px;border-radius:4px;word-break:break-all}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header{position:sticky;top:0;z-index:10;background:rgba(244,246,250,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:24px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--ink);text-decoration:none}
+.brand img{width:28px;height:28px;border-radius:7px}
+nav{margin-left:auto;display:flex;gap:20px;font-size:14px}
+nav a{color:var(--muted);text-decoration:none}
+nav a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:9px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid transparent}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-ghost{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--muted)}
+.hero{padding:80px 0 56px;text-align:center}
+.eyebrow{display:inline-block;font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:4px 12px;border-radius:99px;margin-bottom:20px}
+h1{font-size:clamp(34px,5vw,54px);line-height:1.1;letter-spacing:-.02em;margin:0 auto 18px;max-width:780px}
+.lead{font-size:19px;color:var(--muted);max-width:640px;margin:0 auto 32px}
+.ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.shot{display:block;border-radius:12px;border:1px solid var(--line);box-shadow:0 24px 60px -20px rgba(20,24,38,.25);overflow:hidden;background:var(--panel)}
+.hero .shot{margin-top:56px}
+.points{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;padding:8px 0 72px}
+.point{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.point b{display:block;margin-bottom:4px}
+.point span{color:var(--muted);font-size:14.5px}
+section{padding:72px 0;border-top:1px solid var(--line)}
+h2{font-size:32px;letter-spacing:-.01em;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 40px;max-width:680px}
+.screen{display:grid;grid-template-columns:1fr 1.6fr;gap:40px;align-items:center;margin-bottom:72px}
+.screen:last-child{margin-bottom:0}
+.screen:nth-child(even) .text{order:2}
+.screen:nth-child(even){grid-template-columns:1.6fr 1fr}
+.screen h3{font-size:22px;margin:0 0 8px}
+.screen .tag{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.screen p{color:var(--muted);margin:8px 0 0}
+.screen ul{color:var(--muted);padding-left:18px;margin:12px 0 0}
+.screen li{margin:4px 0}
+.dark{background:var(--dark);color:#e8ebf5;border:0}
+.dark .sub,.dark .point span{color:#a5acc0}
+.dark .point{background:#141a2e;border-color:#232b45}
+.downloads{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.dl{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.dl.you{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.dl h3{margin:0;font-size:19px;display:flex;align-items:center;gap:8px}
+.dl .you-badge{display:none;font-size:11px;font-weight:600;color:#fff;background:var(--accent);padding:2px 8px;border-radius:99px}
+.dl.you .you-badge{display:inline}
+.dl .req{font-size:13.5px;color:var(--muted);margin:0}
+.badge{align-self:flex-start;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px}
+.badge.model{background:#e6f6ee;color:#11734a}
+.badge.rules{background:#f1f2f6;color:#4b5263}
+.files{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+.files .btn{justify-content:center;padding:9px 14px;font-size:14px}
+.note{font-size:13.5px;color:var(--muted);margin:0}
+.dl-foot{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;color:var(--muted);font-size:14.5px}
+footer{padding:36px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+@media (max-width:820px){.screen,.screen:nth-child(even){grid-template-columns:1fr;gap:20px}.screen:nth-child(even) .text{order:0}nav{display:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="icon.png" alt="">PII Guard Studio</a>
+    <nav aria-label="Sections">
+      <a href="#screens">Screens</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#download">Download</a>
+      <a href="https://github.com/salayhin/pii-guard-studio">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <span class="eyebrow">English · 日本語 · runs offline</span>
+    <h1>Share with AI. Keep the personal data.</h1>
+    <p class="lead">PII Guard Studio masks personal info before you paste it into an AI tool. Nothing leaves your computer.</p>
+    <div class="ctas">
+      <a class="btn btn-primary" href="#download">Download</a>
+      <a class="btn btn-ghost" href="https://github.com/salayhin/pii-guard-studio">View on GitHub</a>
+    </div>
+    <a class="shot" href="screenshots/workspace.jpg"><img src="screenshots/workspace.jpg" width="1460" height="786" alt="The Workspace screen: original text on the left, the same text with every name, email, phone, card number and ID highlighted on the right."></a>
+  </div>
+
+  <div class="wrap points">
+    <div class="point"><b>On your computer only</b><span>The app has no network permission. Text is never uploaded.</span></div>
+    <div class="point"><b>English and Japanese</b><span>Detects the language and finds formats from Japan, the US, the EU and the UK.</span></div>
+    <div class="point"><b>Review before you share</b><span>Check every detection, unmask false positives, mask anything missed.</span></div>
+    <div class="point"><b>Audit trail</b><span>Every action goes into a tamper-evident log you can export as a report.</span></div>
+  </div>
+
+  <section id="screens">
+    <div class="wrap">
+      <h2>What each screen does</h2>
+      <p class="sub">Seven screens, in the order they appear in the sidebar. The screenshots use the app's built-in sample text; none of it is real personal data.</p>
+
+      <div class="screen">
+        <div class="text">
+          <span class="tag">Mask</span>
+          <h3>Workspace</h3>
+          <p>Paste text, press Mask, copy the safe version. Every detection is highlighted by type.</p>
+          <ul>
+            <li>Counts by type, processing time and your recent scans</li>
+            <li>Choose a profile (GDPR, HIPAA, PCI DSS…) and how values are replaced</li>
+            <li>Mask the clipboard from any app with ⌘⇧M (Ctrl+Shift+M)</li>
+          </ul>
+        </div>
+        <a class="shot" href="screenshots/workspace.jpg"><img src="screenshots/workspace.jpg" width="1460" height="786" loading="lazy" alt="Workspace screen with original and highlighted text, entity counts and recent history."></a>
+      </div>
+
+      <div class="screen">
+        <div class="text">
+          <span class="tag">Mask</span>
+          <h3>Dashboard</h3>
+          <p>What the app has protected on this device, at a glance.</p>
+          <ul>
+            <li>Scans per day and the most common types found</li>
+            <li>Entities masked and characters processed</li>
+            <li>The highest-risk scans, one click from reopening</li>
+          </ul>
+        </div>
+        <a class="shot" href="screenshots/dashboard.jpg"><img src="screenshots/dashboard.jpg" width="1460" height="786" loading="lazy" alt="Dashboard screen with scan totals, a scans-per-day chart, the most found types and the highest-risk scans."></a>
+      </div>
+
+      <div class="screen">
+        <div class="text">
+          <span class="tag">Mask</span>
+          <h3>Review &amp; approve</h3>
+          <p>Check each detection before anything is shared.</p>
+          <ul>
+            <li>See why each item was found and how confident the app is</li>
+            <li>Move the confidence threshold and watch the output change</li>
+            <li>Unmask false positives, or select text to mask it yourself</li>
+          </ul>
+        </div>
+        <a class="shot" href="screenshots/review.jpg"><img src="screenshots/review.jpg" width="1460" height="786" loading="lazy" alt="Review screen with the document, its masked preview and a list of detections with confidence bars and Unmask buttons."></a>
+      </div>
+
+      <div class="screen">
+        <div class="text">
+          <span class="tag">Mask</span>
+          <h3>History</h3>
+          <p>Search, filter and reopen past scans.</p>
+          <ul>
+            <li>Only masked output is stored, unless you choose to keep the original</li>
+            <li>Filter by language and profile</li>
+            <li>Old scans can be deleted automatically</li>
+          </ul>
+        </div>
+        <a class="shot" href="screenshots/history.jpg"><img src="screenshots/history.jpg" width="1460" height="786" loading="lazy" alt="History screen listing past scans with masked previews, entity counts and an Open button."></a>
+      </div>
+
+      <div class="screen">
+        <div class="text">
+          <span class="tag">Govern</span>
+          <h3>Rules &amp; profiles</h3>
+          <p>Decide what counts as personal data for your team.</p>
+          <ul>
+            <li>Ready-made profiles for GDPR, HIPAA, PCI DSS and internal sharing</li>
+            <li>Turn types on or off and set a minimum confidence for each</li>
+            <li>Add custom patterns, plus always-mask and never-mask word lists</li>
+            <li>Import and export profiles to share them</li>
+          </ul>
+        </div>
+        <a class="shot" href="screenshots/rules.jpg"><img src="screenshots/rules.jpg" width="1460" height="786" loading="lazy" alt="Rules and profiles screen with profile cards, a table of detection types, custom patterns and word lists."></a>
+      </div>
+
+      <div class="screen">
+        <div class="text">
+          <span class="tag">Govern</span>
+          <h3>Audit log</h3>
+          <p>A record of every masking action. The original text is never stored here.</p>
+          <ul>
+            <li>Entries are hash-chained, so any edit or deletion shows</li>
+            <li>Export to CSV or a PDF compliance report</li>
+          </ul>
+        </div>
+        <a class="shot" href="screenshots/audit.jpg"><img src="screenshots/audit.jpg" width="1460" height="786" loading="lazy" alt="Audit log screen listing masking actions with profile, entity count and output hash, and a 'Log chain verified' check."></a>
+      </div>
+
+      <div class="screen">
+        <div class="text">
+          <span class="tag">Govern</span>
+          <h3>Settings &amp; security</h3>
+          <p>Control what is stored and how it is protected.</p>
+          <ul>
+            <li>A security checklist that shows what to turn on</li>
+            <li>Encryption, auto-delete and an app lock</li>
+            <li>Reversible masking, tray icon, language, theme and regions</li>
+          </ul>
+        </div>
+        <a class="shot" href="screenshots/settings.jpg"><img src="screenshots/settings.jpg" width="1460" height="786" loading="lazy" alt="Settings screen with a security status checklist and sections for privacy, app lock, network, shortcuts and language."></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="privacy" class="dark">
+    <div class="wrap">
+      <h2>Private by design</h2>
+      <p class="sub">PII Guard Studio is built for text you can't paste anywhere else.</p>
+      <div class="points" style="padding-bottom:0">
+        <div class="point"><b>No network</b><span>The app is built without network permission. It never downloads or uploads anything.</span></div>
+        <div class="point"><b>Detection on your machine</b><span>Rules, and on Apple M2 or later a bundled language model, run locally.</span></div>
+        <div class="point"><b>Store less</b><span>History keeps masked text only, by default. Encryption and auto-delete are one switch away.</span></div>
+        <div class="point"><b>Open source</b><span>Read every line on GitHub, or build it yourself.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="wrap">
+      <h2>Download</h2>
+      <p class="sub" id="release-line">Pick your computer. The app finds names from context with its built-in Model on Apple M2 or later; on other computers it uses Rules only, which still catch emails, phones, cards, IDs and names with a title or label.</p>
+
+      <div class="downloads">
+        <div class="dl" data-os="mac">
+          <h3>macOS <span class="you-badge">Your computer</span></h3>
+          <p class="req">macOS 14 or later · Apple silicon and Intel</p>
+          <span class="badge model">Model on Apple M2 or later</span>
+          <div class="files"><a class="btn btn-primary" data-asset="universal\.dmg$">Download .dmg</a></div>
+          <p class="note">The app isn't signed by Apple yet. If macOS says it can't be opened, Control-click the app and choose <b>Open</b>, or run <code>xattr -dr com.apple.quarantine "/Applications/PII Guard Studio.app"</code></p>
+        </div>
+
+        <div class="dl" data-os="win">
+          <h3>Windows <span class="you-badge">Your computer</span></h3>
+          <p class="req">Windows 10 or 11 · x64</p>
+          <span class="badge rules">Rules only</span>
+          <div class="files">
+            <a class="btn btn-primary" data-asset="-setup\.exe$">Download installer (.exe)</a>
+            <a class="btn btn-ghost" data-asset="\.msi$">Download .msi</a>
+          </div>
+          <p class="note">If SmartScreen warns, choose <b>More info → Run anyway</b>.</p>
+        </div>
+
+        <div class="dl" data-os="linux">
+          <h3>Linux x64 <span class="you-badge">Your computer</span></h3>
+          <p class="req">Intel / AMD 64-bit</p>
+          <span class="badge rules">Rules only</span>
+          <div class="files">
+            <a class="btn btn-primary" data-asset="_amd64\.AppImage$">AppImage</a>
+            <a class="btn btn-ghost" data-asset="_amd64\.deb$">.deb (Debian, Ubuntu)</a>
+            <a class="btn btn-ghost" data-asset="\.x86_64\.rpm$">.rpm (Fedora, openSUSE)</a>
+          </div>
+          <p class="note"><a href="https://github.com/salayhin/pii-guard-studio#verify-your-download-linux">Verify your download</a> with SHA256SUMS and GitHub attestations.</p>
+        </div>
+
+        <div class="dl" data-os="linux">
+          <h3>Linux arm64 <span class="you-badge">Your computer</span></h3>
+          <p class="req">ARM 64-bit</p>
+          <span class="badge rules">Rules only</span>
+          <div class="files">
+            <a class="btn btn-primary" data-asset="_aarch64\.AppImage$">AppImage</a>
+            <a class="btn btn-ghost" data-asset="_arm64\.deb$">.deb (Debian, Ubuntu)</a>
+            <a class="btn btn-ghost" data-asset="\.aarch64\.rpm$">.rpm (Fedora, openSUSE)</a>
+          </div>
+          <p class="note"><a href="https://github.com/salayhin/pii-guard-studio#verify-your-download-linux">Verify your download</a> with SHA256SUMS and GitHub attestations.</p>
+        </div>
+      </div>
+
+      <div class="dl-foot">
+        <a class="btn btn-ghost" href="https://github.com/salayhin/pii-guard-studio">Source code on GitHub</a>
+        <a class="btn btn-ghost" href="https://github.com/salayhin/pii-guard-studio/releases">All releases</a>
+        <span>Or try it in your browser: clone the repo and run <code>npm install && npm run dev</code></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>PII Guard Studio</span>
+    <a href="https://github.com/salayhin/pii-guard-studio">github.com/salayhin/pii-guard-studio</a>
+  </div>
+</footer>
+
+<script>
+// Each download button points at the matching file of the newest published release; until one exists, at the Releases page.
+const REPO = 'salayhin/pii-guard-studio';
+const links = document.querySelectorAll('[data-asset]');
+links.forEach(a => a.href = `https://github.com/${REPO}/releases`);
+
+const ua = navigator.userAgent;
+const os = /Mac/.test(ua) && !/iPhone|iPad/.test(ua) ? 'mac' : /Windows/.test(ua) ? 'win' : /Linux|X11/.test(ua) && !/Android/.test(ua) ? 'linux' : '';
+document.querySelectorAll(`.dl[data-os="${os}"]`).forEach(c => c.classList.add('you'));
+
+// /releases (not /releases/latest) so a published pre-release such as an rc counts too; drafts aren't listed publicly.
+fetch(`https://api.github.com/repos/${REPO}/releases?per_page=5`)
+  .then(r => r.ok ? r.json() : [])
+  .then(releases => {
+    const rel = releases[0];
+    if (!rel) return;
+    const link = Object.assign(document.createElement('a'), { href: rel.html_url, textContent: rel.name || rel.tag_name });
+    document.getElementById('release-line').append(' Latest: ', link, '.');
+    links.forEach(a => {
+      const asset = rel.assets.find(f => new RegExp(a.dataset.asset).test(f.name));
+      if (asset) a.href = asset.browser_download_url;
+    });
+  })
+  .catch(() => {});
+</script>
+</body>
+</html>

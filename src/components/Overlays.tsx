@@ -53,7 +53,7 @@ export function CommandPalette() {
   const lockMode = useApp((s) => s.settings.lock.mode);
   const lang = useApp((s) => s.settings.uiLang);
   const cmds = useMemo<Cmd[]>(() => {
-    const screens: [Screen, MsgKey][] = [['workspace', 'nav_workspace'], ['review', 'nav_review'], ['history', 'nav_history'], ['rules', 'nav_rules'], ['audit', 'nav_audit'], ['dashboard', 'nav_dashboard'], ['settings', 'nav_settings']];
+    const screens: [Screen, MsgKey][] = [['workspace', 'nav_workspace'], ['dashboard', 'nav_dashboard'], ['review', 'nav_review'], ['history', 'nav_history'], ['rules', 'nav_rules'], ['audit', 'nav_audit'], ['settings', 'nav_settings']];
     const list: Cmd[] = screens.map(([id, key]) => ({ label: t(key), hint: '→', run: () => go(id) }));
     list.push({ label: t('mask_btn'), hint: `${modKey} ↵`, run: () => { go('workspace'); maskCurrent(); } });
     list.push({ label: t('copy_masked'), hint: `${modKey} ⇧ C`, run: () => { void copyMasked(); } });

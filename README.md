@@ -1,6 +1,8 @@
 # PII Guard Studio
 
-**Remove personal data before you send text to an AI.**
+**Share with AI. Keep the personal data.**
+
+PII Guard Studio masks personal info before you paste it into an AI tool. Nothing leaves your computer.
 
 Before you paste an email, a support ticket or a log into ChatGPT, Claude or another LLM, PII Guard Studio finds the names,
 emails, phone numbers, card numbers, IDs and secrets in it (in **English and Japanese**) and replaces them with tokens
@@ -163,11 +165,11 @@ Full-width characters such as `０９０-１２３４-５６７８` are handled.
 | Screen | What it's for |
 |---|---|
 | **Workspace** | Paste, mask, copy. Shows counts by type, processing time and recent scans. |
+| **Dashboard** | Scans over time, the most common types, and the highest-risk scans. |
 | **Review** | Check every detection, change the confidence threshold, mask or unmask items, mask a selection by hand. |
 | **History** | Search, filter and reopen past scans. It stores masked output only, unless you turn on "Store original text". |
 | **Rules** | Edit profiles, custom patterns and word lists. |
 | **Audit log** | Every action, in a hash chain that shows tampering. Export to CSV or a PDF compliance report. |
-| **Dashboard** | Scans over time, the most common types, and the highest-risk scans. |
 | **Settings** | Security checklist, storage and encryption, auto-delete, app lock, reversible masking, tray, language, theme, regions. |
 
 ### Keyboard shortcuts

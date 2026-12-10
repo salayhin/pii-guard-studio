@@ -2,8 +2,8 @@ import { go, useApp, useT, type Screen } from '../store/store';
 import type { MsgKey } from '../lib/i18n';
 import { Icon, useFormat } from './common';
 
-const TOP: [Screen, MsgKey][] = [['workspace', 'nav_workspace'], ['review', 'nav_review'], ['history', 'nav_history']];
-const BOTTOM: [Screen, MsgKey][] = [['rules', 'nav_rules'], ['audit', 'nav_audit'], ['dashboard', 'nav_dashboard'], ['settings', 'nav_settings']];
+const TOP: [Screen, MsgKey][] = [['workspace', 'nav_workspace'], ['dashboard', 'nav_dashboard'], ['review', 'nav_review'], ['history', 'nav_history']];
+const BOTTOM: [Screen, MsgKey][] = [['rules', 'nav_rules'], ['audit', 'nav_audit'], ['settings', 'nav_settings']];
 
 export function Sidebar() {
   const t = useT();
