@@ -282,3 +282,41 @@ describe('Use Model switch per Profile (ner-model/06)', () => {
     expect(made).not.toContain('大阪');
   });
 });
+
+describe('priority and floor (ADR 0001, rule-detection/01)', () => {
+  const ids = (ds: Detection[]) => ds.map((d) => `${d.text}|${d.source}`);
+  const mask = (text: string, profile: Profile, threshold = 0.7, model?: ModelSpan[]) => {
+    const ds = detect(text, { profile, regions: [...regions], threshold, model });
+    return { ds, masked: applyMask(text, ds, { mode: 'label', uiLang: 'en', profile, fake: false }).masked };
+  };
+
+  it('an always-mask word beats an overlapping custom pattern, and a custom pattern beats the Email Rule', () => {
+    const deny = mask('See Project EMP-204518 now', { ...gdpr, deny: ['Project EMP'] });
+    expect(ids(deny.ds)).toEqual(['Project EMP|Always-mask list']);
+
+    const custom = { ...gdpr, deny: [], customPatterns: [{ id: 't', name: 'Ticket', regex: 'ticket-\\d+', token: 'TICKET' }] };
+    const mail = mask('Reply to ticket-42@example.com', custom);
+    expect(ids(mail.ds)).toEqual(['ticket-42|Custom: Ticket']);
+    expect(mail.ds.some((d) => d.type === 'EMAIL')).toBe(false);
+  });
+
+  it('holds a type to the Threshold when its Minimum confidence is lower', () => {
+    const lax = { ...gdpr, types: { ...gdpr.types, NAME: { ...gdpr.types.NAME, minConfidence: 0.5 } } };
+    const { ds, masked } = mask('Please ask Tanaka today', lax, 0.9, [{ start: 11, end: 17, type: 'NAME', score: 0.6 }]);
+    expect(ds.map((d) => [d.text, d.confidence, d.kept])).toEqual([['Tanaka', 0.76, false]]); // 0.5 < 0.76 < 0.9
+    expect(masked).toBe('Please ask Tanaka today');
+  });
+
+  it('a broken custom pattern regex does not stop the rest of the Scan', () => {
+    const broken = { ...gdpr, deny: [], customPatterns: [{ id: 'x', name: 'Broken', regex: '(', token: 'X' }, ...gdpr.customPatterns] };
+    const { masked } = mask('Mail john.doe@example.com about EMP-204518', broken);
+    expect(masked).not.toContain('john.doe@example.com');
+    expect(masked).not.toContain('EMP-204518');
+  });
+
+  it('the never-mask list removes a Detection fully inside an allowed phrase, not one that only overlaps it', () => {
+    const allow = { ...gdpr, allow: ['support@yourcompany.com', 'mail bob'] };
+    const { ds } = mask('Write to support@yourcompany.com or mail bob@example.com', allow);
+    expect(ds.filter((d) => d.type === 'EMAIL').map((d) => d.text)).toEqual(['bob@example.com']);
+  });
+});

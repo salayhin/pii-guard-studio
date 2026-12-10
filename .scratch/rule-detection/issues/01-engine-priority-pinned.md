@@ -4,12 +4,12 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done (`src/engine/engine.test.ts`; each test checked: it fails when the floor is loosened, the never-mask list drops partial overlaps, or Email runs before custom patterns)
 
-- [ ] An always-mask word overlapping a custom-pattern match is masked as the always-mask Detection, and a custom pattern overlapping an email wins over the Email Rule
-- [ ] A type whose Minimum confidence is below the Threshold is still held to the Threshold (a Detection between the two is left as is)
-- [ ] A Profile with a broken custom pattern regex still masks everything else in the Scan
-- [ ] The never-mask list removes a Detection fully inside an allowed phrase, and keeps one that only partly overlaps it
-- [ ] All tests go through the engine's detect-and-mask entry and assert on Detections or masked text, never on individual Rules
+- [x] An always-mask word overlapping a custom-pattern match is masked as the always-mask Detection, and a custom pattern overlapping an email wins over the Email Rule
+- [x] A type whose Minimum confidence is below the Threshold is still held to the Threshold (a Detection between the two is left as is)
+- [x] A Profile with a broken custom pattern regex still masks everything else in the Scan
+- [x] The never-mask list removes a Detection fully inside an allowed phrase, and keeps one that only partly overlaps it
+- [x] All tests go through the engine's detect-and-mask entry and assert on Detections or masked text, never on individual Rules
 
 The "Model span loses an overlap to a Rule" case belongs to ner-model ticket 02, not here.
