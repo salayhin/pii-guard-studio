@@ -91,6 +91,11 @@ export function Workspace() {
             </div>
           </div>
             <div className="result" aria-live="polite">
+            {res && c.modelFailed && (
+              <div className="note" role="alert" style={{ margin: '0 0 12px', fontFamily: 'var(--font)', color: 'var(--danger)', background: 'var(--danger-bg)', borderColor: 'var(--danger-border)' }}>
+                {t('t_model_failed', { e: c.modelFailed })}
+              </div>
+            )}
             {c.maskedOnly ? (
               <>
                 <div className="note" style={{ margin: '0 0 12px' }}>{t('not_stored')}</div>

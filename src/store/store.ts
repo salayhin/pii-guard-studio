@@ -49,7 +49,7 @@ export interface ScanRecord {
 
 export type AuditAction =
   | 'masked' | 'reviewed' | 'copied' | 'clipboard' | 'rule' | 'profile' | 'settings'
-  | 'history_cleared' | 'auto_deleted' | 'restored' | 'exported' | 'data_deleted' | 'unlock';
+  | 'history_cleared' | 'auto_deleted' | 'restored' | 'exported' | 'data_deleted' | 'unlock' | 'model_failed';
 
 export interface AuditEntry {
   id: string;
@@ -87,6 +87,8 @@ export interface Current {
   scanId: string | null;
   lang: TextLang | null;
   maskedOnly?: string; // history entry opened without original text
+  /** The Profile uses the Model but it could not run: the error. The result is Rules only. */
+  modelFailed?: string;
 }
 
 export interface Toast { id: number; text: string; kind: 'ok' | 'err' }
@@ -100,6 +102,8 @@ export interface AppState extends Persisted {
   paletteOpen: boolean;
   /** Mask text is waiting for the Model. */
   modelBusy: boolean;
+  /** The Model's failure is already in the Audit log this session. */
+  modelFailureAudited: boolean;
   toasts: Toast[];
   now: number;
 }
@@ -127,7 +131,7 @@ function initialPersisted(): Persisted {
 
 let state: AppState = {
   ...initialPersisted(), ready: false, screen: 'workspace', current: emptyCurrent(),
-  user: 'local user', locked: false, paletteOpen: false, modelBusy: false, toasts: [], now: Date.now(),
+  user: 'local user', locked: false, paletteOpen: false, modelBusy: false, modelFailureAudited: false, toasts: [], now: Date.now(),
 };
 const listeners = new Set<() => void>();
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -243,26 +247,33 @@ export function maskCurrent(textArg?: string): Promise<void> {
   return masking;
 }
 
+/** Runs the Model when the Profile uses it. A failure never stops masking: the caller masks with Rules and shows `failed`. */
+async function runModel(text: string, profile: Profile): Promise<{ model?: ModelSpan[]; failed?: string }> {
+  if (!profile.model) return {};
+  set({ modelBusy: true }, false);
+  try {
+    return { model: await findWithModel(text) };
+  } catch (e) {
+    if (!state.modelFailureAudited) {
+      set({ modelFailureAudited: true }, false);
+      audit('model_failed', `Model could not run, Rules only: ${String(e)}`);
+    }
+    return { failed: String(e) };
+  } finally {
+    set({ modelBusy: false }, false);
+  }
+}
+
 async function maskNow(textArg?: string) {
   const text = textArg ?? state.current.text;
   if (!text.trim()) return;
   const profile = activeProfile();
-  let model: ModelSpan[] | undefined;
-  if (profile.model) {
-    set({ modelBusy: true }, false);
-    try {
-      model = await findWithModel(text);
-    } catch (e) {
-      toast(t('t_model_failed', { e: String(e) }), 'err'); // shortcut: a toast only, ner-model/04 adds the result warning and the Audit entry
-    } finally {
-      set({ modelBusy: false }, false);
-    }
-  }
+  const { model, failed } = await runModel(text, profile);
   const s = state;
   const { detections, result, ms } = scanText(text, profile, s, model);
   const rec = recordScan(text, result, ms, 'workspace', s);
   set({
-    current: { text, scannedText: text, detections, overrides: {}, result, ms, at: rec.at, scanId: rec.id, lang: rec.lang },
+    current: { text, scannedText: text, detections, overrides: {}, result, ms, at: rec.at, scanId: rec.id, lang: rec.lang, modelFailed: failed },
     scans: [rec, ...s.scans],
     vault: vaultFor(rec, result, s),
   });
@@ -321,7 +332,8 @@ export async function copyMasked() {
   const text = r?.masked ?? state.current.maskedOnly;
   if (!text) return;
   await writeClipboard(text);
-  toast(t('t_copied'));
+  const failed = r && state.current.modelFailed;
+  toast(failed ? `${t('t_copied')} ${t('t_model_failed', { e: failed })}` : t('t_copied'), failed ? 'err' : 'ok');
   audit('copied', `Copied masked text · ${text.length} chars`, { entities: r?.total ?? null, outputHash: sha256Hex(text) });
 }
 
@@ -382,13 +394,15 @@ export async function maskClipboard() {
   let text = '';
   try { text = await readClipboard(); } catch { /* ignore */ }
   if (!text.trim()) { toast(t('t_clip_empty'), 'err'); return; }
+  const { model, failed } = await runModel(text, activeProfile());
   const s = state;
-  const { result, ms } = scanText(text, activeProfile(s), s);
+  const { result, ms } = scanText(text, activeProfile(s), s, model);
   await writeClipboard(result.masked);
   const rec = recordScan(text, result, ms, 'clipboard', s);
   set({ scans: [rec, ...s.scans], vault: vaultFor(rec, result, s) });
   audit('clipboard', `Clipboard hotkey · ${rec.lang.toUpperCase()} · ${rec.chars} chars`, { entities: rec.total, outputHash: sha256Hex(rec.masked) });
-  toast(t('t_clip_masked', { n: result.total }));
+  const done = t('t_clip_masked', { n: result.total });
+  toast(failed ? `${done} ${t('t_model_failed', { e: failed })}` : done, failed ? 'err' : 'ok');
 }
 
 // ---------- Navigation, settings, profiles ----------

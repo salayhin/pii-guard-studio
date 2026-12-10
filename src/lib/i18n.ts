@@ -76,7 +76,7 @@ const en = {
   act_masked: 'Masked', act_reviewed: 'Reviewed', act_copied: 'Copied', act_clipboard: 'Clipboard masked',
   act_rule: 'Rule changed', act_profile: 'Profile changed', act_settings: 'Settings changed',
   act_history_cleared: 'History cleared', act_auto_deleted: 'Auto-deleted', act_restored: 'Restored text',
-  act_exported: 'Exported', act_data_deleted: 'Data deleted', act_unlock: 'Unlocked',
+  act_exported: 'Exported', act_data_deleted: 'Data deleted', act_unlock: 'Unlocked', act_model_failed: 'Model failed',
 
   // Dashboard
   dash_sub: 'What PII Guard Studio has protected on this device.',
@@ -131,7 +131,7 @@ const en = {
   locked_title: 'PII Guard Studio is locked', locked_sub: 'Enter your app password to continue.', unlock: 'Unlock', password: 'Password',
   palette_ph: 'Type a command or screen…',
   t_masked: 'Masked {n} items.', t_copied: 'Masked text copied.', t_clip_masked: 'Clipboard masked: {n} items. Not reviewed: check it before you send it.',
-  t_clip_empty: 'The clipboard has no text.', t_saved: 'Saved.', t_exported: 'Exported {f}.', t_deleted: 'All local data deleted.', t_save_failed: 'Could not save your data: {e}', t_model_failed: 'The Model could not run, so only Rules were used: {e}', t_load_failed: 'Your saved data could not be read, so nothing is being saved (to protect it). Restart the app, or use Settings → Delete all data to start over.',
+  t_clip_empty: 'The clipboard has no text.', t_saved: 'Saved.', t_exported: 'Exported {f}.', t_deleted: 'All local data deleted.', t_save_failed: 'Could not save your data: {e}', t_model_failed: 'Only Rules were used: names, organizations and places may be missed. The Model could not run: {e}', t_load_failed: 'Your saved data could not be read, so nothing is being saved (to protect it). Restart the app, or use Settings → Delete all data to start over.',
   t_imported: 'Profile imported.', t_import_bad: 'That file is not a PII Guard Studio profile.',
   sample_data: 'Sample',
 };
@@ -209,7 +209,7 @@ const ja: Record<MsgKey, string> = {
   act_masked: 'マスク', act_reviewed: '確認', act_copied: 'コピー', act_clipboard: 'クリップボードをマスク',
   act_rule: 'ルール変更', act_profile: 'プロファイル変更', act_settings: '設定変更',
   act_history_cleared: '履歴を消去', act_auto_deleted: '自動削除', act_restored: '元テキストを復元',
-  act_exported: '書き出し', act_data_deleted: 'データ削除', act_unlock: 'ロック解除',
+  act_exported: '書き出し', act_data_deleted: 'データ削除', act_unlock: 'ロック解除', act_model_failed: 'モデル失敗',
 
   dash_sub: 'この端末でPII Guard Studioが保護した内容です。',
   k_scans: 'スキャン数', k_entities: 'マスクした件数', k_chars: '処理した文字数', k_avg: '平均処理時間', k_high: '高リスクのスキャン',
@@ -261,7 +261,7 @@ const ja: Record<MsgKey, string> = {
   locked_title: 'PII Guard Studioはロックされています', locked_sub: '続けるにはアプリのパスワードを入力してください。', unlock: 'ロック解除', password: 'パスワード',
   palette_ph: 'コマンドや画面名を入力…',
   t_masked: '{n}件をマスクしました。', t_copied: 'マスク後のテキストをコピーしました。', t_clip_masked: 'クリップボードをマスクしました（{n}件）。未確認です。送信前に内容を確認してください。',
-  t_clip_empty: 'クリップボードにテキストがありません。', t_saved: '保存しました。', t_exported: '{f} を書き出しました。', t_deleted: 'ローカルデータをすべて削除しました。', t_save_failed: 'データを保存できませんでした：{e}', t_model_failed: 'モデルを実行できなかったため、ルールのみで検出しました：{e}', t_load_failed: '保存データを読み込めなかったため、データ保護のため保存を停止しています。アプリを再起動するか、設定 → すべてのデータを削除 でやり直してください。',
+  t_clip_empty: 'クリップボードにテキストがありません。', t_saved: '保存しました。', t_exported: '{f} を書き出しました。', t_deleted: 'ローカルデータをすべて削除しました。', t_save_failed: 'データを保存できませんでした：{e}', t_model_failed: 'ルールのみで検出しました。人名・組織名・地名が漏れている可能性があります。モデルを実行できませんでした：{e}', t_load_failed: '保存データを読み込めなかったため、データ保護のため保存を停止しています。アプリを再起動するか、設定 → すべてのデータを削除 でやり直してください。',
   t_imported: 'プロファイルをインポートしました。', t_import_bad: 'PII Guard Studioのプロファイルではありません。',
   sample_data: 'サンプル',
 };

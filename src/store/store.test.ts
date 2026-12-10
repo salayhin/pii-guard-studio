@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ModelSpan } from '../engine';
-import { findWithModel, writeClipboard } from '../lib/platform';
+import { findWithModel, readClipboard, writeClipboard } from '../lib/platform';
 import {
-  __test, audit, copyMasked, getState, maskCurrent, previewCurrent, restoreFromVault, setActiveProfile, setText, runAutoDelete, tryUnlock,
+  __test, audit, copyMasked, getState, maskClipboard, maskCurrent, previewCurrent, restoreFromVault, setActiveProfile, setText, runAutoDelete, tryUnlock,
   updateSettings, verifyAudit, type ScanRecord, type VaultEntry,
 } from './store';
 
@@ -14,6 +14,7 @@ vi.mock('../lib/platform', async (orig) => ({
     return start < 0 ? [] : [{ start, end: start + 6, type: 'NAME', score: 0.9 }];
   }),
   writeClipboard: vi.fn(async () => {}),
+  readClipboard: vi.fn(async () => ''),
 }));
 
 const scan = (id: string, at: number, original?: string): ScanRecord => ({
@@ -22,7 +23,7 @@ const scan = (id: string, at: number, original?: string): ScanRecord => ({
 });
 const entry = (scanId: string, masked: string, restoreList: [string, string][]): VaultEntry => ({ scanId, masked, restoreList });
 
-beforeEach(() => __test.set({ ...__test.initialPersisted(), current: __test.emptyCurrent() }, false));
+beforeEach(() => __test.set({ ...__test.initialPersisted(), current: __test.emptyCurrent(), modelFailureAudited: false }, false));
 
 describe('audit chain', () => {
   it('reports the first edited entry', () => {
@@ -116,6 +117,57 @@ describe('Mask text with the Model (ADR 0005)', () => {
     release();
     await Promise.all([run, copy]);
     expect(writeClipboard).toHaveBeenLastCalledWith('Please ask [NAME_1] to send the file.');
+  });
+
+  describe('when the Model cannot run (ner-model/04)', () => {
+    const failOnce = () => vi.mocked(findWithModel).mockRejectedValueOnce('could not load the Model: no such file');
+    const withEmail = 'Please ask Tanaka to email john@gmail.com.';
+
+    it('Mask text still masks with Rules, keeps the text, and the result carries the warning', async () => {
+      failOnce();
+      setText(withEmail);
+      await maskCurrent();
+      const c = getState().current;
+      expect(c.text).toBe(withEmail);
+      expect(c.result?.masked).toBe('Please ask Tanaka to email [EMAIL_1].');
+      expect(c.modelFailed).toContain('no such file');
+      expect(getState().scans).toHaveLength(1);
+    });
+
+    it('writes the warning to the Audit log once per session, not on every Scan', async () => {
+      failOnce(); failOnce();
+      await maskCurrent(text);
+      await maskCurrent(text);
+      const warnings = getState().audit.filter((e) => e.action === 'model_failed');
+      expect(warnings).toHaveLength(1);
+      expect(warnings[0].detail).toContain('no such file');
+      expect(getState().audit.filter((e) => e.action === 'masked')).toHaveLength(2);
+    });
+
+    const lastToast = () => getState().toasts[getState().toasts.length - 1];
+
+    it('Copy shows the warning in its toast', async () => {
+      failOnce();
+      await maskCurrent(withEmail);
+      await copyMasked();
+      expect(writeClipboard).toHaveBeenLastCalledWith('Please ask Tanaka to email [EMAIL_1].');
+      expect(lastToast()?.kind).toBe('err');
+      expect(lastToast()?.text).toContain('Only Rules were used');
+    });
+
+    it('the clipboard hotkey runs the Model, and shows the warning in its toast when it fails', async () => {
+      vi.mocked(readClipboard).mockResolvedValueOnce(text);
+      await maskClipboard();
+      expect(writeClipboard).toHaveBeenLastCalledWith('Please ask [NAME_1] to send the file.');
+      expect(lastToast()?.kind).toBe('ok');
+
+      failOnce();
+      vi.mocked(readClipboard).mockResolvedValueOnce(withEmail);
+      await maskClipboard();
+      expect(writeClipboard).toHaveBeenLastCalledWith('Please ask Tanaka to email [EMAIL_1].');
+      expect(lastToast()?.kind).toBe('err');
+      expect(lastToast()?.text).toContain('Only Rules were used');
+    });
   });
 
   it('shows a busy state while the Model runs', async () => {

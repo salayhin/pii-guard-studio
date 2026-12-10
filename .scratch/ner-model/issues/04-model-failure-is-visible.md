@@ -4,9 +4,9 @@
 
 **Blocked by:** 02 ("Mask text" finds a bare name with the bundled Model)
 
-**Status:** ready-for-agent
+**Status:** done (store tests stub the Model failing; the warning on screen was not clicked through in the running app)
 
-- [ ] With the Model file removed, Mask text completes with Rules-only Detections and a visible warning on the result
-- [ ] The warning is written to the Audit log once per session, not on every Scan
-- [ ] Copy and the clipboard hotkey show the same warning in their toast
-- [ ] No crash and no lost text in any failure case
+- [x] With the Model file removed, Mask text completes with Rules-only Detections and a visible warning on the result _(`Ner::load` with no Model files returns an error, checked by hand; the result card shows the warning)_
+- [x] The warning is written to the Audit log once per session, not on every Scan _(new Audit action `model_failed`)_
+- [x] Copy and the clipboard hotkey show the same warning in their toast _(⌘⇧M now runs the Model, see 05)_
+- [x] No crash and no lost text in any failure case

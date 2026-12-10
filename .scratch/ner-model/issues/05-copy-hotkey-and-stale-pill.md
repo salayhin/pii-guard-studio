@@ -7,6 +7,6 @@
 **Status:** ready-for-agent
 
 - [ ] Typing a bare name and pressing Copy masked (without Mask text) puts the masked name on the clipboard
-- [ ] ⌘⇧M on clipboard text containing a bare name returns it masked; the toast appears only after the Model has finished
+- [x] ⌘⇧M on clipboard text containing a bare name returns it masked; the toast appears only after the Model has finished _(done in 04)_
 - [ ] Editing the text after a Model run shows the pill; Mask text clears it
 - [ ] Profiles with the Model off never show the pill and never wait for the Model

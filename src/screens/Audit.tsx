@@ -6,16 +6,16 @@ import { saveFile } from '../lib/platform';
 import { audit, toast, useApp, useT, verifyAudit, type AuditAction, type AuditEntry, type ScanRecord } from '../store/store';
 
 const PAGE = 15;
-const ACTIONS: AuditAction[] = ['masked', 'reviewed', 'copied', 'clipboard', 'rule', 'profile', 'settings', 'history_cleared', 'auto_deleted', 'restored', 'exported', 'data_deleted', 'unlock'];
+const ACTIONS: AuditAction[] = ['masked', 'reviewed', 'copied', 'clipboard', 'rule', 'profile', 'settings', 'history_cleared', 'auto_deleted', 'restored', 'exported', 'data_deleted', 'unlock', 'model_failed'];
 const ACTION_KEY: Record<AuditAction, MsgKey> = {
   masked: 'act_masked', reviewed: 'act_reviewed', copied: 'act_copied', clipboard: 'act_clipboard', rule: 'act_rule', profile: 'act_profile',
   settings: 'act_settings', history_cleared: 'act_history_cleared', auto_deleted: 'act_auto_deleted', restored: 'act_restored',
-  exported: 'act_exported', data_deleted: 'act_data_deleted', unlock: 'act_unlock',
+  exported: 'act_exported', data_deleted: 'act_data_deleted', unlock: 'act_unlock', model_failed: 'act_model_failed',
 };
 const ACTION_COLOR: Partial<Record<AuditAction, [string, string]>> = {
   masked: ['var(--accent-soft)', 'var(--accent-text)'], clipboard: ['var(--accent-soft)', 'var(--accent-text)'],
   reviewed: ['#FEF3C7', '#92400E'], copied: ['#E8F5EE', '#166534'], exported: ['#E8F5EE', '#166534'],
-  history_cleared: ['#FEE2E2', '#991B1B'], auto_deleted: ['#FEE2E2', '#991B1B'], data_deleted: ['#FEE2E2', '#991B1B'],
+  history_cleared: ['#FEE2E2', '#991B1B'], auto_deleted: ['#FEE2E2', '#991B1B'], data_deleted: ['#FEE2E2', '#991B1B'], model_failed: ['#FEF3C7', '#92400E'],
 };
 const RANGES = { today: 864e5, last_7: 7 * 864e5, last_30: 30 * 864e5, all_time: Infinity } as const;
 const RANGE_EN: Record<keyof typeof RANGES, string> = { today: 'Today', last_7: 'Last 7 days', last_30: 'Last 30 days', all_time: 'All time' };
