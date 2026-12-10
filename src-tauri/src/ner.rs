@@ -92,13 +92,14 @@ fn ort_lib(dir: &Path) -> PathBuf {
     }
 }
 
-/// The int8 Model only scores like the eval with KleidiAI's i8mm kernels (Apple M2 or later, recent arm64 Linux).
+/// The int8 Model only scores like the eval with KleidiAI's i8mm kernels on macOS (Apple M2 or later).
 /// Elsewhere it runs but misses bare names, so it isn't run at all and masking says Rules only (ADR 0005, Runtime).
-// shortcut: no i8mm means Rules only, ner-model/10 makes a Model that scores the same on every processor.
+/// arm64 Linux has i8mm but still missed every name on GitHub's ubuntu-22.04-arm runner (v0.1.0-rc.1), so it's out too.
+// shortcut: Rules only off Apple M2+, ner-model/10 makes a Model that scores the same on every processor.
 fn fast_int8() -> bool {
-    #[cfg(target_arch = "aarch64")]
+    #[cfg(all(target_arch = "aarch64", target_os = "macos"))]
     return std::arch::is_aarch64_feature_detected!("i8mm");
-    #[cfg(not(target_arch = "aarch64"))]
+    #[cfg(not(all(target_arch = "aarch64", target_os = "macos")))]
     false
 }
 
@@ -115,7 +116,7 @@ impl Ner {
     pub fn load(dir: &Path) -> Result<Self, String> {
         let err = |e: &dyn std::fmt::Display| format!("could not load the Model: {e}");
         if !fast_int8() {
-            return Err(err(&"this processor lacks the int8 instructions (i8mm) the Model needs to find names reliably"));
+            return Err(err(&"the Model only finds names reliably on a Mac with Apple M2 or later (i8mm)"));
         }
         let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
         let env = ort::init_from(ort_lib(dir)).map_err(|e| err(&e))?.with_telemetry(false).build().map_err(|e| err(&e))?;
@@ -258,7 +259,7 @@ mod tests {
     }
 
     // Needs the Model: run scripts/fetch-model.sh first (the app bundle needs it too).
-    // Without i8mm the Model refuses to load (ADR 0005, "Runtime"), so these skip there.
+    // Off a Mac with i8mm the Model refuses to load (ADR 0005, "Runtime"), so these skip there.
     static NER: LazyLock<Ner> = LazyLock::new(|| Ner::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("model")).expect("Model in src-tauri/model"));
     fn found(text: &str) -> Vec<(String, &'static str)> {
         let utf: Vec<u16> = text.encode_utf16().collect();
@@ -267,7 +268,7 @@ mod tests {
 
     fn scores_like_the_eval() -> bool {
         if !fast_int8() {
-            eprintln!("skipped: no i8mm here, so the Model refuses to load (ADR 0005, Runtime)");
+            eprintln!("skipped: not a Mac with i8mm, so the Model refuses to load (ADR 0005, Runtime)");
         }
         fast_int8()
     }

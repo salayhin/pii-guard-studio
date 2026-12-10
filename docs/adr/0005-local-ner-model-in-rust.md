@@ -113,8 +113,10 @@ decoding (spans in text order) also differs from Python's and the port is about 
 - **Only arm64 with i8mm reaches the measured quality.** The KleidiAI int8 kernels need i8mm. x86-64 misses bare
   names. GitHub's arm64 Mac runner is an M1, which lacks i8mm, and it misses "Tanaka" in tests that pass on an M4 Pro.
 - **Decided by the owner (2026-12-10):** without i8mm (Apple M1, Intel Macs, Linux x64, Windows) the Model refuses to
-  load and masking uses Rules only, with ner-model/04's warning. Of the Linux releases, only the arm64 one can run the
-  Model, and only on a processor with i8mm. A Model that works everywhere is ner-model/10.
+  load and masking uses Rules only, with ner-model/04's warning. A Model that works everywhere is ner-model/10.
+- **arm64 Linux is Rules only too (decided by the owner, 2026-12-11).** GitHub's `ubuntu-22.04-arm` runner has i8mm,
+  but with the official Linux aarch64 ONNX Runtime 1.32 the Model found no name in the v0.1.0-rc.1 release build. Why
+  was not investigated, so the Model now loads only on macOS arm64 with i8mm.
 - **In the macOS app, ONNX Runtime is in `Contents/Frameworks`**, not next to the Model in Resources. Tauri signs
   frameworks with the app and leaves Resources unsigned, and notarization rejects an unsigned library (ner-model/08).
   So `tauri.macos.conf.json` lists the macOS resources file by file: a new file in `model/` must be added there too.

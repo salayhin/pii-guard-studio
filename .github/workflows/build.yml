@@ -22,7 +22,7 @@ jobs:
             args: ''
           - platform: ubuntu-22.04
             args: ''
-          - platform: ubuntu-22.04-arm # the Model needs arm64 with i8mm; Linux x64 gets Rules only (ner-model/08)
+          - platform: ubuntu-22.04-arm # Rules only, like x64: the Model runs only on Apple M2 or later (ner-model/08)
             args: ''
     runs-on: ${{ matrix.platform }}
     steps:

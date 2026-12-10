@@ -212,7 +212,7 @@ Everything runs on your computer; the app never downloads a model. Licence texts
 |---|---|---|---|---|
 | [GLiNER multi v2.1](https://huggingface.co/urchade/gliner_multi-v2.1), [int8 ONNX](https://huggingface.co/onnx-community/gliner_multi-v2.1) | Apache-2.0 | 333 MB + 16 MB tokenizer | Multilingual; tested on English and Japanese | Finds names, organizations and places |
 | [TinySegmenter](http://chasen.org/~taku/software/TinySegmenter/) ([Rust port](https://github.com/woxtu/rust-tinysegmenter)) | BSD-3-Clause (port: MIT) | in the app | Japanese | Splits Japanese into words before the Model reads it |
-| [ONNX Runtime](https://github.com/microsoft/onnxruntime) 1.32 | MIT | 45 MB | – | Runs the Model; needs Apple M2 or later or arm64 Linux with i8mm |
+| [ONNX Runtime](https://github.com/microsoft/onnxruntime) 1.32 | MIT | 45 MB | – | Runs the Model; needs Apple M2 or later |
 
 Test results (ADR 0005; a name counts only if covered whole):
 
@@ -228,8 +228,8 @@ Speed: about 0.5 s per 2,000 characters on an M4 Pro.
 
 ## Limitations
 
-- **The Model misses some names** (about 1 in 10 Japanese names in testing), and it runs only on Apple M2 or later and
-  arm64 Linux. Elsewhere, and in Profiles with "Use Model" off, a name with no title, label or honorific ("Priya will
+- **The Model misses some names** (about 1 in 10 Japanese names in testing), and it runs only on Apple M2 or later.
+  Elsewhere, and in Profiles with "Use Model" off, a name with no title, label or honorific ("Priya will
   call") can be missed. Check the result in Review, or add the name to the always-mask list.
 - **Always review before sharing.** Confidence scores are fixed values set per rule, not probabilities.
 - **Restore** works only for scans made while reversible masking was on, and only reliably with label tokens.
