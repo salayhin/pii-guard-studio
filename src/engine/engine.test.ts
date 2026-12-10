@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyMask, defaultProfiles, detect, detectLanguage, ibanValid, isProfile, luhnValid, myNumberValid,
-  restore, SAMPLE_EN, SAMPLE_JA, SAMPLE_MIX, type Detection, type ModelSpan, type Profile,
+  restore, SAMPLE_EN, SAMPLE_JA, SAMPLE_MIX, upgradeProfile, type Detection, type ModelSpan, type Profile,
 } from './index';
 
 const gdpr = defaultProfiles()[0];
@@ -239,3 +239,46 @@ describe('Model spans (ADR 0005)', () => {
   });
 });
 
+describe('Use Model switch per Profile (ner-model/06)', () => {
+  const withModel = (text: string, model: ModelSpan[], profile: Profile = gdpr) => detect(text, { profile, regions: [...regions], threshold: 0.7, model });
+  const at = (text: string, part: string, type: ModelSpan['type']): ModelSpan => ({ start: text.indexOf(part), end: text.indexOf(part) + part.length, type, score: 0.9 });
+
+  it('GDPR and HIPAA use the Model; PCI DSS and Internal sharing do not', () => {
+    expect(defaultProfiles().map((p) => [p.id, !!p.model])).toEqual([['gdpr', true], ['hipaa', true], ['pci', false], ['internal', false]]);
+  });
+
+  it('a Profile saved before Organization and Location existed still loads and scans, with them off', () => {
+    const { ORG, LOCATION, ...oldTypes } = gdpr.types;
+    const old = upgradeProfile(JSON.parse(JSON.stringify({ ...gdpr, types: oldTypes, model: undefined })));
+    expect([old.types.ORG.enabled, old.types.LOCATION.enabled, !!old.model]).toEqual([false, false, false]);
+    expect(isProfile(old)).toBe(true);
+    const text = 'Sent by Acme Corp to Osaka.';
+    expect(withModel(text, [at(text, 'Acme Corp', 'ORG')], old)).toEqual([]);
+    expect(types(scan('Email john@gmail.com', old))).toEqual(['EMAIL:john@gmail.com']);
+  });
+
+  it('an imported Profile may leave the switch out, but not set it to something other than true or false', () => {
+    const { model, ...noSwitch } = gdpr;
+    expect(isProfile(JSON.parse(JSON.stringify(noSwitch)))).toBe(true);
+    expect(upgradeProfile(noSwitch).model).toBe(false);
+    expect(isProfile({ ...gdpr, model: 'yes' })).toBe(false);
+  });
+
+  it('Organization and Location replacement styles change the output', () => {
+    const text = 'Sent by Acme Corp to Osaka.';
+    const ds = withModel(text, [at(text, 'Acme Corp', 'ORG'), at(text, 'Osaka', 'LOCATION')]);
+    const profile = { ...gdpr, types: { ...gdpr.types, LOCATION: { ...gdpr.types.LOCATION, replacement: 'full' as const } } };
+    expect(applyMask(text, ds, { mode: 'label', uiLang: 'en', profile, fake: false }).masked).toBe('Sent by [ORG_1] to •••••.');
+  });
+
+  it('Fake replacement makes up an organization and a place in the text\'s language', () => {
+    const text = '株式会社山田商事の佐藤が大阪に行きます。';
+    const ds = withModel(text, [at(text, '株式会社山田商事', 'ORG'), at(text, '大阪', 'LOCATION')]);
+    const out = applyMask(text, ds, { mode: 'label', uiLang: 'ja', profile: gdpr, fake: true });
+    const made = out.parts.filter((x) => x.det).map((x) => x.masked!);
+    expect(made).toHaveLength(2);
+    for (const m of made) expect(m).toMatch(/^[\u3040-\u30ff\u3400-\u9fff]+$/);
+    expect(made).not.toContain('株式会社山田商事');
+    expect(made).not.toContain('大阪');
+  });
+});

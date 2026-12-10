@@ -4,9 +4,9 @@
 
 **Blocked by:** 02 ("Mask text" finds a bare name with the bundled Model)
 
-**Status:** ready-for-agent
+**Status:** done (engine tests; the Rules switch was not clicked through in the running app)
 
-- [ ] Turning the switch off makes Mask text skip the Model entirely (no wait, no Model Detections)
-- [ ] Organization and Location rows show in Rules and their settings change the output
-- [ ] Exported Profiles include the switch; importing one without it gives off; existing saved Profiles keep working after the update
-- [ ] Fake replacement gives a made-up organization or place in the text's language
+- [x] Turning the switch off makes Mask text skip the Model entirely (no wait, no Model Detections)
+- [x] Organization and Location rows show in Rules and their settings change the output
+- [x] Exported Profiles include the switch; importing one without it gives off; existing saved Profiles keep working after the update _(`upgradeProfile` on load and import: missing types come in off; built-ins saved before the Model keep their default; a non-boolean switch is rejected)_
+- [x] Fake replacement gives a made-up organization or place in the text's language

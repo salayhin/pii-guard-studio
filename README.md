@@ -13,7 +13,9 @@ After:   [NAME_1] ([EMAIL_1]) called from [PHONE_1].
 
 The masking itself runs on your computer. The app has no network permission, so the original text never leaves the machine.
 
-Built with Tauri 2 (Rust), React 18, TypeScript and Vite. It runs on macOS, Windows and Linux.
+Built with Tauri 2 (Rust), React 18, TypeScript and Vite. It runs on macOS 14.0 or later, Windows and Linux. The macOS
+installer is about 270 MB, and the installed app about 400 MB, because it carries its own name-finding Model (see
+[Detection models](#detection-models)).
 
 ---
 
@@ -63,15 +65,15 @@ On macOS this creates `PII Guard Studio.app` in `src-tauri/target/release/bundle
 open "src-tauri/target/release/bundle/macos/PII Guard Studio.app"
 ```
 
-For one build that runs on both Apple Silicon and Intel Macs (on Intel Macs the Model can't run, so masking uses Rules only):
+For one build that runs on both Apple Silicon and Intel Macs (on Intel Macs and Apple M1 the Model can't run, so masking uses Rules only):
 
 ```bash
 rustup target add aarch64-apple-darwin x86_64-apple-darwin
 npm run tauri build -- --target universal-apple-darwin
 ```
 
-The app is not code-signed. The first time you open it, right-click **PII Guard Studio.app → Open**, or allow it under
-**System Settings → Privacy & Security**. It may also ask for Keychain access, which it needs for the encryption key.
+The app is not code-signed. The first time you open it, macOS says it "could not verify" the app: click **Done**, then
+**Open Anyway** under **System Settings → Privacy & Security**. It may also ask for Keychain access, which it needs for the encryption key.
 
 The GitHub workflow in `.github/workflows/build.yml` builds for macOS, Windows and Linux when you push a `v*` tag.
 
@@ -125,7 +127,8 @@ imported as JSON.
 
 | Type | Examples |
 |---|---|
-| Names | `Ms. Priya Raman`, `Name: John Smith`, `山田 花子様`, `担当：佐藤 健`. Later mentions such as "Priya" or "山田" are linked to the same person. |
+| Names | `Ms. Priya Raman`, `Name: John Smith`, `山田 花子様`, `担当：佐藤 健`. Later mentions such as "Priya" or "山田" are linked to the same person. With the Model (GDPR and HIPAA Profiles), also bare names: "Please ask Tanaka", "佐藤が来週". |
+| Organizations and places | Found by the Model only: `Acme Corp`, `株式会社山田商事`, `Osaka`, `大阪`. |
 | Email | `name@example.com` |
 | Phone | Japan, US, UK and EU formats |
 | Address and postcode | Japanese prefecture addresses, `〒150-0001`, US street + ZIP, UK street + postcode |
@@ -186,10 +189,34 @@ All data is kept in one file:
 
 ---
 
+## Detection models
+
+Everything runs on your computer; the app never downloads a model. Licence texts ship inside the app (`licenses/` and
+`model/` in its resources). Why this Model was chosen: [ADR 0005](docs/adr/0005-local-ner-model-in-rust.md).
+
+| Component | Licence | Size | Languages | Role |
+|---|---|---|---|---|
+| [GLiNER multi v2.1](https://huggingface.co/urchade/gliner_multi-v2.1), [int8 ONNX](https://huggingface.co/onnx-community/gliner_multi-v2.1) | Apache-2.0 | 333 MB + 16 MB tokenizer | Multilingual; tested on English and Japanese | Finds names, organizations and places |
+| [TinySegmenter](http://chasen.org/~taku/software/TinySegmenter/) ([Rust port](https://github.com/woxtu/rust-tinysegmenter)) | BSD-3-Clause (port: MIT) | in the app | Japanese | Splits Japanese into words before the Model reads it |
+| [ONNX Runtime](https://github.com/microsoft/onnxruntime) 1.32 | MIT | 45 MB | – | Runs the Model; needs Apple M2 or later or arm64 Linux with i8mm |
+
+Test results (ADR 0005; a name counts only if covered whole):
+
+| Test set | English names | Japanese names | Organizations + places | Precision |
+|---|---|---|---|---|
+| 150 tuning sentences | 100% | 91% | 86% | 97% |
+| 60 hold-out sentences | 96% | 91% | 97% | 93% |
+| Rules only, hold-out | 9% | 65% | 0% | 100% |
+
+Speed: about 0.5 s per 2,000 characters on an M4 Pro.
+
+---
+
 ## Limitations
 
-- **Detection is rule-based, with no AI model.** A name with no title, label or honorific ("Priya will call") can be
-  missed. Check the result in Review, or add the name to the always-mask list.
+- **The Model misses some names** (about 1 in 10 Japanese names in testing), and it runs only on Apple M2 or later and
+  arm64 Linux. Elsewhere, and in Profiles with "Use Model" off, a name with no title, label or honorific ("Priya will
+  call") can be missed. Check the result in Review, or add the name to the always-mask list.
 - **Always review before sharing.** Confidence scores are fixed values set per rule, not probabilities.
 - **Restore** works only for scans made while reversible masking was on, and only reliably with label tokens.
 - **PDF reports** use built-in Latin fonts, so Japanese text appears as `?`.

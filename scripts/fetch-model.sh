@@ -29,3 +29,6 @@ esac
 fetch https://github.com/microsoft/onnxruntime/releases/download/v$ORT/onnxruntime-$PKG-$ORT.tgz "$CACHE/ort-$PKG-$ORT.tgz" $SUM
 tar -xzf "$CACHE/ort-$PKG-$ORT.tgz" -C "$DIR" --strip-components 2 "onnxruntime-$PKG-$ORT/lib/$LIB"
 mv "$DIR/$LIB" "$DIR/$OUT"
+for f in LICENSE ThirdPartyNotices.txt; do # shipped with the app (ner-model/07)
+  tar -xzf "$CACHE/ort-$PKG-$ORT.tgz" -O "onnxruntime-$PKG-$ORT/$f" > "$DIR/onnxruntime-$f"
+done

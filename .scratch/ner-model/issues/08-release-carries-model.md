@@ -4,12 +4,12 @@
 
 **Blocked by:** 02 ("Mask text" finds a bare name with the bundled Model). Works alongside signed-releases ticket 03, which owns signing.
 
-**Status:** ready-for-agent
+**Status:** needs-human (installed-app check on macOS and Linux; signing needs signed-releases 02 and 03)
 
-**Open question for the owner (found 2026-12-10):** the Model probably misses bare names on Apple M1 too, not only on Intel (CI's M1 runner fails the tests an M4 Pro passes; likely no i8mm, unconfirmed). Decide whether M1 gets Rules only like Intel Macs, after confirming on a real M1 or in CI.
+**Decided by the owner (2026-12-10):** processors without i8mm (Apple M1, Intel Macs, Linux x64, Windows) get Rules only with 04's warning: `Ner::load` refuses to run there. A Model that works everywhere is ner-model/10.
 
 - [ ] An installed release build (not a dev build) masks a bare name on both macOS and Linux
-- [ ] The release workflow fails when an installer is larger than 400 MB
+- [x] The release workflow fails when an installer is larger than 400 MB _(step in `build.yml`, tested locally with a 401 MB file)_
 - [ ] The Model and ONNX Runtime are signed as part of the macOS app, so notarization still passes
 - [x] The Model file is not committed to the repository; the build fetches it from a pinned revision and checks its SHA-256 (`scripts/fetch-model.sh`, done in 02)
 

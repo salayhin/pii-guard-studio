@@ -215,6 +215,7 @@ export function Settings() {
             <div className="card-head"><h2>{t('network')}</h2></div>
             <Row title={t('offline_mode')} desc={t('offline_d')}><span className="badge-ok"><Icon name="shield" size={13} />{t('always_on')}</span></Row>
             <Row title={t('engine')} desc={t('engine_d')}><span className="pill">v1.0</span></Row>
+            <Row title={t('about_detection')} desc={t('about_detection_d')}><span /></Row>
           </section>
 
           <section className="card">

@@ -4,9 +4,9 @@
 
 **Blocked by:** 01 (The chosen Model holds up on text it was not tuned on)
 
-**Status:** ready-for-agent
+**Status:** done (the licence files are bundled by `tauri.conf.json`; not yet checked inside an installed app)
 
-- [ ] README table: GLiNER multi v2.1 (Apache-2.0), TinySegmenter (MIT), ONNX Runtime (MIT), with links, sizes, languages and the test results from ADR 0005
-- [ ] Settings shows the same facts in English and Japanese, readable offline
-- [ ] The installed app contains the licence text of each bundled component
-- [ ] The README states the installer size and that macOS 14.0 or later is required
+- [x] README table: GLiNER multi v2.1 (Apache-2.0), TinySegmenter (MIT), ONNX Runtime (MIT), with links, sizes, languages and the test results from ADR 0005
+- [x] Settings shows the same facts in English and Japanese, readable offline
+- [x] The installed app contains the licence text of each bundled component _(`src-tauri/licenses/` for GLiNER (Apache-2.0) and TinySegmenter (original BSD-3-Clause plus the MIT Rust port); ONNX Runtime's LICENSE and ThirdPartyNotices are copied into `model/` by `fetch-model.sh`)_
+- [x] The README states the installer size and that macOS 14.0 or later is required

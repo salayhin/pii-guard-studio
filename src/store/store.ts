@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import {
-  applyMask, defaultProfiles, detect, detectLanguage, halfWidth, manualDetection, restore, riskScore, SAMPLE_EN, SAMPLE_JA, shouldMask,
+  applyMask, defaultProfiles, detect, upgradeProfile, detectLanguage, halfWidth, manualDetection, restore, riskScore, SAMPLE_EN, SAMPLE_JA, shouldMask,
   type Detection, type MaskMode, type MaskResult, type ModelSpan, type PiiType, type Profile, type Region, type TextLang, type UiLang,
 } from '../engine';
 import { hashPassword, randomHex, safeEqual, sha256Hex } from '../lib/crypto';
@@ -549,7 +549,9 @@ export async function init() {
   }
   const base = initialPersisted();
   const persisted: Persisted = loaded
-    ? { ...base, ...loaded, settings: { ...base.settings, ...loaded.settings, lock: { ...base.settings.lock, ...loaded.settings?.lock }, vault: { ...base.settings.vault, ...loaded.settings?.vault } } }
+    ? { ...base, ...loaded, profiles: (loaded.profiles ?? base.profiles).map((p) => upgradeProfile(
+      // Built-ins saved before the Model existed take its default (GDPR and HIPAA on).
+      p.builtIn && p.model === undefined ? { ...p, model: base.profiles.find((d) => d.id === p.id)?.model } : p)), settings: { ...base.settings, ...loaded.settings, lock: { ...base.settings.lock, ...loaded.settings?.lock }, vault: { ...base.settings.vault, ...loaded.settings?.vault } } }
     : base;
   const { mode, hash } = persisted.settings.lock;
   set({ ...persisted, user, ready: true, locked: mode === 'password' && !!hash, current: emptyCurrent() }, false);

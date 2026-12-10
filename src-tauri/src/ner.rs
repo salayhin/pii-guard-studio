@@ -79,6 +79,16 @@ fn utf16(text: &str, byte: usize) -> usize {
     text[..byte].encode_utf16().count()
 }
 
+/// The int8 Model only scores like the eval with KleidiAI's i8mm kernels (Apple M2 or later, recent arm64 Linux).
+/// Elsewhere it runs but misses bare names, so it isn't run at all and masking says Rules only (ADR 0005, Runtime).
+// shortcut: no i8mm means Rules only, ner-model/10 makes a Model that scores the same on every processor.
+fn fast_int8() -> bool {
+    #[cfg(target_arch = "aarch64")]
+    return std::arch::is_aarch64_feature_detected!("i8mm");
+    #[cfg(not(target_arch = "aarch64"))]
+    false
+}
+
 pub struct Ner {
     _env: ort::environment::Environment,
     session: Mutex<Session>,
@@ -91,6 +101,9 @@ impl Ner {
     /// Loads ONNX Runtime, `model_int8.onnx` and `tokenizer.json` from `dir`. Once per process: ONNX Runtime can't be reloaded.
     pub fn load(dir: &Path) -> Result<Self, String> {
         let err = |e: &dyn std::fmt::Display| format!("could not load the Model: {e}");
+        if !fast_int8() {
+            return Err(err(&"this processor lacks the int8 instructions (i8mm) the Model needs to find names reliably"));
+        }
         let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
         let env = ort::init_from(dir.join(ORT_LIB)).map_err(|e| err(&e))?.with_telemetry(false).build().map_err(|e| err(&e))?;
         let session = Session::builder(&env)
@@ -232,28 +245,30 @@ mod tests {
     }
 
     // Needs the Model: run scripts/fetch-model.sh first (the app bundle needs it too).
-    // Off arm64 there is no KleidiAI and the int8 Model misses bare names (ADR 0005, "Runtime"), so these only run on arm64.
+    // Without i8mm the Model refuses to load (ADR 0005, "Runtime"), so these skip there.
     static NER: LazyLock<Ner> = LazyLock::new(|| Ner::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("model")).expect("Model in src-tauri/model"));
     fn found(text: &str) -> Vec<(String, &'static str)> {
         let utf: Vec<u16> = text.encode_utf16().collect();
         NER.find(text).unwrap().into_iter().filter(|s| s.score >= 0.5).map(|s| (String::from_utf16(&utf[s.start..s.end]).unwrap(), s.kind)).collect()
     }
 
-    /// KleidiAI's int8 kernels need i8mm (Apple M2 and later). GitHub's arm64 Mac runners are M1, where bare names
-    /// are missed like off arm64: the name-finding tests skip there instead of failing (ner-model/08 decides what M1 users get).
     fn scores_like_the_eval() -> bool {
-        #[cfg(target_arch = "aarch64")]
-        let ok = std::arch::is_aarch64_feature_detected!("i8mm");
-        #[cfg(not(target_arch = "aarch64"))]
-        let ok = false;
-        if !ok {
-            eprintln!("skipped: this CPU has no i8mm, so the int8 Model misses bare names (ADR 0005, Runtime)");
+        if !fast_int8() {
+            eprintln!("skipped: no i8mm here, so the Model refuses to load (ADR 0005, Runtime)");
         }
-        ok
+        fast_int8()
     }
 
     #[test]
-    #[cfg_attr(not(target_arch = "aarch64"), ignore = "the int8 Model needs arm64 (KleidiAI), see ADR 0005")]
+    fn load_refuses_processors_without_i8mm() {
+        if fast_int8() {
+            return;
+        }
+        let e = Ner::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("model")).err().expect("refused");
+        assert!(e.contains("i8mm"), "{e}");
+    }
+
+    #[test]
     fn model_finds_bare_names_and_places() {
         if !scores_like_the_eval() { return; }
         assert_eq!(found("Please ask Tanaka to send the file."), [("Tanaka".into(), "NAME")]);
@@ -268,7 +283,6 @@ mod tests {
     }
 
     #[test]
-    #[cfg_attr(not(target_arch = "aarch64"), ignore = "the int8 Model needs arm64 (KleidiAI), see ADR 0005")]
     fn model_checks_the_end_of_a_long_text() {
         if !scores_like_the_eval() { return; }
         let text = filler(10_000) + "\n\nPlease ask Tanaka to send the file.";
@@ -278,7 +292,6 @@ mod tests {
     }
 
     #[test]
-    #[cfg_attr(not(target_arch = "aarch64"), ignore = "the int8 Model needs arm64 (KleidiAI), see ADR 0005")]
     fn model_finds_a_name_across_a_window_boundary_once_and_whole() {
         if !scores_like_the_eval() { return; }
         // The Model's Japanese scores swing with the words before a name, windows or not; this sentence scores steadily.
@@ -311,8 +324,8 @@ mod tests {
     }
 
     #[test]
-    #[cfg_attr(not(target_arch = "aarch64"), ignore = "the int8 Model needs arm64 (KleidiAI), see ADR 0005")]
     fn model_returns_nothing_for_blank_text() {
+        if !scores_like_the_eval() { return; }
         assert_eq!(NER.find("  \n").unwrap(), []);
     }
 }

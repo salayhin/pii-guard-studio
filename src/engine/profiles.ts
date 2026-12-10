@@ -10,10 +10,15 @@ const validRegex = (s: unknown) => { try { return typeof s === 'string' && !!new
  */
 export function isProfile(x: unknown): x is Profile {
   const p = x as Profile;
-  return !!p && typeof p.name === 'string' && !!p.types && typeof p.types === 'object'
+  return !!p && typeof p.name === 'string' && !!p.types && typeof p.types === 'object' && (p.model === undefined || typeof p.model === 'boolean')
     && Object.values(p.types).every((r) => !!r && typeof r.enabled === 'boolean' && typeof r.minConfidence === 'number' && REPLACEMENTS.includes(r.replacement))
     && strings(p.allow) && strings(p.deny) && Array.isArray(p.customPatterns)
     && p.customPatterns.every((cp) => !!cp && typeof cp.id === 'string' && typeof cp.name === 'string' && typeof cp.token === 'string' && validRegex(cp.regex));
+}
+
+/** A Profile saved or exported before a type existed gets that type off, and no Model unless it says so. */
+export function upgradeProfile(p: Profile): Profile {
+  return { ...p, model: p.model === true, types: { ...types([]), ...p.types } };
 }
 
 function types(on: PiiType[], overrides: Partial<Record<PiiType, Partial<TypeRule>>> = {}): Record<PiiType, TypeRule> {

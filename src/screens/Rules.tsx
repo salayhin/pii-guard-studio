@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ALL_TYPES, isProfile, REPLACEMENTS, TYPE_INFO, type CustomPattern, type Profile, type Replacement } from '../engine';
+import { ALL_TYPES, isProfile, REPLACEMENTS, TYPE_INFO, upgradeProfile, type CustomPattern, type Profile, type Replacement } from '../engine';
 import { Modal, Switch, TypeChip } from '../components/common';
 import { randomHex } from '../lib/crypto';
 import { openTextFile, saveFile } from '../lib/platform';
@@ -45,8 +45,7 @@ export function Rules() {
     try {
       const x = JSON.parse(raw);
       if (!isProfile(x)) throw new Error('bad');
-      const base = activeProfile();
-      addProfile({ ...x, id: randomHex(6), builtIn: false, types: { ...base.types, ...x.types }, description: x.description ?? { en: '', ja: '' } });
+      addProfile({ ...upgradeProfile(x), id: randomHex(6), builtIn: false, description: x.description ?? { en: '', ja: '' } });
       toast(t('t_imported'));
     } catch { toast(t('t_import_bad'), 'err'); }
   };
@@ -96,6 +95,8 @@ export function Rules() {
           <div className="card-head">
             <h2>{t('types_title', { p: p.name })}</h2>
             <div className="row">
+              <Switch checked={!!p.model} label={t('use_model')} onChange={(v) => upd((x) => ({ ...x, model: v }), `Use Model ${v ? 'on' : 'off'}`)} />
+              <span className="small">{t('use_model')}</span>
               <span className="small muted">{t('types_on', { a: onCount, b: ALL_TYPES.length })}</span>
               {!p.builtIn && <button className="btn btn-sm btn-ghost-danger" onClick={() => deleteProfile(p.id)}>{t('delete_profile')}</button>}
             </div>
