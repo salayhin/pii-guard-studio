@@ -105,12 +105,13 @@ The GitHub workflow in `.github/workflows/build.yml` builds for macOS, Windows a
 
 ### Release a new version
 
-1. Set the new version in `package.json` (the app and its installers read it from there), commit, push `main`.
+1. Push your changes to `main`. There's no version to edit: the release tag sets it.
 2. Optional dry run: `gh workflow run build.yml`, then `gh run watch`. It builds and tests every platform but releases
    nothing.
-3. On GitHub, **Releases → Draft a new release**: create a new tag matching the version (`v1.2.0` for `1.2.0`), target
-   `main`, write the notes, tick **Set as a pre-release**, and click **Publish release**.
-4. That starts the build (about 30–60 minutes). It fails straight away if the tag doesn't match `package.json`. It adds
+3. On GitHub, **Releases → Draft a new release**: create a new tag such as `v1.3.0`, target `main`, write the notes,
+   tick **Set as a pre-release**, and click **Publish release**.
+4. That starts the build (about 30–60 minutes). The tag becomes the app's version: the installers and Settings → About
+   say 1.3.0. A suffix is dropped, so `v1.3.0-rc.1` builds as 1.3.0 (the Windows `.msi` takes numbers only). It adds
    every installer, `SHA256SUMS` and the Linux attestations to the pre-release.
 5. Download and try it. When you're happy, edit the release: untick **Set as a pre-release**, tick **Set as the latest
    release**, and click **Update release**. The website's download buttons switch to it within a minute; they only

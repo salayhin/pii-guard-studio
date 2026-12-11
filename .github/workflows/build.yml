@@ -31,14 +31,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The installers are named after package.json's version, so a tag that disagrees would mislabel the release.
-      - name: The release tag matches package.json's version
+      # The release tag is the version: the app, its installers and Settings → About read package.json, so set it here.
+      # "-rc.1" and the like are dropped (v1.3.0-rc.1 builds as 1.3.0): the Windows .msi takes numbers only.
+      - name: The app's version comes from the release tag
         if: github.event_name == 'release'
         shell: bash
         run: |
-          version=$(node -p "require('./package.json').version")
-          tag="${GITHUB_REF_NAME#v}"
-          [ "${tag%%-*}" = "$version" ] || { echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version: bump package.json first"; exit 1; }
+          version="${GITHUB_REF_NAME#v}"; version="${version%%-*}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Release tag $GITHUB_REF_NAME is not like v1.2.3"; exit 1; }
+          npm version "$version" --no-git-tag-version --allow-same-version
+          echo "Building version $version"
 
       - name: Linux dependencies
         if: startsWith(matrix.platform, 'ubuntu')
