@@ -41,6 +41,11 @@ export async function currentUser(): Promise<string> {
   return 'local user';
 }
 
+/** "macos aarch64" and the like; "browser" outside the desktop app. */
+export async function platformName(): Promise<string> {
+  return isDesktop ? invoke<string>('platform') : 'browser';
+}
+
 export async function readClipboard(): Promise<string> {
   if (isDesktop) {
     const { readText } = await import('@tauri-apps/plugin-clipboard-manager');

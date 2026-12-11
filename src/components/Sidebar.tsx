@@ -37,6 +37,7 @@ export function Sidebar() {
         <span className="clock-time">{f.time(now)}</span>
         <span className="clock-date">{f.longDate(now)}</span>
         <span className="clock-status"><span className="dot" />{t('offline')}</span>
+        <span className="clock-cap" style={{ textTransform: 'none' }}>v{__APP_VERSION__}</span>
       </div>
     </nav>
   );

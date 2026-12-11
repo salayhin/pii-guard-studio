@@ -1,11 +1,51 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ALL_REGIONS, type Region } from '../engine';
 import { Icon, Modal, Switch, useFormat } from '../components/common';
-import { isDesktop, modKey, saveFile, writeClipboard } from '../lib/platform';
+import { isDesktop, modKey, platformName, saveFile, writeClipboard } from '../lib/platform';
 import {
   audit, checkVaultPassword, deleteAllData, getState, lockNow, restoreFromVault, setLockPassword, setVaultPassword, toast,
   updateSettings, useApp, useT, verifyAudit, type AutoDelete,
 } from '../store/store';
+
+const SITE = 'salayhin.github.io/pii-guard-studio';
+const SOURCE = 'github.com/salayhin/pii-guard-studio';
+const DETECTION = 'Rules engine v1 · GLiNER multi v2.1 (int8) · ONNX Runtime 1.32 · TinySegmenter';
+
+/** Settings → About: what a support request needs, copyable in one click. */
+function About() {
+  const t = useT();
+  const [platform, setPlatform] = useState('…');
+  useEffect(() => { platformName().then(setPlatform, () => setPlatform('unknown')); }, []);
+  const rows: [string, string][] = [
+    [t('app_version'), __APP_VERSION__],
+    [t('about_build'), `${__APP_COMMIT__} · ${__APP_BUILT__}`],
+    [t('about_platform'), platform],
+    [t('engine'), DETECTION],
+    [t('about_website'), SITE],
+    [t('about_source'), SOURCE],
+  ];
+  const copy = () => writeClipboard([`PII Guard Studio ${__APP_VERSION__}`, ...rows.map(([k, v]) => `${k}: ${v}`)].join('\n'))
+    .then(() => toast(t('about_copied')), (e) => toast(String(e), 'err'));
+  return (
+    <section className="card">
+      <div className="card-head">
+        <h2>{t('about')}</h2>
+        <button className="btn btn-sm" onClick={copy}>{t('about_copy')}</button>
+      </div>
+      <div className="card-row" style={{ gap: 12 }}>
+        <div className="brand-mark" style={{ color: '#fff' }}><Icon name="shield" size={20} /></div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <strong>PII Guard Studio <span className="pill">v{__APP_VERSION__}</span></strong>
+          <span className="muted" style={{ fontSize: 13 }}>{t('tagline')}</span>
+        </div>
+      </div>
+      {rows.slice(1).map(([k, v]) => (
+        <Row key={k} title={k}><span className="muted" style={{ userSelect: 'text', textAlign: 'right', fontSize: 13 }}>{v}</span></Row>
+      ))}
+      <Row title={t('about_licences')} desc={t('about_licences_d')}><span /></Row>
+    </section>
+  );
+}
 
 function Row({ title, desc, children }: { title: string; desc?: string; children: ReactNode }) {
   return (
@@ -214,7 +254,6 @@ export function Settings() {
           <section className="card">
             <div className="card-head"><h2>{t('network')}</h2></div>
             <Row title={t('offline_mode')} desc={t('offline_d')}><span className="badge-ok"><Icon name="shield" size={13} />{t('always_on')}</span></Row>
-            <Row title={t('app_version')}><span className="pill">v{__APP_VERSION__}</span></Row>
             <Row title={t('engine')} desc={t('engine_d')}><span className="pill">v1.0</span></Row>
             <Row title={t('about_detection')} desc={t('about_detection_d')}><span /></Row>
           </section>
@@ -247,6 +286,8 @@ export function Settings() {
               </div>
             </Row>
           </section>
+
+          <About />
         </div>
       </div>
 

@@ -50,6 +50,12 @@ async fn ner_find(app: AppHandle, text: String) -> Result<Vec<ner::ModelSpan>, S
     .map_err(|e| e.to_string())?
 }
 
+/// The OS and processor, for Settings → About.
+#[tauri::command]
+fn platform() -> String {
+    format!("{} {}", std::env::consts::OS, std::env::consts::ARCH)
+}
+
 #[tauri::command]
 fn current_user() -> String {
     std::env::var("USER")
@@ -109,6 +115,7 @@ pub fn run() {
             store_wipe,
             ner_find,
             current_user,
+            platform,
             set_tray_visible
         ])
         .run(tauri::generate_context!())
