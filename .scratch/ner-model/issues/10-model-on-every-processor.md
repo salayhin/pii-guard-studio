@@ -4,13 +4,13 @@
 
 **Blocked by:** 08 (Release builds carry the Model and stay within size)
 
-**Status:** needs-human (timing on a real Apple M1; a CI run for the macOS eval and installer size)
+**Status:** needs-human (timing on a real Apple M1)
 
 **Decided by owner (2026-12-12):** the build makes the Model from onnx-community's pinned fp32 file (`scripts/quantize-model.py`, run by `scripts/fetch-model.sh`) and checks its sha256, instead of a hosted file.
 
 - [x] The new file scores like the eval (ADR 0005 floors) on the 150 tuning and 60 hold-out sentences, run on a machine without i8mm (CI's Linux x64 or M1 runner) _(CI run 48816831472, 2026-12-12: Linux x64 and arm64 score the same as locally on both sets, and both built the Model with the pinned sha256)_
-- [ ] Still under 400 MB per installer and under 1 s per 2,000 characters on the owner's Mac and on a real Apple M1 _(owner's Mac: 0.72 s. Linux installers 288–367 MB (run 48816831472). CI's macOS runner, a 3-core M1 VM, took 2.92 s, then 4.07 s on a re-run, so the owner decided (2026-12-12) to time a real M1 by hand: `cargo test --release -- --ignored model_reads --nocapture`. On CI the timing is report-only. Windows installers 280–284 MB (run 48822237655). macOS installer size not yet seen on CI)_
+- [ ] Still under 400 MB per installer and under 1 s per 2,000 characters on the owner's Mac and on a real Apple M1 _(owner's Mac: 0.72 s. Linux installers 288–367 MB (run 48816831472). CI's macOS runner, a 3-core M1 VM, took 2.92 s, then 4.07 s on a re-run, so the owner decided (2026-12-12) to time a real M1 by hand: `cargo test --release -- --ignored model_reads --nocapture`. On CI the timing is report-only. Windows installers 280–284 MB (run 48822237655). Run 48828721541: universal `.dmg` 291 MiB, macOS eval the same as Linux and Windows, M1 VM timing 5.6 s (report only))_
 - [x] The i8mm check in `src-tauri/src/ner.rs` (`fast_int8`) is removed, and the Model tests run on every CI runner
 - [x] Intel Macs: the universal build also bundles an x86-64 ONNX Runtime (Microsoft's last Intel Mac build is 1.23) and loads the right one _(one universal `libonnxruntime.dylib` from `lipo`; Rust Model tests pass as x86-64 under Rosetta)_
 - [x] Windows: `scripts/fetch-model.sh` fetches ONNX Runtime for Windows _(CI run 48822237655: falls back to Python's zipfile when Git Bash has no `unzip`; Rust Model tests pass and the eval scores the same as Linux)_
-- [x] ADR 0005 records the new file and its results; README and Settings "About detection" no longer say Apple M2 or later _(the website, `web/index.html`, still does: it describes the released version)_
+- [x] ADR 0005 records the new file and its results; README and Settings "About detection" no longer say Apple M2 or later _(the website, `web/index.html`, too: updated 2026-12-12, all downloads show the built-in Model)_

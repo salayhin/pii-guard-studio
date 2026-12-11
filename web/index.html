@@ -63,7 +63,6 @@ h2{font-size:32px;letter-spacing:-.01em;margin:0 0 10px}
 .dl .req{font-size:13.5px;color:var(--muted);margin:0}
 .badge{align-self:flex-start;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px}
 .badge.model{background:#e6f6ee;color:#11734a}
-.badge.rules{background:#f1f2f6;color:#4b5263}
 .files{display:flex;flex-direction:column;gap:8px;margin-top:auto}
 .files .btn{justify-content:center;padding:9px 14px;font-size:14px}
 .note{font-size:13.5px;color:var(--muted);margin:0}
@@ -173,7 +172,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
       <h3 class="block">Tips for good results</h3>
       <ul class="tips">
         <li><b>Always review before sharing.</b> Detection is very good, not perfect. A quick look in Review catches what was missed.</li>
-        <li><b>Names without a title or label.</b> On a Mac with Apple M2 or later, the built-in Model finds names like "Please ask Tanaka" from context in the GDPR and HIPAA profiles. Elsewhere, names are found from titles, labels and honorifics ("Mr. John Doe", "山田 花子様"), so add names you share often to <b>Always mask</b>.</li>
+        <li><b>Names without a title or label.</b> The built-in Model finds names like "Please ask Tanaka" from context in the GDPR and HIPAA profiles. Other profiles find names from titles, labels and honorifics ("Mr. John Doe", "山田 花子様"), so add names you share often to <b>Always mask</b>.</li>
         <li><b>Restore soon after masking.</b> Restore matches the newest scan with those tokens, and shows its time so you can check.</li>
         <li><b>Lower the threshold for payment data.</b> A card number that fails its checksum scores lower; drag the confidence threshold down in Review to include it.</li>
       </ul>
@@ -291,7 +290,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
       <p class="sub">PII Guard Studio is built for text you can't paste anywhere else.</p>
       <div class="points" style="padding-bottom:0">
         <div class="point"><b>No network</b><span>The app is built without network permission. It never downloads or uploads anything.</span></div>
-        <div class="point"><b>Detection on your machine</b><span>Rules, and on Apple M2 or later a bundled language model, run locally.</span></div>
+        <div class="point"><b>Detection on your machine</b><span>Rules and a bundled language model run locally.</span></div>
         <div class="point"><b>Store less</b><span>History keeps masked text only, by default. Encryption and auto-delete are one switch away.</span></div>
         <div class="point"><b>Open source</b><span>Read every line on GitHub, or build it yourself.</span></div>
       </div>
@@ -301,13 +300,13 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   <section id="download">
     <div class="wrap">
       <h2>Download</h2>
-      <p class="sub" id="release-line">Pick your computer. The app finds names from context with its built-in Model on Apple M2 or later; on other computers it uses Rules only, which still catch emails, phones, cards, IDs and names with a title or label.</p>
+      <p class="sub" id="release-line">Pick your computer. Every download carries the built-in Model, which finds names from context, alongside Rules for emails, phones, cards, IDs and names with a title or label.</p>
 
       <div class="downloads">
         <div class="dl" data-os="mac">
           <h3>macOS <span class="you-badge">Your computer</span></h3>
           <p class="req">macOS 14 or later · Apple silicon and Intel</p>
-          <span class="badge model">Model on Apple M2 or later</span>
+          <span class="badge model">Built-in Model</span>
           <div class="files"><a class="btn btn-primary" data-asset="universal\.dmg$">Download .dmg</a></div>
           <p class="note">The app isn't signed by Apple yet. If macOS says it can't be opened, Control-click the app and choose <b>Open</b>, or run <code>xattr -dr com.apple.quarantine "/Applications/PII Guard Studio.app"</code></p>
         </div>
@@ -315,7 +314,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
         <div class="dl" data-os="win">
           <h3>Windows <span class="you-badge">Your computer</span></h3>
           <p class="req">Windows 10 or 11 · x64</p>
-          <span class="badge rules">Rules only</span>
+          <span class="badge model">Built-in Model</span>
           <div class="files">
             <a class="btn btn-primary" data-asset="-setup\.exe$">Download installer (.exe)</a>
             <a class="btn btn-ghost" data-asset="\.msi$">Download .msi</a>
@@ -326,7 +325,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
         <div class="dl" data-os="linux">
           <h3>Linux x64 <span class="you-badge">Your computer</span></h3>
           <p class="req">Intel / AMD 64-bit</p>
-          <span class="badge rules">Rules only</span>
+          <span class="badge model">Built-in Model</span>
           <div class="files">
             <a class="btn btn-primary" data-asset="_amd64\.AppImage$">AppImage</a>
             <a class="btn btn-ghost" data-asset="_amd64\.deb$">.deb (Debian, Ubuntu)</a>
@@ -338,7 +337,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
         <div class="dl" data-os="linux">
           <h3>Linux arm64 <span class="you-badge">Your computer</span></h3>
           <p class="req">ARM 64-bit</p>
-          <span class="badge rules">Rules only</span>
+          <span class="badge model">Built-in Model</span>
           <div class="files">
             <a class="btn btn-primary" data-asset="_aarch64\.AppImage$">AppImage</a>
             <a class="btn btn-ghost" data-asset="_arm64\.deb$">.deb (Debian, Ubuntu)</a>
