@@ -4,10 +4,9 @@
 //! Japanese runs are split into words with TinySegmenter and other text with the same regex; each word is
 //! tokenized on its own; every span of up to 12 words is scored per label; then greedy decoding keeps the
 //! highest-scoring spans that don't overlap.
-//! ONNX Runtime is Microsoft's official build, bundled next to the Model and loaded at run time. The Model's quality
-//! depends on it: on arm64 its KleidiAI int8 kernels score "Please ask Tanaka…" 0.94; without them (the `ort`
-//! crate's own build, ONNX Runtime before 1.24, or KleidiAI turned off) it's 0.14–0.24 and bare names are missed.
-//! The eval was run with those kernels. gline-rs was ruled out for that reason: it pins ONNX Runtime 1.20.
+//! ONNX Runtime is Microsoft's official build, bundled next to the Model and loaded at run time. The Model has int8
+//! weights and float maths (scripts/quantize-model.py), so it scores the same on every processor (ADR 0005, Runtime).
+//! gline-rs was ruled out: it pins ONNX Runtime 1.20, and its greedy decoding differs from Python's.
 //!
 //! Offsets returned are UTF-16 code units of the original text, so they match JavaScript string offsets.
 
@@ -92,17 +91,6 @@ fn ort_lib(dir: &Path) -> PathBuf {
     }
 }
 
-/// The int8 Model only scores like the eval with KleidiAI's i8mm kernels on macOS (Apple M2 or later).
-/// Elsewhere it runs but misses bare names, so it isn't run at all and masking says Rules only (ADR 0005, Runtime).
-/// arm64 Linux has i8mm but still missed every name on GitHub's ubuntu-22.04-arm runner (v0.1.0-rc.1), so it's out too.
-// shortcut: Rules only off Apple M2+, ner-model/10 makes a Model that scores the same on every processor.
-fn fast_int8() -> bool {
-    #[cfg(all(target_arch = "aarch64", target_os = "macos"))]
-    return std::arch::is_aarch64_feature_detected!("i8mm");
-    #[cfg(not(all(target_arch = "aarch64", target_os = "macos")))]
-    false
-}
-
 pub struct Ner {
     _env: ort::environment::Environment,
     session: Mutex<Session>,
@@ -115,9 +103,6 @@ impl Ner {
     /// Loads ONNX Runtime, `model_int8.onnx` and `tokenizer.json` from `dir`. Once per process: ONNX Runtime can't be reloaded.
     pub fn load(dir: &Path) -> Result<Self, String> {
         let err = |e: &dyn std::fmt::Display| format!("could not load the Model: {e}");
-        if !fast_int8() {
-            return Err(err(&"the Model only finds names reliably on a Mac with Apple M2 or later (i8mm)"));
-        }
         let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
         let env = ort::init_from(ort_lib(dir)).map_err(|e| err(&e))?.with_telemetry(false).build().map_err(|e| err(&e))?;
         let session = Session::builder(&env)
@@ -259,18 +244,10 @@ mod tests {
     }
 
     // Needs the Model: run scripts/fetch-model.sh first (the app bundle needs it too).
-    // Off a Mac with i8mm the Model refuses to load (ADR 0005, "Runtime"), so these skip there.
     static NER: LazyLock<Ner> = LazyLock::new(|| Ner::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("model")).expect("Model in src-tauri/model"));
     fn found(text: &str) -> Vec<(String, &'static str)> {
         let utf: Vec<u16> = text.encode_utf16().collect();
         NER.find(text).unwrap().into_iter().filter(|s| s.score >= 0.5).map(|s| (String::from_utf16(&utf[s.start..s.end]).unwrap(), s.kind)).collect()
-    }
-
-    fn scores_like_the_eval() -> bool {
-        if !fast_int8() {
-            eprintln!("skipped: not a Mac with i8mm, so the Model refuses to load (ADR 0005, Runtime)");
-        }
-        fast_int8()
     }
 
     #[test]
@@ -287,17 +264,7 @@ mod tests {
     }
 
     #[test]
-    fn load_refuses_processors_without_i8mm() {
-        if fast_int8() {
-            return;
-        }
-        let e = Ner::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("model")).err().expect("refused");
-        assert!(e.contains("i8mm"), "{e}");
-    }
-
-    #[test]
     fn model_finds_bare_names_and_places() {
-        if !scores_like_the_eval() { return; }
         assert_eq!(found("Please ask Tanaka to send the file."), [("Tanaka".into(), "NAME")]);
         let ja = found("👋 佐藤が来週大阪に行きます。");
         assert!(ja.contains(&("佐藤".into(), "NAME")), "{ja:?}");
@@ -311,7 +278,6 @@ mod tests {
 
     #[test]
     fn model_checks_the_end_of_a_long_text() {
-        if !scores_like_the_eval() { return; }
         let text = filler(10_000) + "\n\nPlease ask Tanaka to send the file.";
         assert!(text.len() > 10_000);
         let got = found(&text);
@@ -320,7 +286,6 @@ mod tests {
 
     #[test]
     fn model_finds_a_name_across_a_window_boundary_once_and_whole() {
-        if !scores_like_the_eval() { return; }
         // The Model's Japanese scores swing with the words before a name, windows or not; this sentence scores steadily.
         let ja = "いつもご利用いただきありがとうございます。".repeat(300);
         let cases = [(filler(4_000), "Kenji Tanaka", " will call you tomorrow."), (ja, "担当の佐藤花子", "が対応します。")];
@@ -338,7 +303,7 @@ mod tests {
 
     // Timing is only fair alone: the other Model tests share the CPU when run in parallel.
     #[test]
-    #[ignore = "timing; run alone on an arm64 Mac: cargo test --release -- --ignored model_reads"]
+    #[ignore = "timing; run alone: cargo test --release -- --ignored model_reads"]
     fn model_reads_20000_characters_in_under_a_second_per_2000() {
         let text = filler(10_100) + &"いつもご利用いただきありがとうございます。".repeat(10_000 / 21);
         assert!(text.chars().count() >= 20_000);
@@ -352,7 +317,6 @@ mod tests {
 
     #[test]
     fn model_returns_nothing_for_blank_text() {
-        if !scores_like_the_eval() { return; }
         assert_eq!(NER.find("  \n").unwrap(), []);
     }
 }

@@ -50,7 +50,8 @@ Then:
 
 ```bash
 npm install
-sh scripts/fetch-model.sh   # once: the Model and ONNX Runtime (~400 MB), pinned by sha256
+pip install -r scripts/model-requirements.txt   # fetch-model.sh makes the Model with these
+sh scripts/fetch-model.sh   # once: the Model and ONNX Runtime (downloads ~1.2 GB), pinned by sha256
 npm run tauri dev
 ```
 
@@ -67,7 +68,7 @@ On macOS this creates `PII Guard Studio.app` in `src-tauri/target/release/bundle
 open "src-tauri/target/release/bundle/macos/PII Guard Studio.app"
 ```
 
-For one build that runs on both Apple Silicon and Intel Macs (on Intel Macs and Apple M1 the Model can't run, so masking uses Rules only):
+For one build that runs on both Apple Silicon and Intel Macs (it carries ONNX Runtime for both):
 
 ```bash
 rustup target add aarch64-apple-darwin x86_64-apple-darwin
@@ -212,26 +213,26 @@ Everything runs on your computer; the app never downloads a model. Licence texts
 
 | Component | Licence | Size | Languages | Role |
 |---|---|---|---|---|
-| [GLiNER multi v2.1](https://huggingface.co/urchade/gliner_multi-v2.1), [int8 ONNX](https://huggingface.co/onnx-community/gliner_multi-v2.1) | Apache-2.0 | 333 MB + 16 MB tokenizer | Multilingual; tested on English and Japanese | Finds names, organizations and places |
+| [GLiNER multi v2.1](https://huggingface.co/urchade/gliner_multi-v2.1), [ONNX](https://huggingface.co/onnx-community/gliner_multi-v2.1) with [int8 weights](scripts/quantize-model.py) | Apache-2.0 | 284 MB + 16 MB tokenizer | Multilingual; tested on English and Japanese | Finds names, organizations and places |
 | [TinySegmenter](http://chasen.org/~taku/software/TinySegmenter/) ([Rust port](https://github.com/woxtu/rust-tinysegmenter)) | BSD-3-Clause (port: MIT) | in the app | Japanese | Splits Japanese into words before the Model reads it |
-| [ONNX Runtime](https://github.com/microsoft/onnxruntime) 1.32 | MIT | 45 MB | – | Runs the Model; needs Apple M2 or later |
+| [ONNX Runtime](https://github.com/microsoft/onnxruntime) 1.32 (1.23 on Intel Macs) | MIT | 45 MB (macOS: 83 MB, both) | – | Runs the Model |
 
 Test results (ADR 0005; a name counts only if covered whole):
 
 | Test set | English names | Japanese names | Organizations + places | Precision |
 |---|---|---|---|---|
-| 150 tuning sentences | 100% | 91% | 86% | 97% |
-| 60 hold-out sentences | 96% | 91% | 97% | 93% |
+| 150 tuning sentences | 100% | 93% | 96% | 97% |
+| 60 hold-out sentences | 96% | 100% | 97% | 92% |
 | Rules only, hold-out | 9% | 65% | 0% | 100% |
 
-Speed: about 0.5 s per 2,000 characters on an M4 Pro.
+The same on every processor. Speed: about 0.7 s per 2,000 characters on an M4 Pro.
 
 ---
 
 ## Limitations
 
-- **The Model misses some names** (about 1 in 10 Japanese names in testing), and it runs only on Apple M2 or later.
-  Elsewhere, and in Profiles with "Use Model" off, a name with no title, label or honorific ("John will
+- **The Model misses some names** (about 1 in 14 Japanese names in the tuning set).
+  When it misses, and in Profiles with "Use Model" off, a name with no title, label or honorific ("John will
   call") can be missed. Check the result in Review, or add the name to the always-mask list.
 - **Always review before sharing.** Confidence scores are fixed values set per rule, not probabilities.
 - **Restore** works only for scans made while reversible masking was on, and only reliably with label tokens.
@@ -268,7 +269,7 @@ To add a detection rule, add an entry to `RULES` in `src/engine/rules.ts`. Order
 overlapping text, the earlier one wins. Add a test case to `src/engine/engine.test.ts`.
 
 Before changing the Model, ONNX Runtime, the word splitter (TinySegmenter) or the Model types' Minimum confidence, score the shipped
-Rust path on an arm64 Mac (M2 or later) and compare it with the numbers in ADR 0005. The eval sentences are the
+Rust path and compare it with the numbers in ADR 0005. The eval sentences are the
 regression gate:
 
 ```bash

@@ -22,7 +22,7 @@ jobs:
             args: ''
           - platform: ubuntu-22.04
             args: ''
-          - platform: ubuntu-22.04-arm # Rules only, like x64: the Model runs only on Apple M2 or later (ner-model/08)
+          - platform: ubuntu-22.04-arm
             args: ''
     runs-on: ${{ matrix.platform }}
     steps:
@@ -47,12 +47,26 @@ jobs:
         with:
           workspaces: './src-tauri -> target'
 
+      - uses: actions/setup-python@v5 # fetch-model.sh makes the Model with quantize-model.py
+        id: python
+        with:
+          python-version: '3.13'
+      - run: ${{ steps.python.outputs.python-path }} -m pip install -r scripts/model-requirements.txt
       - run: sh scripts/fetch-model.sh # the Model + ONNX Runtime, bundled as resources (ADR 0005)
         shell: bash
+        env:
+          PYTHON: ${{ steps.python.outputs.python-path }} # not a Windows python3 stub
       - run: npm ci
       - run: npm test
       - run: npm run build # tauri::generate_context! needs the built front end before the Rust tests compile
-      - run: cargo test --manifest-path src-tauri/Cargo.toml
+      - run: cargo test --release --manifest-path src-tauri/Cargo.toml # the Model tests run on every runner
+      - name: The Model reads 2,000 characters in under a second on an Apple M1 (ner-model/10)
+        if: matrix.platform == 'macos-latest'
+        run: cargo test --release --manifest-path src-tauri/Cargo.toml -- --ignored model_reads --nocapture
+      - name: The Model scores like the eval on this processor (ADR 0005)
+        run: |
+          cargo run --release --example ner_eval --manifest-path src-tauri/Cargo.toml
+          npx vitest run eval/score.test.ts
 
       - uses: tauri-apps/tauri-action@v0
         env:

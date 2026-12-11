@@ -105,9 +105,10 @@ describe.skipIf(!Object.keys(outputs).length)(`Model scores on the ${set} set (A
     });
     console.table(rows);
     expect(rows.length).toBeGreaterThan(0);
-    // The shipped build is the one that was measured: Rust within 1 point of the Python run on every score.
+    // The shipped build scores like the eval: no score more than 1 point below the Python run. The shipped file has
+    // float maths where the Python run quantized activations too (ADR 0005, Runtime), so it may score higher.
     const py = rows.find((r) => r.name.startsWith('A3')), rust = rows.find((r) => r.name.startsWith('A4'));
-    if (py && rust) for (const k of ['name EN %', 'name JA %', 'org+loc %', 'precision %'] as const) expect(Math.abs(rust[k] - py[k]), `Rust vs Python ${k}`).toBeLessThanOrEqual(1);
+    if (py && rust) for (const k of ['name EN %', 'name JA %', 'org+loc %', 'precision %'] as const) expect(py[k] - rust[k], `Rust vs Python ${k}`).toBeLessThanOrEqual(1);
     if (set !== 'tuning') return; // only the tuning set picks a winner
     const ranked = rows.filter((r) => r.pass && r.models)
       .sort((a, b) => b['weaker %'] - a['weaker %']);

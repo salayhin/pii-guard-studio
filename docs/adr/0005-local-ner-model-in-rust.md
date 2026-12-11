@@ -10,11 +10,11 @@ It runs in Rust with ONNX Runtime, not in the web view, and returns character sp
 Detections, so ADR 0001's rule still holds: same `Detection` type, same overlap, threshold and same-person rules. This
 replaces ADR 0001's "nothing runs in Rust".
 
-The Model is **`urchade/gliner_multi-v2.1`** (Apache-2.0), int8 ONNX from `onnx-community/gliner_multi-v2.1`, asked for
-the labels person, organization and location. One model covers English and Japanese. Japanese text is split into words
-with **TinySegmenter** (a ~25 KB statistical splitter) before the Model sees it; without a word split, Japanese name
-recall falls from 83% to 46%. TinySegmenter matches the IPADIC dictionary on names (91% each at the converted floors)
-and costs about 48 MB less on disk.
+The Model is **`urchade/gliner_multi-v2.1`** (Apache-2.0), ONNX from `onnx-community/gliner_multi-v2.1` with int8
+weights (see Runtime), asked for the labels person, organization and location. One model covers English and Japanese.
+Japanese text is split into words with **TinySegmenter** (a ~25 KB statistical splitter) before the Model sees it;
+without a word split, Japanese name recall falls from 83% to 46%. TinySegmenter matches the IPADIC dictionary on names
+(91% each at the converted floors) and costs about 48 MB less on disk.
 
 Rules win every overlap. Live highlighting runs Rules only. The Model runs on "Mask text", on copy and on the clipboard
 hotkey, and only in Profiles that turn it on (GDPR and HIPAA by default).
@@ -110,17 +110,39 @@ Rust path scores exactly like the Python run on both sets (`A4` in `eval/score.t
 pins ONNX Runtime 1.20 through `ort` rc.9; loading the official library into it was not tried, because its greedy
 decoding (spans in text order) also differs from Python's and the port is about 100 lines. What follows:
 
-- **Only arm64 with i8mm reaches the measured quality.** The KleidiAI int8 kernels need i8mm. x86-64 misses bare
-  names. GitHub's arm64 Mac runner is an M1, which lacks i8mm, and it misses "Tanaka" in tests that pass on an M4 Pro.
-- **Decided by the owner (2026-12-10):** without i8mm (Apple M1, Intel Macs, Linux x64, Windows) the Model refuses to
-  load and masking uses Rules only, with ner-model/04's warning. A Model that works everywhere is ner-model/10.
-- **arm64 Linux is Rules only too (decided by the owner, 2026-12-11).** GitHub's `ubuntu-22.04-arm` runner has i8mm,
-  but with the official Linux aarch64 ONNX Runtime 1.32 the Model found no name in the v0.1.0-rc.1 release build. Why
-  was not investigated, so the Model now loads only on macOS arm64 with i8mm.
+- **Until ner-model/10 only arm64 with i8mm reached the measured quality.** The KleidiAI int8 kernels need i8mm, and
+  GitHub's M1 runner (no i8mm) missed "Tanaka". The owner decided (2026-12-10, 2026-12-11) that the Model would load only
+  on macOS arm64 with i8mm, and that everything else (Apple M1, Intel Macs, Linux, Windows) would mask with Rules only.
+
+**A Model that scores the same on every processor (ner-model/10).** The bundled file is no longer onnx-community's
+`model_int8.onnx`, which quantizes activations at run time. `scripts/quantize-model.py` makes it from onnx-community's
+fp32 `model.onnx`: each MatMul weight is int8 per column behind a Cast and a Mul that ONNX Runtime folds back into float
+weights at load, and the word embedding keeps int8 rows that become float per token. So the maths is float, and only
+the weights are rounded. The file is 284 MB (onnx-community's int8 was 333 MB). `scripts/fetch-model.sh` makes it at
+build time from the pinned fp32 file and checks it against the sha256 of the file measured here. The owner chose that
+over hosting the file (2026-12-12); it needs Python with onnx and numpy at build time.
+
+| Set | EN names | JA names | Org + place | Precision |
+|---|---|---|---|---|
+| Tuning (150 sentences) | 100% | 93% | 96% | 97% |
+| Hold-out (60 sentences) | 96% (22/23) | 100% (23/23) | 97% | 92% |
+
+The shipped Rust path at the converted floors (`A4` in `eval/score.test.ts`, which now checks that no score is more than
+1 point below the Python run in the tables above). The spans were identical on all 210 sentences on arm64 (M4 Pro, ONNX
+Runtime 1.32) and on x86-64 (the same Mac under Rosetta, ONNX Runtime 1.23). The Python probe gave "Tanaka" the same 0.965
+with KleidiAI on, with it off, and on x86-64. Speed in Rust: 0.72 s per 2,000 characters on the M4 Pro (onnx-community's
+int8 file: 0.69 s). Other weight-only builds were slower: ONNX Runtime's 8-bit `MatMulNBits` with float compute unpacks
+every weight on every call (about 70 ms each, so about 10 s per 2,000 characters of short sentences).
+
+- **Intel Macs** get Microsoft's last x86-64 Mac build, ONNX Runtime 1.23.2 (macOS 13.4 or later). `fetch-model.sh` joins
+  it with the arm64 1.32 into one universal `libonnxruntime.dylib`, so each Mac loads its own half under the same name.
+- **Windows** gets the official win-x64 1.32 (`onnxruntime.dll`).
+- **Not yet measured on real hardware:** Apple M1, Linux and Windows run on GitHub's runners (Model tests on every
+  runner, and the 2,000-character timing on the M1 runner); Intel Macs were checked under Rosetta only.
 - **In the macOS app, ONNX Runtime is in `Contents/Frameworks`**, not next to the Model in Resources. Tauri signs
   frameworks with the app and leaves Resources unsigned, and notarization rejects an unsigned library (ner-model/08).
   So `tauri.macos.conf.json` lists the macOS resources file by file: a new file in `model/` must be added there too.
-- **macOS 14.0 or later**, not 13.4: every official ONNX Runtime that scores correctly is built for macOS 14.0.
+- **macOS 14.0 or later**, not 13.4: the arm64 ONNX Runtime 1.32 is built for macOS 14.0.
 
 ## Consequences
 
@@ -132,4 +154,4 @@ decoding (spans in text order) also differs from Python's and the port is about 
   test.
 - **macOS 14.0 or later** (see Runtime). The app's minimum rises from 11.0.
   Building ONNX Runtime ourselves for 11.0 was not worth it.
-- The installed app is about 400 MB. A universal macOS build carries the arm64 ONNX Runtime only (see Runtime).
+- The installed app is about 400 MB. A universal macOS build carries ONNX Runtime for arm64 and x86-64 (see Runtime).

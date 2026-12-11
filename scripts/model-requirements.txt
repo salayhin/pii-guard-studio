@@ -1,0 +1,3 @@
+# scripts/quantize-model.py: the versions the pinned Model (fetch-model.sh, MODEL_SUM) was made with
+onnx==1.23.2
+numpy==2.5.5
