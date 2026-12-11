@@ -23,6 +23,30 @@ installer is about 270 MB, and the installed app about 400 MB, because it carrie
 
 ## Quick start
 
+### Install a release
+
+Download the installer for your computer from the [latest release](https://github.com/salayhin/pii-guard-studio/releases/latest)
+or the [website](https://salayhin.github.io/pii-guard-studio/#download). On a Mac, open the `.dmg` and drag the app into
+Applications.
+
+#### First open on a Mac
+
+The app isn't signed by Apple yet, so the first time you open it macOS says Apple "could not verify" it is free of
+malware.
+
+1. Click **Done**, not **Move to Trash**.
+2. Open **System Settings → Privacy & Security**, scroll down to the message about "PII Guard Studio", and click
+   **Open Anyway**.
+3. Confirm with your password or Touch ID. After that, it opens normally.
+
+Or, in Terminal, which works straight away:
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/PII Guard Studio.app"
+```
+
+It may also ask for Keychain access, which it needs for the encryption key.
+
 ### Try it in the browser (2 minutes)
 
 You need [Node.js](https://nodejs.org) 20 or newer.
@@ -75,8 +99,7 @@ rustup target add aarch64-apple-darwin x86_64-apple-darwin
 npm run tauri build -- --target universal-apple-darwin
 ```
 
-The app is not code-signed. The first time you open it, macOS says it "could not verify" the app: click **Done**, then
-**Open Anyway** under **System Settings → Privacy & Security**. It may also ask for Keychain access, which it needs for the encryption key.
+The app is not code-signed, so the first open needs the steps in [First open on a Mac](#first-open-on-a-mac).
 
 The GitHub workflow in `.github/workflows/build.yml` builds for macOS, Windows and Linux when you push a `v*` tag.
 
