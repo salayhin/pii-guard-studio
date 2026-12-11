@@ -1,6 +1,6 @@
 [package]
 name = "pii-guard-studio"
-version = "1.1.0"
+version = "1.2.0"
 description = "PII Guard Studio: offline PII masking for English and Japanese text"
 edition = "2021"
 
