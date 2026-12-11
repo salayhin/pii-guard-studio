@@ -137,8 +137,9 @@ every weight on every call (about 70 ms each, so about 10 s per 2,000 characters
 - **Intel Macs** get Microsoft's last x86-64 Mac build, ONNX Runtime 1.23.2 (macOS 13.4 or later). `fetch-model.sh` joins
   it with the arm64 1.32 into one universal `libonnxruntime.dylib`, so each Mac loads its own half under the same name.
 - **Windows** gets the official win-x64 1.32 (`onnxruntime.dll`).
-- **Not yet measured on real hardware:** Apple M1, Linux and Windows run on GitHub's runners (Model tests on every
-  runner, and the 2,000-character timing on the M1 runner); Intel Macs were checked under Rosetta only.
+- **Checked on GitHub's runners, not on real hardware:** Linux x64, Linux arm64 and Windows pass the Model tests and
+  score the same as the eval. The M1 runner, a shared 3-core VM, took 2.9–4.1 s per 2,000 characters, so CI only
+  reports that time; the 1 s limit is timed on a real M1 by hand. Intel Macs were checked under Rosetta only.
 - **In the macOS app, ONNX Runtime is in `Contents/Frameworks`**, not next to the Model in Resources. Tauri signs
   frameworks with the app and leaves Resources unsigned, and notarization rejects an unsigned library (ner-model/08).
   So `tauri.macos.conf.json` lists the macOS resources file by file: a new file in `model/` must be added there too.

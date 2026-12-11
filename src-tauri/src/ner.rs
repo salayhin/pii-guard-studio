@@ -312,9 +312,7 @@ mod tests {
         NER.find(&text).unwrap();
         let per_2000 = t.elapsed().as_secs_f64() * 2_000.0 / text.chars().count() as f64;
         eprintln!("{per_2000:.3} s per 2,000 characters");
-        // CI's 3-core M1 VM is far slower than a real M1, so CI only catches a big slowdown (ner-model/10).
-        let limit: f64 = std::env::var("NER_LIMIT_S_PER_2000").map_or(1.0, |v| v.parse().unwrap());
-        assert!(per_2000 < limit, "{per_2000:.3} s per 2,000 characters, limit {limit}");
+        assert!(per_2000 < 1.0, "{per_2000:.3} s per 2,000 characters");
     }
 
     #[test]
