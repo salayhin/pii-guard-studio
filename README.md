@@ -80,6 +80,26 @@ The app is not code-signed. The first time you open it, macOS says it "could not
 
 The GitHub workflow in `.github/workflows/build.yml` builds for macOS, Windows and Linux when you push a `v*` tag.
 
+### Release a new version
+
+1. Set the new version in `package.json` (the app and its installers read it from there; the tag doesn't change it),
+   commit, push `main`.
+2. Optional dry run without releasing: `gh workflow run build.yml`, then `gh run watch`. It builds and tests every
+   platform but publishes nothing.
+3. Tag and push. A tag with a `-` is a pre-release (`v0.2.0-rc.1`); without one it's a full release (`v0.2.0`):
+
+   ```bash
+   git tag -a v0.2.0 -m "v0.2.0" && git push origin v0.2.0
+   gh run watch          # about 30–60 minutes
+   ```
+
+4. CI builds every installer into a draft release, adds `SHA256SUMS` and the Linux attestations, then publishes the
+   release only if every job passed. The website's download buttons follow the newest published release on their own.
+5. If a job fails, the release stays a draft and the website keeps the previous one. Fix, then either re-run the failed
+   jobs (`gh run rerun <run id> --failed`) or delete the draft and tag a new version.
+
+The macOS build is unsigned until signing is set up (`.scratch/signed-releases/`).
+
 ### Verify your download (Linux)
 
 Each release has a `SHA256SUMS` file, and each Linux installer (`.AppImage`, `.deb`, `.rpm`) has a GitHub attestation:
