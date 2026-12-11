@@ -27,7 +27,11 @@ fi
 fetch $HF/tokenizer.json "$DIR/tokenizer.json" 914bd3c8fb7b525af9e23b60d0ec7b1248ddb2b99014efd9c02ebeb022f8cab7
 
 # Official ONNX Runtime. Archive members are written out with `unpack <archive> <member>` (to stdout).
-unpack() { case "$1" in *.zip) unzip -p "$1" "$2" ;; *) tar -xzf "$1" -O "$2" ;; esac; }
+unpack() { case "$1" in
+  *.zip) if command -v unzip >/dev/null 2>&1; then unzip -p "$1" "$2"; else # the Windows runner's Git Bash has no unzip
+    "${PYTHON:-$(command -v python3 || command -v python)}" -c 'import sys, zipfile; sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read(sys.argv[2]))' "$1" "$2"; fi ;;
+  *) tar -xzf "$1" -O "$2" ;;
+esac; }
 ORT=1.32.0 EXT=tgz
 case "$(uname -s)-$(uname -m)" in
   Darwin-arm64) PKG=osx-arm64 SUM=8ddca23f532b9d4fbb279ba9b08dab6c0ac94fdc9aec2eb44a1db7049216c043 LIB=libonnxruntime.$ORT.dylib OUT=libonnxruntime.dylib ;;
