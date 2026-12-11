@@ -29,7 +29,7 @@ jobs:
             args: ''
     runs-on: ${{ matrix.platform }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # The release tag is the version: the app, its installers and Settings → About read package.json, so set it here.
       # "-rc.1" and the like are dropped (v1.3.0-rc.1 builds as 1.3.0): the Windows .msi takes numbers only.
