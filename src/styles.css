@@ -2,7 +2,7 @@
   --accent: #3b4bdb; --accent-hover: #2a36a8; --accent-soft: #eef0fd; --accent-text: #2a36a8;
   --bg: #f4f6fa; --card: #ffffff; --border: #e3e7ef; --divider: #eef1f6; --input-border: #d5dbe6;
   --text: #1b2232; --text-2: #5b6478; --text-3: #6b7488; --muted-bg: #f1f3f8; --table-head: #f8fafc;
-  --danger: #b42318; --danger-bg: #fef3f2; --danger-border: #f3c6c2; --ok: #166534; --ok-dot: #34c38f; --warn: #b45309;
+  --danger: #b42318; --danger-bg: #fef3f2; --danger-border: #f3c6c2; --ok: #166534; --ok-dot: #34c38f; --warn: #b45309; --warn-bg: #fffbeb; --warn-border: #fcd34d;
   --side: #0f1626; --side-active: #1f2a44; --side-card: #172036; --side-text: #a9b3c9; --side-dim: #6f7a93;
   --chip-masked: #1b2232; --chip-masked-text: #ffffff;
   --font: -apple-system, BlinkMacSystemFont, "Inter", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Segoe UI", system-ui, sans-serif;
@@ -13,7 +13,7 @@
   --accent: #6f7cff; --accent-hover: #8c97ff; --accent-soft: #232b52; --accent-text: #b9c0ff;
   --bg: #0b1020; --card: #141a2c; --border: #262f47; --divider: #1e2640; --input-border: #333d59;
   --text: #e6e9f2; --text-2: #a3abc0; --text-3: #8f98ae; --muted-bg: #1c2338; --table-head: #182038;
-  --danger: #ff8a80; --danger-bg: #2a1517; --danger-border: #5a2a2a; --ok: #6ee7a8; --warn: #fbbf24;
+  --danger: #ff8a80; --danger-bg: #2a1517; --danger-border: #5a2a2a; --ok: #6ee7a8; --warn: #fbbf24; --warn-bg: #2a2010; --warn-border: #6b4f12;
   --chip-masked: #e6e9f2; --chip-masked-text: #0b1020;
   color-scheme: dark;
 }
@@ -158,6 +158,10 @@ table.data tbody tr:hover td { background: color-mix(in srgb, var(--table-head) 
 .field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .field > span { font-weight: 500; }
 .error { color: var(--danger); font-size: 12.5px; }
+/* Notices above a result, never inside its text (the text there is pre-wrap). */
+.notice { margin: 16px 18px 0; padding: 10px 12px; border-radius: 8px; border: 1px solid; font-size: 13px; display: flex; gap: 8px; align-items: center; }
+.notice-warn { color: var(--warn); background: var(--warn-bg); border-color: var(--warn-border); }
+.notice-danger { color: var(--danger); background: var(--danger-bg); border-color: var(--danger-border); }
 
 @media (max-width: 900px) {
   .app { flex-direction: column; }

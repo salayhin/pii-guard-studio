@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ALL_REGIONS, type Region } from '../engine';
 import { Icon, Modal, Switch, useFormat } from '../components/common';
 import { isDesktop, modKey, platformName, saveFile, writeClipboard } from '../lib/platform';
+import { allTimeZones, systemTimeZone } from '../lib/time';
 import {
   audit, checkVaultPassword, deleteAllData, getState, lockNow, restoreFromVault, setLockPassword, setVaultPassword, toast,
   updateSettings, useApp, useT, verifyAudit, type AutoDelete,
@@ -274,6 +275,15 @@ export function Settings() {
             </Row>
             <Row title={t('detect_langs')} desc={t('detect_langs_d')}>
               <span className="pill">{t('lang_en')}</span><span className="pill">{t('lang_ja')}</span>
+            </Row>
+            <Row title={t('time_format')}>
+              <Seg label={t('time_format')} value={s.hour12 ? '12' : '24'} options={[['12', t('time_12')], ['24', t('time_24')]]} onChange={(v) => updateSettings({ hour12: v === '12' }, `Time format → ${v}-hour`)} />
+            </Row>
+            <Row title={t('time_zone')} desc={t('time_zone_d')}>
+              <select aria-label={t('time_zone')} value={s.timeZone} onChange={(e) => updateSettings({ timeZone: e.target.value }, `Time zone → ${e.target.value || 'system'}`)}>
+                <option value="">{t('time_zone_system', { z: systemTimeZone() })}</option>
+                {allTimeZones().map((z) => <option key={z} value={z}>{z}</option>)}
+              </select>
             </Row>
             <Row title={t('theme')}>
               <Seg label={t('theme')} value={s.theme} options={[['light', t('theme_light')], ['dark', t('theme_dark')], ['system', t('theme_system')]]} onChange={(v) => updateSettings({ theme: v })} />

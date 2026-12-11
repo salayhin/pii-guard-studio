@@ -15,6 +15,9 @@ export type AutoDelete = '24h' | '7d' | '30d' | 'never';
 export interface Settings {
   uiLang: UiLang;
   theme: 'light' | 'dark' | 'system';
+  hour12: boolean;
+  /** IANA name such as "Asia/Tokyo"; empty follows the system. */
+  timeZone: string;
   storeOriginal: boolean;
   encrypt: boolean;
   autoDelete: AutoDelete;
@@ -115,7 +118,7 @@ export interface AppState extends Persisted {
 function defaultSettings(): Settings {
   const ja = typeof navigator !== 'undefined' && navigator.language?.startsWith('ja');
   return {
-    uiLang: ja ? 'ja' : 'en', theme: 'light', storeOriginal: false, encrypt: true, autoDelete: '30d',
+    uiLang: ja ? 'ja' : 'en', theme: 'light', hour12: true, timeZone: '', storeOriginal: false, encrypt: true, autoDelete: '30d',
     lock: { mode: 'none', idleMinutes: 10 }, vault: { enabled: false }, tray: true,
     regions: ['JP', 'US', 'EU', 'UK'], activeProfileId: 'gdpr', threshold: 0.7, mode: 'label', fake: false,
   };

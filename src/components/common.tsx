@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { TYPE_INFO, type PiiType, type TextLang, type UiLang } from '../engine';
 import { locale } from '../lib/i18n';
+import { systemTimeZone, zoneAbbr } from '../lib/time';
 import { setMaskStyle, useApp, useT } from '../store/store';
 
 export function Icon({ name, size = 16 }: { name: 'shield' | 'check' | 'copy' | 'clock' | 'search' | 'warn' | 'lock' | 'x'; size?: number }) {
@@ -70,11 +71,14 @@ export function useLangLabel() {
 
 export function useFormat() {
   const lang = useApp((s) => s.settings.uiLang);
+  const hour12 = useApp((s) => s.settings.hour12);
+  const timeZone = useApp((s) => s.settings.timeZone) || undefined; // undefined: the system's
   const loc = locale(lang);
   return {
-    time: (ms: number) => new Date(ms).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }),
-    date: (ms: number) => new Date(ms).toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric' }),
-    longDate: (ms: number) => new Date(ms).toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }),
+    time: (ms: number) => new Date(ms).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12, timeZone }),
+    date: (ms: number) => new Date(ms).toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric', timeZone }),
+    longDate: (ms: number) => new Date(ms).toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone }),
+    zone: (ms: number) => zoneAbbr(timeZone ?? systemTimeZone(), new Date(ms)),
     num: (n: number) => n.toLocaleString(loc),
     ms: (n: number) => n.toFixed(2) + ' ms',
   };

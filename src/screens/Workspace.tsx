@@ -86,13 +86,9 @@ export function Workspace() {
               <button className="btn" onClick={copy} disabled={!res && !c.maskedOnly}><Icon name="copy" size={15} />{copied ? t('copied') : t('copy_masked')}</button>
             </div>
           </div>
+          {res && c.modelFailed && <div className="notice notice-danger" role="alert"><Icon name="warn" size={15} />{t('t_model_failed', { e: c.modelFailed })}</div>}
+          {stale && <div className="notice notice-warn" role="status"><Icon name="warn" size={15} />{t('model_stale')}</div>}
             <div className="result" aria-live="polite">
-            {stale && <span className="pill" style={{ display: 'inline-block', marginBottom: 12, background: '#FEF3C7', color: '#92400E' }}>{t('model_stale')}</span>}
-            {res && c.modelFailed && (
-              <div className="note" role="alert" style={{ margin: '0 0 12px', fontFamily: 'var(--font)', color: 'var(--danger)', background: 'var(--danger-bg)', borderColor: 'var(--danger-border)' }}>
-                {t('t_model_failed', { e: c.modelFailed })}
-              </div>
-            )}
             {c.maskedOnly ? (
               <>
                 <div className="note" style={{ margin: '0 0 12px' }}>{t('not_stored')}</div>
