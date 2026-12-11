@@ -1,6 +1,6 @@
 # PII Guard Studio
 
-**Share with AI. Keep the personal data.**
+**Mask personal data before you use AI.**
 
 PII Guard Studio masks personal info before you paste it into an AI tool. Nothing leaves your computer.
 
