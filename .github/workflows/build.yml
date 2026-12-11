@@ -133,3 +133,18 @@ jobs:
             linux/*.rpm
 
       - run: gh release upload "$GITHUB_REF_NAME" linux/SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
+
+  # Publishes the draft only when every build and the Linux checks passed, so the website's buttons
+  # (newest published release) never point at a half-built one. A tag with a "-" (v0.1.0-rc.2) is a pre-release.
+  publish:
+    needs: [build, linux-verify]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          pre=false; case "$GITHUB_REF_NAME" in *-*) pre=true ;; esac
+          gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease="$pre"
