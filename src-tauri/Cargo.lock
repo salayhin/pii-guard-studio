@@ -3247,7 +3247,7 @@ dependencies = [
  "base64 0.22.1",
  "keyring",
  "ort",
- "rand 0.8.8",
+ "rand 0.9.5",
  "regex",
  "serde",
  "serde_json",
