@@ -68,24 +68,39 @@ h2{font-size:32px;letter-spacing:-.01em;margin:0 0 10px}
 .note{font-size:13.5px;color:var(--muted);margin:0}
 .mac-open{margin:6px 0;padding-left:20px}
 .dl-foot{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;color:var(--muted);font-size:14.5px}
-.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
-.steps li{counter-increment:s;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 20px 20px 62px;position:relative;color:var(--muted);font-size:15px}
-.steps li::before{content:counter(s);position:absolute;left:20px;top:18px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
-.steps li b{color:var(--ink)}
-.steps li>b:first-child{display:block;margin-bottom:4px}
-h3.block{font-size:21px;margin:48px 0 16px}
-h3.block:first-of-type{margin-top:0}
-.callout{background:var(--accent-soft);border-radius:12px;padding:18px 22px;margin-top:16px;font-size:15px}
-table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
-th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:13px;color:var(--muted);font-weight:600;background:#fafbfd}
-tr:last-child td{border-bottom:0}
 kbd{font:600 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--panel);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:3px 7px}
-.tips{color:var(--muted);padding-left:20px;margin:0}
-.tips li{margin:8px 0}
-.tips b{color:var(--ink)}
 footer{padding:36px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.story{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;position:relative}
+.story li{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 16px 20px;position:relative}
+.story li:not(:last-child)::after{content:"";position:absolute;right:-21px;top:100px;width:22px;height:2px;background:var(--accent);opacity:.35;z-index:1}
+.story h3{display:flex;align-items:center;gap:10px;font-size:18px;margin:16px 0 4px}
+.story h3 i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;display:grid;place-items:center}
+.story p{margin:0;color:var(--muted);font-size:14.5px}
+.vis{height:190px;background:var(--bg);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+.doc,.chat{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:12.5px/1.9 ui-monospace,SFMono-Regular,Menlo,monospace}
+.chat{background:var(--accent-soft);border-color:#d6dafa;border-radius:12px 12px 12px 2px}
+.chat code{padding:0;background:none;color:var(--accent);font-weight:600}
+mark{padding:1px 5px;border-radius:4px;font-weight:600;background:none}
+.m-name{background:#fde4ef;color:#be1a5c}.m-mail{background:#dbeafe;color:#1d4ed8}.m-card{background:#ede4fd;color:#6d28d9}
+.pill{align-self:flex-start;font:600 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--accent);color:#fff;border-radius:99px;padding:7px 12px;display:inline-flex;align-items:center;gap:4px}
+.pill kbd{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.3);color:#fff;padding:2px 5px;font-size:11px}
+.rows{display:flex;flex-direction:column;gap:8px}
+.rows div{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12px}
+.rows mark{min-width:48px;text-align:center}
+.bar{display:block;flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--accent) var(--w),var(--line) var(--w))}
+.rows em{font-style:normal;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 7px}
+.band{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px}
+.band-title{display:flex;align-items:center;gap:10px;min-width:220px}
+.band p{margin:0;flex:1 1 260px;color:var(--muted);font-size:14.5px}
+.flow{display:flex;align-items:center;gap:12px;color:var(--accent)}
+.chat.sm{font-family:inherit;font-size:13px;line-height:1.5;padding:8px 12px;color:var(--ink)}
+.styles{display:flex;flex-wrap:wrap;gap:12px;flex:1 1 400px}
+.styles div{flex:1 1 150px;background:var(--bg);border-radius:10px;padding:10px 12px}
+.styles small{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+.styles code{background:none;padding:0;color:var(--ink)}
+@media (max-width:980px){.story{grid-template-columns:repeat(2,1fr)}.story li::after{display:none}}
+@media (max-width:560px){.story{grid-template-columns:1fr}}
 @media (max-width:820px){.screen,.screen:nth-child(even){grid-template-columns:1fr;gap:20px}.screen:nth-child(even) .text{order:0}nav{display:none}}
 </style>
 </head>
@@ -126,57 +141,64 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   <section id="how">
     <div class="wrap">
       <h2>How to use it</h2>
-      <p class="sub">Set it up once, then mask every text before it goes into ChatGPT, Claude, Copilot or any other AI tool.</p>
+      <p class="sub">Four steps from raw text to something safe to paste into any AI tool.</p>
 
-      <h3 class="block">1. Set up (once)</h3>
-      <ol class="steps">
-        <li><b>Install the app</b>Pick the file for your computer in <a href="#download">Download</a>. On a Mac, open the .dmg and drag the app into Applications. The first time, macOS blocks it because it isn't signed by Apple yet: see <a href="#download">First open</a> under the Mac download.</li>
-        <li><b>Check Settings &amp; security</b>The security checklist shows what is off. Turn on <b>Encrypt history and audit log</b>, set an <b>app password</b>, and choose when history is deleted automatically.</li>
-        <li><b>Choose a profile</b>In Rules &amp; profiles, pick what counts as personal data: GDPR (the default), HIPAA, PCI DSS or Internal sharing. Add your own words, such as project or customer names, to <b>Always mask</b>.</li>
+      <ol class="story">
+        <li>
+          <div class="vis">
+            <div class="doc"><span class="ln">Email Mr. John Doe at john.doe@example.com about card 4111 1111 1111 1111.</span></div>
+          </div>
+          <h3><i>1</i>Paste</h3>
+          <p>Drop in an email, ticket or chat log.</p>
+        </li>
+        <li>
+          <div class="vis">
+            <div class="doc"><span class="ln">Email <mark class="m-name">Mr. John Doe</mark> at <mark class="m-mail">john.doe@example.com</mark> about card <mark class="m-card">4111 1111 1111 1111</mark>.</span></div>
+            <span class="pill">Mask text <kbd>⌘</kbd><kbd>↵</kbd></span>
+          </div>
+          <h3><i>2</i>Detect</h3>
+          <p>Personal data lights up by type.</p>
+        </li>
+        <li>
+          <div class="vis">
+            <div class="rows">
+              <div><mark class="m-name">Name</mark><b class="bar" style="--w:93%"></b><em>Unmask</em></div>
+              <div><mark class="m-mail">Email</mark><b class="bar" style="--w:99%"></b><em>Unmask</em></div>
+              <div><mark class="m-card">Card</mark><b class="bar" style="--w:99%"></b><em>Unmask</em></div>
+            </div>
+          </div>
+          <h3><i>3</i>Review</h3>
+          <p>Keep or unmask each item. Add anything missed.</p>
+        </li>
+        <li>
+          <div class="vis">
+            <div class="chat"><span class="ln">Email <code>[NAME_1]</code> at <code>[EMAIL_1]</code> about card <code>[CARD_1]</code>.</span></div>
+            <span class="pill">Copy masked <kbd>⌘</kbd><kbd>⇧</kbd><kbd>C</kbd></span>
+          </div>
+          <h3><i>4</i>Share</h3>
+          <p>Paste the safe version into your AI.</p>
+        </li>
       </ol>
 
-      <h3 class="block">2. Mask text before you share it</h3>
-      <ol class="steps">
-        <li><b>Paste</b>Paste the email, ticket, chat log or document into the Workspace.</li>
-        <li><b>Mask</b>Press <b>Mask text</b> (<kbd>⌘</kbd> <kbd>↵</kbd>). Every detection is highlighted by type.</li>
-        <li><b>Review</b>Open Review. Unmask anything that isn't personal data, and select missed text and press <b>Mask selection</b>.</li>
-        <li><b>Copy and share</b>Press <b>Copy masked</b> (<kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>C</kbd>) and paste the safe version into the AI tool.</li>
-      </ol>
-      <div class="callout"><b>Quicker:</b> copy text in any app, press <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>M</kbd>, then paste into the AI. Your clipboard now holds the masked version. The same command is in the menu bar (tray) menu. On Windows and Linux use <kbd>Ctrl</kbd> instead of <kbd>⌘</kbd>.</div>
+      <div class="band">
+        <div class="band-title"><span class="badge model">Optional</span><b>Get the real values back</b></div>
+        <div class="flow">
+          <span class="chat sm"><code>[NAME_1]</code> will call back.</span>
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Restore"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <span class="chat sm"><mark class="m-name">Mr. John Doe</mark> will call back.</span>
+        </div>
+        <p>Turn on <b>Reversible masking</b> before you mask, then paste the AI's answer into <b>Settings → Restore text</b>. It all happens on your computer.</p>
+      </div>
 
-      <h3 class="block">3. Get the real values back (optional)</h3>
-      <ol class="steps">
-        <li><b>Before you mask</b>Turn on <b>Reversible masking</b> in Settings and set a vault password. Use the Label style, such as <code>[NAME_1]</code>.</li>
-        <li><b>Ask the AI</b>Paste the masked text into the AI. Its answer will use the same tokens.</li>
-        <li><b>Restore</b>Paste the AI's answer into <b>Settings → Restore text</b>. The tokens turn back into the real names, emails and numbers, on your computer only.</li>
-      </ol>
-
-      <h3 class="block">Choose how values are replaced</h3>
-      <table>
-        <tr><th>Mask style</th><th>Example</th><th>Good for</th></tr>
-        <tr><td>Label (default)</td><td><code>[NAME_1]</code>, <code>［氏名_1］</code></td><td>AI prompts. The same value always gets the same token, so the AI can still follow who is who, and it is the only style that can be restored.</td></tr>
-        <tr><td>Full</td><td><code>•••••@•••••.com</code></td><td>Hiding the value completely.</td></tr>
-        <tr><td>Partial</td><td><code>•••• •••• •••• 1111</code></td><td>Keeping the last few characters visible, for example to tell cards apart.</td></tr>
-        <tr><td>Fake data</td><td><code>Elena Park</code></td><td>Text that should still read naturally. The same input always gets the same made-up value.</td></tr>
-      </table>
-
-      <h3 class="block">Keyboard shortcuts</h3>
-      <table>
-        <tr><th>Keys (Mac)</th><th>Windows / Linux</th><th>Action</th></tr>
-        <tr><td><kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>M</kbd></td><td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>M</kbd></td><td>Mask the clipboard from any app</td></tr>
-        <tr><td><kbd>⌘</kbd> <kbd>↵</kbd></td><td><kbd>Ctrl</kbd> <kbd>Enter</kbd></td><td>Mask text</td></tr>
-        <tr><td><kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>C</kbd></td><td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>C</kbd></td><td>Copy masked text</td></tr>
-        <tr><td><kbd>⌘</kbd> <kbd>K</kbd></td><td><kbd>Ctrl</kbd> <kbd>K</kbd></td><td>Command palette: jump to any screen or action</td></tr>
-        <tr><td><kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>L</kbd></td><td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>L</kbd></td><td>Switch English ⇄ 日本語</td></tr>
-      </table>
-
-      <h3 class="block">Tips for good results</h3>
-      <ul class="tips">
-        <li><b>Always review before sharing.</b> Detection is very good, not perfect. A quick look in Review catches what was missed.</li>
-        <li><b>Names without a title or label.</b> The built-in Model finds names like "Please ask Tanaka" from context in the GDPR and HIPAA profiles. Other profiles find names from titles, labels and honorifics ("Mr. John Doe", "山田 花子様"), so add names you share often to <b>Always mask</b>.</li>
-        <li><b>Restore soon after masking.</b> Restore matches the newest scan with those tokens, and shows its time so you can check.</li>
-        <li><b>Lower the threshold for payment data.</b> A card number that fails its checksum scores lower; drag the confidence threshold down in Review to include it.</li>
-      </ul>
+      <div class="band">
+        <div class="band-title"><b>Pick how values are replaced</b></div>
+        <div class="styles">
+          <div><small>Label (default)</small><code>[NAME_1]</code></div>
+          <div><small>Full</small><code>•••••@•••••.com</code></div>
+          <div><small>Partial</small><code>•••• •••• •••• 1111</code></div>
+          <div><small>Fake data</small><code>Elena Park</code></div>
+        </div>
+      </div>
     </div>
   </section>
 
