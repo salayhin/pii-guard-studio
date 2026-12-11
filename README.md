@@ -101,25 +101,22 @@ npm run tauri build -- --target universal-apple-darwin
 
 The app is not code-signed, so the first open needs the steps in [First open on a Mac](#first-open-on-a-mac).
 
-The GitHub workflow in `.github/workflows/build.yml` builds for macOS, Windows and Linux when you push a `v*` tag.
+The GitHub workflow in `.github/workflows/build.yml` builds for macOS, Windows and Linux when a release is published on GitHub.
 
 ### Release a new version
 
-1. Set the new version in `package.json` (the app and its installers read it from there; the tag doesn't change it),
-   commit, push `main`.
-2. Optional dry run without releasing: `gh workflow run build.yml`, then `gh run watch`. It builds and tests every
-   platform but publishes nothing.
-3. Tag and push. A tag with a `-` is a pre-release (`v0.2.0-rc.1`); without one it's a full release (`v0.2.0`):
-
-   ```bash
-   git tag -a v0.2.0 -m "v0.2.0" && git push origin v0.2.0
-   gh run watch          # about 30–60 minutes
-   ```
-
-4. CI builds every installer into a draft release, adds `SHA256SUMS` and the Linux attestations, then publishes the
-   release only if every job passed. The website's download buttons follow the newest published release on their own.
-5. If a job fails, the release stays a draft and the website keeps the previous one. Fix, then either re-run the failed
-   jobs (`gh run rerun <run id> --failed`) or delete the draft and tag a new version.
+1. Set the new version in `package.json` (the app and its installers read it from there), commit, push `main`.
+2. Optional dry run: `gh workflow run build.yml`, then `gh run watch`. It builds and tests every platform but releases
+   nothing.
+3. On GitHub, **Releases → Draft a new release**: create a new tag matching the version (`v1.2.0` for `1.2.0`), target
+   `main`, write the notes, tick **Set as a pre-release**, and click **Publish release**.
+4. That starts the build (about 30–60 minutes). It fails straight away if the tag doesn't match `package.json`. It adds
+   every installer, `SHA256SUMS` and the Linux attestations to the pre-release.
+5. Download and try it. When you're happy, edit the release: untick **Set as a pre-release**, tick **Set as the latest
+   release**, and click **Update release**. The website's download buttons switch to it within a minute; they only
+   ever follow the latest full release.
+6. If a build job fails, the website keeps the previous release. Fix it, then re-run the failed jobs
+   (`gh run rerun <run id> --failed`), or delete the pre-release and its tag and start again.
 
 The macOS build is unsigned until signing is set up (`.scratch/signed-releases/`).
 

@@ -1,9 +1,12 @@
 name: Build desktop app
 
+# Releases are made on GitHub (Releases → Draft a new release, tick "Set as a pre-release", Publish): this builds every
+# installer into that release. Untick pre-release later to make it the latest; the website follows the latest release.
+# Manual runs build and test without releasing.
 on:
   workflow_dispatch:
-  push:
-    tags: ['v*']
+  release:
+    types: [published] # once per release, pre-release or not; not on later edits
 
 permissions:
   contents: read
@@ -11,7 +14,7 @@ permissions:
 jobs:
   build:
     permissions:
-      contents: write # tauri-action creates the draft release and uploads to it
+      contents: write # tauri-action uploads the installers to the release
     strategy:
       fail-fast: false
       matrix:
@@ -27,6 +30,15 @@ jobs:
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v4
+
+      # The installers are named after package.json's version, so a tag that disagrees would mislabel the release.
+      - name: The release tag matches package.json's version
+        if: github.event_name == 'release'
+        shell: bash
+        run: |
+          version=$(node -p "require('./package.json').version")
+          tag="${GITHUB_REF_NAME#v}"
+          [ "${tag%%-*}" = "$version" ] || { echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version: bump package.json first"; exit 1; }
 
       - name: Linux dependencies
         if: startsWith(matrix.platform, 'ubuntu')
@@ -73,9 +85,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
-          releaseName: 'PII Guard Studio ${{ github.ref_name }}'
-          releaseDraft: true
+          releaseId: ${{ github.event.release.id }} # empty on manual runs: build only
           args: ${{ matrix.args }}
 
       - name: Every installer is under 400 MB (ner-model/08)
@@ -102,10 +112,10 @@ jobs:
   # Its own job, so only it gets the attestation permissions.
   linux-verify:
     needs: build
-    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/') }} # a failed macOS or Windows build doesn't stop Linux
+    if: ${{ !cancelled() && github.event_name == 'release' }} # a failed macOS or Windows build doesn't stop Linux
     runs-on: ubuntu-latest
     permissions:
-      contents: write # read the draft release, add SHA256SUMS
+      contents: write # read the release, add SHA256SUMS
       id-token: write
       attestations: write
     env:
@@ -133,18 +143,3 @@ jobs:
             linux/*.rpm
 
       - run: gh release upload "$GITHUB_REF_NAME" linux/SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
-
-  # Publishes the draft only when every build and the Linux checks passed, so the website's buttons
-  # (newest published release) never point at a half-built one. A tag with a "-" (v0.1.0-rc.2) is a pre-release.
-  publish:
-    needs: [build, linux-verify]
-    if: startsWith(github.ref, 'refs/tags/')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - run: |
-          pre=false; case "$GITHUB_REF_NAME" in *-*) pre=true ;; esac
-          gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease="$pre"

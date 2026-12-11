@@ -370,7 +370,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 </footer>
 
 <script>
-// Each download button points at the matching file of the newest published release; until one exists, at the Releases page.
+// Each download button points at the matching file of the latest release; until one exists, at the Releases page.
 const REPO = 'salayhin/pii-guard-studio';
 const links = document.querySelectorAll('[data-asset]');
 links.forEach(a => a.href = `https://github.com/${REPO}/releases`);
@@ -379,11 +379,10 @@ const ua = navigator.userAgent;
 const os = /Mac/.test(ua) && !/iPhone|iPad/.test(ua) ? 'mac' : /Windows/.test(ua) ? 'win' : /Linux|X11/.test(ua) && !/Android/.test(ua) ? 'linux' : '';
 document.querySelectorAll(`.dl[data-os="${os}"]`).forEach(c => c.classList.add('you'));
 
-// /releases (not /releases/latest) so a published pre-release such as an rc counts too; drafts aren't listed publicly.
-fetch(`https://api.github.com/repos/${REPO}/releases?per_page=5`)
-  .then(r => r.ok ? r.json() : [])
-  .then(releases => {
-    const rel = releases[0];
+// /releases/latest skips drafts and pre-releases: a release shows here once it's unticked as a pre-release.
+fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
+  .then(r => r.ok ? r.json() : null)
+  .then(rel => {
     if (!rel) return;
     const link = Object.assign(document.createElement('a'), { href: rel.html_url, textContent: rel.name || rel.tag_name });
     document.getElementById('release-line').append(' Latest: ', link, '.');
