@@ -82,20 +82,23 @@ export async function saveFile(name: string, data: string | Uint8Array, mime: st
   return true;
 }
 
-/** Opens a text file. Desktop: native dialog. Browser: file picker. */
-export async function openTextFile(ext: string[]): Promise<string | null> {
+/** Opens a file as raw bytes, so the caller picks the text encoding. Desktop: native dialog. Browser: file picker. */
+export async function pickFile(ext: string[]): Promise<{ name: string; bytes: Uint8Array } | null> {
   if (isDesktop) {
     const { open } = await import('@tauri-apps/plugin-dialog');
-    const { readTextFile } = await import('@tauri-apps/plugin-fs');
+    const { readFile } = await import('@tauri-apps/plugin-fs');
     const path = await open({ multiple: false, filters: [{ name: 'File', extensions: ext }] });
     if (!path || Array.isArray(path)) return null;
-    return readTextFile(path);
+    return { name: path.split(/[\\/]/).pop()!, bytes: await readFile(path) };
   }
   return new Promise((resolve) => {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = ext.map((e) => '.' + e).join(',');
-    input.onchange = async () => resolve(input.files?.[0] ? await input.files[0].text() : null);
+    input.onchange = async () => {
+      const f = input.files?.[0];
+      resolve(f ? { name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) } : null);
+    };
     input.click();
   });
 }

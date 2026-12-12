@@ -5,7 +5,7 @@ import {
 } from '../engine';
 import { hashPassword, randomHex, safeEqual, sha256Hex } from '../lib/crypto';
 import { translate, type MsgKey } from '../lib/i18n';
-import { currentUser, findWithModel, isDesktop, loadStore, readClipboard, saveStore, setTrayVisible, wipeStore, writeClipboard } from '../lib/platform';
+import { currentUser, findWithModel, isDesktop, loadStore, pickFile, readClipboard, saveFile, saveStore, setTrayVisible, wipeStore, writeClipboard } from '../lib/platform';
 
 // ---------- Types ----------
 
@@ -47,7 +47,7 @@ export interface ScanRecord {
   masked: string;
   original?: string;
   risk: number;
-  source: 'workspace' | 'clipboard';
+  source: 'workspace' | 'clipboard' | 'file';
 }
 
 export type AuditAction =
@@ -102,6 +102,8 @@ export interface AppState extends Persisted {
   ready: boolean;
   screen: Screen;
   current: Current;
+  /** The file the Workspace text came from. Kept outside `current`, which previews and Masks rebuild, and never saved. */
+  file?: { name: string; ext: string; crlf: boolean };
   user: string;
   locked: boolean;
   paletteOpen: boolean;
@@ -276,13 +278,13 @@ async function maskNow(textArg?: string) {
   const { model, failed } = await runModel(text, profile);
   const s = state;
   const { detections, result, ms } = scanText(text, profile, s, model);
-  const rec = recordScan(text, result, ms, 'workspace', s);
+  const rec = recordScan(text, result, ms, s.file ? 'file' : 'workspace', s);
   set({
     current: { text, scannedText: text, detections, overrides: {}, result, ms, at: rec.at, scanId: rec.id, lang: rec.lang, modelFailed: failed, modelRan: profile.model },
     scans: [rec, ...s.scans],
     vault: vaultFor(rec, result, s),
   });
-  audit('masked', `Workspace · ${rec.lang.toUpperCase()} · ${rec.chars} chars`, { entities: rec.total, outputHash: sha256Hex(rec.masked) });
+  audit('masked', `${s.file ? 'File' : 'Workspace'} · ${rec.lang.toUpperCase()} · ${rec.chars} chars`, { entities: rec.total, outputHash: sha256Hex(rec.masked) });
 }
 
 /** Re-applies the current detections and mask settings to the current scan, its history entry and its vault entry. */
@@ -313,7 +315,26 @@ export function setText(text: string) {
 }
 
 export function clearCurrent() {
-  set({ current: emptyCurrent() }, false);
+  set({ current: emptyCurrent(), file: undefined }, false);
+}
+
+export const FILE_EXTS = ['txt', 'csv', 'log', 'md', 'tsv'];
+
+/** Workspace “Open file”: loads a text file as the Workspace text. */
+export async function openFile() {
+  const f = await pickFile(FILE_EXTS);
+  if (!f) return;
+  await masking; // a running Mask would overwrite the opened text with its result
+  if (f.bytes.length > 1024 * 1024) { toast(t('t_file_too_big'), 'err'); return; } // the live preview and Model would stall the UI
+  const dot = f.name.lastIndexOf('.');
+  let text: string;
+  try { text = new TextDecoder('utf-8', { fatal: true }).decode(f.bytes); } catch {
+    // Garbled text would hide its personal data from detection, so refuse anything that isn't UTF-8 or Shift_JIS.
+    try { text = new TextDecoder('shift_jis', { fatal: true }).decode(f.bytes); } catch { toast(t('t_file_unreadable'), 'err'); return; }
+  }
+  const crlf = text.includes('\r\n');
+  text = text.replace(/\r\n/g, '\n'); // the textarea drops CR on edit; keep the text LF-only so Save never writes \r\r\n
+  set({ current: emptyCurrent(text), file: { name: dot > 0 ? f.name.slice(0, dot) : f.name, ext: dot > 0 ? f.name.slice(dot + 1).toLowerCase() : 'txt', crlf } }, false);
 }
 
 export function openScan(id: string) {
@@ -323,9 +344,9 @@ export function openScan(id: string) {
     const profile = state.profiles.find((p) => p.id === rec.profileId) ?? activeProfile();
     const detections = detect(rec.original, { profile, regions: state.settings.regions, threshold: state.settings.threshold });
     const result = applyMask(rec.original, detections, { mode: rec.mode, uiLang: state.settings.uiLang, profile, fake: rec.fake });
-    set({ screen: 'workspace', current: { text: rec.original, scannedText: rec.original, detections, overrides: {}, result, ms: rec.ms, at: rec.at, scanId: rec.id, lang: rec.lang } }, false);
+    set({ screen: 'workspace', file: undefined, current: { text: rec.original, scannedText: rec.original, detections, overrides: {}, result, ms: rec.ms, at: rec.at, scanId: rec.id, lang: rec.lang } }, false);
   } else {
-    set({ screen: 'workspace', current: { ...emptyCurrent(), ms: rec.ms, at: rec.at, scanId: rec.id, lang: rec.lang, maskedOnly: rec.masked } }, false);
+    set({ screen: 'workspace', file: undefined, current: { ...emptyCurrent(), ms: rec.ms, at: rec.at, scanId: rec.id, lang: rec.lang, maskedOnly: rec.masked } }, false);
   }
 }
 
@@ -334,17 +355,33 @@ export function modelStale(s: AppState = state): boolean {
   return !!activeProfile(s).model && !!s.current.result && !s.current.modelRan;
 }
 
-export async function copyMasked() {
-  await masking; // a running Mask text: copying the Rules-only preview now would leak what the Model finds
+/** The masked text for Copy and Save, with the Model's result in it. */
+async function maskedOutput() {
+  await masking; // a running Mask text: using the Rules-only preview now would leak what the Model finds
   // A live preview has no history entry yet: copying it counts as masking it. A stale result would leak what the Model finds.
   if (state.current.result && (!state.current.scanId || modelStale())) await maskCurrent();
   const r = state.current.result;
-  const text = r?.masked ?? state.current.maskedOnly;
+  return { r, text: r?.masked ?? state.current.maskedOnly, failed: r && state.current.modelFailed };
+}
+
+export async function copyMasked() {
+  const { r, text, failed } = await maskedOutput();
   if (!text) return;
   await writeClipboard(text);
-  const failed = r && state.current.modelFailed;
   toast(failed ? `${t('t_copied')} ${t('t_model_failed', { e: failed })}` : t('t_copied'), failed ? 'err' : 'ok');
   audit('copied', `Copied masked text · ${text.length} chars`, { entities: r?.total ?? null, outputHash: sha256Hex(text) });
+}
+
+/** Workspace “Save masked file”: same extension as the opened file, else masked.txt. */
+export async function saveMaskedFile() {
+  const { r, text, failed } = await maskedOutput();
+  if (!text) return;
+  const f = state.file;
+  const name = f ? `${f.name}.masked.${f.ext}` : 'masked.txt';
+  const out = (f?.ext === 'csv' ? '\uFEFF' : '') + (f?.crlf ? text.replace(/\n/g, '\r\n') : text); // BOM: Excel reads the CSV as UTF-8
+  if (!(await saveFile(name, out, 'text/plain'))) return;
+  toast(failed ? `${t('t_saved')} ${t('t_model_failed', { e: failed })}` : t('t_saved'), failed ? 'err' : 'ok');
+  audit('exported', `Masked file · ${text.length} chars`, { entities: r?.total ?? null, outputHash: sha256Hex(out) });
 }
 
 // ---------- Review ----------
@@ -486,7 +523,7 @@ export async function deleteAllData() {
   saveBlocked = false; // the unreadable store is gone, so saving is safe again
   const fresh = initialPersisted();
   fresh.settings.uiLang = state.settings.uiLang;
-  set({ ...fresh, current: emptyCurrent(), locked: false });
+  set({ ...fresh, current: emptyCurrent(), file: undefined, locked: false });
   audit('data_deleted', 'All local data deleted');
   toast(t('t_deleted'));
 }

@@ -116,6 +116,9 @@ The app is not code-signed, so the first open needs the steps in [First open on 
 **Quicker option:** copy text in any app, press **⌘⇧M**, then paste it into the AI. The clipboard now holds the masked
 version. The same command is also in the tray (menu bar) menu.
 
+**Files:** press **Open file** on the Workspace to load a `.txt`, `.csv`, `.log`, `.md` or `.tsv` file (up to 1 MB,
+UTF-8 or Shift_JIS), mask it as usual, then press **Save masked file** to get `<name>.masked.<ext>`.
+
 Use **label tokens** (the default) when sending to an AI. The model can reason about `[NAME_1]`, and only label tokens
 can be restored. Restore accepts the AI's reply even when it reorders or repeats tokens. Check the scan time it shows.
 
@@ -174,7 +177,7 @@ Full-width characters such as `０９０-１２３４-５６７８` are handled.
 
 | Screen | What it's for |
 |---|---|
-| **Workspace** | Paste, mask, copy. Shows counts by type, processing time and recent scans. |
+| **Workspace** | Paste or open a file, mask, copy or save. Shows counts by type, processing time and recent scans. |
 | **Dashboard** | Scans over time, the most common types, and the highest-risk scans. |
 | **Review** | Check every detection, change the confidence threshold, mask or unmask items, mask a selection by hand. |
 | **History** | Search, filter and reopen past scans. It stores masked output only, unless you turn on "Store original text". |

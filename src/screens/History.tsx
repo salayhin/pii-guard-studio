@@ -64,7 +64,7 @@ export function History() {
               <tr key={r.id}>
                 <td><div style={{ display: 'flex', flexDirection: 'column' }}><span className="mono" style={{ fontWeight: 500 }}>{f.time(r.at)}</span><span className="small muted">{f.date(r.at)}</span></div></td>
                 <td><span className="tag">{langLabel(r.lang)}</span></td>
-                <td><div className="mono ellipsis muted" style={{ maxWidth: 440, fontSize: 12.5 }}>{r.masked.replace(/\s+/g, ' ')}</div><div className="small muted">{r.profileName} · {r.source === 'clipboard' ? t('src_clipboard') : t('src_workspace')}</div></td>
+                <td><div className="mono ellipsis muted" style={{ maxWidth: 440, fontSize: 12.5 }}>{r.masked.replace(/\s+/g, ' ')}</div><div className="small muted">{r.profileName} · {t(r.source === 'clipboard' ? 'src_clipboard' : r.source === 'file' ? 'src_file' : 'src_workspace')}</div></td>
                 <td className="mono">{f.num(r.chars)}</td>
                 <td><span className="pill">{r.total}</span></td>
                 <td className="muted">{style(r)}</td>

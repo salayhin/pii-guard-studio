@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ALL_TYPES, isProfile, REPLACEMENTS, TYPE_INFO, upgradeProfile, type CustomPattern, type Profile, type Replacement } from '../engine';
 import { Modal, Switch, TypeChip } from '../components/common';
 import { randomHex } from '../lib/crypto';
-import { openTextFile, saveFile } from '../lib/platform';
+import { pickFile, saveFile } from '../lib/platform';
 import {
   activeProfile, addProfile, audit, deleteProfile, setActiveProfile, toast, updateProfile, useApp, useT,
 } from '../store/store';
@@ -40,10 +40,10 @@ export function Rules() {
     }
   };
   const importProfile = async () => {
-    const raw = await openTextFile(['json']);
-    if (!raw) return;
+    const file = await pickFile(['json']);
+    if (!file) return;
     try {
-      const x = JSON.parse(raw);
+      const x = JSON.parse(new TextDecoder().decode(file.bytes));
       if (!isProfile(x)) throw new Error('bad');
       addProfile({ ...upgradeProfile(x), id: randomHex(6), builtIn: false, description: x.description ?? { en: '', ja: '' } });
       toast(t('t_imported'));

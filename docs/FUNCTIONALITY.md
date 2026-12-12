@@ -37,6 +37,7 @@ Confidence values that matter: checksum-validated IDs (Luhn, IBAN mod-97, My Num
 ## Scans
 
 - **Two sources.** *Workspace* (Mask text, ⌘↵) and *Clipboard* (⌘⇧M or the tray menu). A clipboard scan uses the active profile, writes the result straight back to the clipboard, and never goes through Review. Its message says so, so you can check the text before sending it to an AI.
+- **Files.** *Open file* loads a `.txt`, `.csv`, `.log`, `.md` or `.tsv` file into the Workspace: at most 1 MB, read as UTF-8 or else Shift_JIS, with CRLF turned into LF. The Scan's source is *File*, and the file name is never stored (ADR 0006). *Save masked file* gets the masked text the same way Copy does, then writes `<name>.masked.<ext>` (or `masked.txt` for pasted text) as UTF-8, with a BOM for CSV and CRLF restored if the file had it. It writes an `exported` audit entry.
 - **The output can change after the Scan.** Changing the Mask style or the UI language re-masks the current Scan, and so does applying Review. Each of these rewrites that Scan's output in History and its Vault entry. The audit log keeps the hash of each version as it happened (Review adds a `reviewed` entry, but re-masking adds none).
 - **Reopening a Scan re-runs detection.** If the original text was stored, opening the Scan from History detects again with *today's* regions and Threshold. Manual selections and mask/unmask decisions from Review are lost. Without the original, only the masked output is shown, and it can only be copied.
 - **History search** matches masked output only, never the original.

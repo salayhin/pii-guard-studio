@@ -17,7 +17,7 @@ const en = {
   original: 'Original text', characters: 'characters', clear: 'Clear',
   placeholder: 'Paste English or Japanese text…',
   highlighted: 'Highlighted', masked: 'Masked', detected: 'Detected', use_model: 'Use Model', model_stale: 'Text not checked yet. Press Mask text.',
-  copy_masked: 'Copy masked', copied: 'Copied',
+  copy_masked: 'Copy masked', copied: 'Copied', open_file: 'Open file', save_masked_file: 'Save masked file',
   empty_result: 'Press “Mask text” to scan the original and see results here.',
   not_stored: 'The original text of this scan was not stored, so only the masked version is shown.',
   entities_found: 'Entities found', total_chars: 'Total characters', chars_masked: 'characters masked',
@@ -33,7 +33,7 @@ const en = {
   col_time: 'Time', col_lang: 'Language', col_preview: 'Masked preview', col_chars: 'Characters',
   col_entities: 'Entities', col_style: 'Style', col_duration: 'Duration', col_profile: 'Profile', col_source: 'Source',
   style_label: 'Label', style_full: 'Full', style_partial: 'Partial', style_fake: 'Fake data',
-  src_workspace: 'Workspace', src_clipboard: 'Clipboard hotkey',
+  src_workspace: 'Workspace', src_clipboard: 'Clipboard hotkey', src_file: 'File',
   showing: 'Showing {a} of {b}',
 
   // Review
@@ -137,7 +137,7 @@ const en = {
   locked_title: 'PII Guard Studio is locked', locked_sub: 'Enter your app password to continue.', unlock: 'Unlock', password: 'Password',
   palette_ph: 'Type a command or screen…',
   t_masked: 'Masked {n} items.', t_copied: 'Masked text copied.', t_clip_masked: 'Clipboard masked: {n} items. Not reviewed: check it before you send it.',
-  t_clip_empty: 'The clipboard has no text.', t_saved: 'Saved.', t_exported: 'Exported {f}.', t_deleted: 'All local data deleted.', t_save_failed: 'Could not save your data: {e}', t_model_failed: 'Only Rules were used: names, organizations and places may be missed. The Model could not run: {e}', t_load_failed: 'Your saved data could not be read, so nothing is being saved (to protect it). Restart the app, or use Settings → Delete all data to start over.',
+  t_clip_empty: 'The clipboard has no text.', t_saved: 'Saved.', t_file_too_big: 'That file is over 1 MB. Split it into smaller files.', t_file_unreadable: 'That file is not UTF-8 or Shift_JIS text. Save it as UTF-8 and try again.', t_exported: 'Exported {f}.', t_deleted: 'All local data deleted.', t_save_failed: 'Could not save your data: {e}', t_model_failed: 'Only Rules were used: names, organizations and places may be missed. The Model could not run: {e}', t_load_failed: 'Your saved data could not be read, so nothing is being saved (to protect it). Restart the app, or use Settings → Delete all data to start over.',
   t_imported: 'Profile imported.', t_import_bad: 'That file is not a PII Guard Studio profile.',
   sample_data: 'Sample',
 };
@@ -160,7 +160,7 @@ const ja: Record<MsgKey, string> = {
   original: '元のテキスト', characters: '文字', clear: 'クリア',
   placeholder: '英語または日本語のテキストを貼り付け…',
   highlighted: 'ハイライト', masked: 'マスク後', detected: '検出言語', use_model: 'モデルを使う', model_stale: 'テキストは未確認です。「マスクする」を押してください。',
-  copy_masked: 'マスク後をコピー', copied: 'コピーしました',
+  copy_masked: 'マスク後をコピー', copied: 'コピーしました', open_file: 'ファイルを開く', save_masked_file: 'マスク後を保存',
   empty_result: '「マスクする」を押すと、ここに結果が表示されます。',
   not_stored: 'このスキャンの元テキストは保存されていないため、マスク後のみ表示します。',
   entities_found: '検出件数', total_chars: '総文字数', chars_masked: '文字をマスク',
@@ -175,7 +175,7 @@ const ja: Record<MsgKey, string> = {
   col_time: '時刻', col_lang: '言語', col_preview: 'マスク後プレビュー', col_chars: '文字数',
   col_entities: '件数', col_style: '方式', col_duration: '処理時間', col_profile: 'プロファイル', col_source: '入力元',
   style_label: 'ラベル', style_full: '全体', style_partial: '一部', style_fake: 'ダミーデータ',
-  src_workspace: 'ワークスペース', src_clipboard: 'クリップボード',
+  src_workspace: 'ワークスペース', src_clipboard: 'クリップボード', src_file: 'ファイル',
   showing: '{b}件中 {a}件を表示',
 
   rv_title: '確認・承認',
@@ -273,7 +273,7 @@ const ja: Record<MsgKey, string> = {
   locked_title: 'PII Guard Studioはロックされています', locked_sub: '続けるにはアプリのパスワードを入力してください。', unlock: 'ロック解除', password: 'パスワード',
   palette_ph: 'コマンドや画面名を入力…',
   t_masked: '{n}件をマスクしました。', t_copied: 'マスク後のテキストをコピーしました。', t_clip_masked: 'クリップボードをマスクしました（{n}件）。未確認です。送信前に内容を確認してください。',
-  t_clip_empty: 'クリップボードにテキストがありません。', t_saved: '保存しました。', t_exported: '{f} を書き出しました。', t_deleted: 'ローカルデータをすべて削除しました。', t_save_failed: 'データを保存できませんでした：{e}', t_model_failed: 'ルールのみで検出しました。人名・組織名・地名が漏れている可能性があります。モデルを実行できませんでした：{e}', t_load_failed: '保存データを読み込めなかったため、データ保護のため保存を停止しています。アプリを再起動するか、設定 → すべてのデータを削除 でやり直してください。',
+  t_clip_empty: 'クリップボードにテキストがありません。', t_saved: '保存しました。', t_file_too_big: 'ファイルが 1 MB を超えています。小さいファイルに分けてください。', t_file_unreadable: 'UTF-8 または Shift_JIS のテキストではありません。UTF-8 で保存し直してください。', t_exported: '{f} を書き出しました。', t_deleted: 'ローカルデータをすべて削除しました。', t_save_failed: 'データを保存できませんでした：{e}', t_model_failed: 'ルールのみで検出しました。人名・組織名・地名が漏れている可能性があります。モデルを実行できませんでした：{e}', t_load_failed: '保存データを読み込めなかったため、データ保護のため保存を停止しています。アプリを再起動するか、設定 → すべてのデータを削除 でやり直してください。',
   t_imported: 'プロファイルをインポートしました。', t_import_bad: 'PII Guard Studioのプロファイルではありません。',
   sample_data: 'サンプル',
 };

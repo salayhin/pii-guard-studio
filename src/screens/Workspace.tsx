@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ALL_TYPES, TYPE_INFO } from '../engine';
 import { Icon, MaskStyleSelect, useFormat, useLangLabel } from '../components/common';
 import {
-  clearCurrent, copyMasked, go, maskCurrent, modelStale, openScan, previewCurrent, setActiveProfile, setText,
+  clearCurrent, copyMasked, go, maskCurrent, modelStale, openFile, openScan, previewCurrent, saveMaskedFile, setActiveProfile, setText,
   updateSettings, useApp, useT,
 } from '../store/store';
 
@@ -68,6 +68,7 @@ export function Workspace() {
             <label htmlFor="src"><h2>{t('original')}</h2></label>
             <div className="row" style={{ gap: 6 }}>
               <span className="small muted">{f.num(c.text.length)} {t('characters')}</span>
+              <button className="btn btn-sm" onClick={openFile} disabled={busy}>{t('open_file')}</button>
               <button className="btn btn-sm" onClick={clearCurrent}>{t('clear')}</button>
             </div>
           </div>
@@ -84,6 +85,7 @@ export function Workspace() {
               {c.lang && <span className="pill">{t('detected')}: {langLabel(c.lang)}</span>}
               {res && c.scannedText && <button className="btn btn-sm" onClick={() => go('review')}>{t('review_btn')}</button>}
               <button className="btn" onClick={copy} disabled={!res && !c.maskedOnly}><Icon name="copy" size={15} />{copied ? t('copied') : t('copy_masked')}</button>
+              <button className="btn" onClick={saveMaskedFile} disabled={!res && !c.maskedOnly}>{t('save_masked_file')}</button>
             </div>
           </div>
           {res && c.modelFailed && <div className="notice notice-danger" role="alert"><Icon name="warn" size={15} />{t('t_model_failed', { e: c.modelFailed })}</div>}

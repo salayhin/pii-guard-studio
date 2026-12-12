@@ -48,7 +48,7 @@ _Avoid_: tag, placeholder
 ## Work and records
 
 **Scan**:
-One run of masking over one text, from the Workspace or the clipboard, kept in History. Its output can change later (Review, a different replacement style or UI language), so History shows the latest version.
+One run of masking over one text, from the Workspace, the clipboard or an opened file, kept in History. Its output can change later (Review, a different replacement style or UI language), so History shows the latest version.
 _Avoid_: job, run, history item
 
 **Audit log**:
