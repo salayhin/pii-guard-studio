@@ -15,3 +15,6 @@ eval/private/*
 # Signing credentials live only in GitHub secrets (ADR 0004)
 *.p12
 *.p8
+.vitest/
+__pycache__/
+samples/
