@@ -53,9 +53,9 @@ export function CommandPalette() {
   const lockMode = useApp((s) => s.settings.lock.mode);
   const lang = useApp((s) => s.settings.uiLang);
   const cmds = useMemo<Cmd[]>(() => {
-    const screens: [Screen, MsgKey][] = [['workspace', 'nav_workspace'], ['dashboard', 'nav_dashboard'], ['review', 'nav_review'], ['history', 'nav_history'], ['rules', 'nav_rules'], ['audit', 'nav_audit'], ['settings', 'nav_settings']];
+    const screens: [Screen, MsgKey][] = [['workspace', 'nav_workspace'], ['files', 'nav_files'], ['dashboard', 'nav_dashboard'], ['review', 'nav_review'], ['history', 'nav_history'], ['rules', 'nav_rules'], ['audit', 'nav_audit'], ['settings', 'nav_settings']];
     const list: Cmd[] = screens.map(([id, key]) => ({ label: t(key), hint: '→', run: () => go(id) }));
-    list.push({ label: t('mask_btn'), hint: `${modKey} ↵`, run: () => { go('workspace'); maskCurrent(); } });
+    list.push({ label: t('mask_btn'), hint: `${modKey} ↵`, run: () => { go(getState().owner); maskCurrent(); } });
     list.push({ label: t('copy_masked'), hint: `${modKey} ⇧ C`, run: () => { void copyMasked(); } });
     list.push({ label: t('hk_clip'), hint: `${modKey} ⇧ M`, run: () => { void maskClipboard(); } });
     list.push({ label: `${t('app_language')}: ${lang === 'en' ? '日本語' : 'English'}`, hint: `${modKey} ⇧ L`, run: () => updateSettings({ uiLang: lang === 'en' ? 'ja' : 'en' }) });

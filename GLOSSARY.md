@@ -48,8 +48,12 @@ _Avoid_: tag, placeholder
 ## Work and records
 
 **Scan**:
-One run of masking over one text, from the Workspace, the clipboard or an opened file, kept in History. Its output can change later (Review, a different replacement style or UI language), so History shows the latest version.
+One run of masking over one text, from the Workspace, the clipboard or a File, kept in History. Its output can change later (Review, a different replacement style or UI language), so History shows the latest version.
 _Avoid_: job, run, history item
+
+**File**:
+A plain-text file the user opens on the Files page to mask. It is read on the device and never leaves it; only the masked copy is saved, next to wherever the user chooses. The file's name is never stored.
+_Avoid_: upload, attachment, document
 
 **Audit log**:
 The hash-chained record of every action. Unlike a Scan, an entry never changes after it is written. Only "Delete all data" erases it.

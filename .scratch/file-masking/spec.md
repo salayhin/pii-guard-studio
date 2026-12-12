@@ -2,7 +2,7 @@
 
 **Status:** ready-for-agent
 
-**Source:** `docs/adr/0006-files-are-masked-as-plain-text-in-the-workspace.md`
+**Source:** `docs/adr/0006-files-are-masked-as-plain-text.md`
 
 ## Problem Statement
 

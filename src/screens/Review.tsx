@@ -16,6 +16,8 @@ export function Review() {
   const profiles = useApp((s) => s.profiles);
   const activeId = useApp((s) => s.settings.activeProfileId);
   const c = useApp((s) => s.current);
+  const owner = useApp((s) => s.owner);
+  const pageLabel = owner === 'files' ? 'nav_files' : 'nav_workspace';
   const docRef = useRef<HTMLDivElement>(null);
   const [sel, setSel] = useState<[number, number] | null>(null);
 
@@ -36,7 +38,7 @@ export function Review() {
         <header className="page-head"><div><h1>{t('rv_title')}</h1><p className="sub">{t('rv_sub')}</p></div></header>
         <div className="card empty">
           <p>{t('rv_empty')}</p>
-          <button className="btn btn-primary" onClick={() => go('workspace')}>{t('nav_workspace')}</button>
+          <button className="btn btn-primary" onClick={() => go(owner)}>{t(pageLabel)}</button>
         </div>
       </>
     );
@@ -77,7 +79,7 @@ export function Review() {
     <>
       <header className="page-head">
         <div>
-          <p className="small muted" style={{ margin: '0 0 4px' }}>{t('nav_workspace')} › {c.at ? f.time(c.at) : ''}</p>
+          <p className="small muted" style={{ margin: '0 0 4px' }}>{t(pageLabel)} › {c.at ? f.time(c.at) : ''}</p>
           <h1>{t('rv_title')}</h1>
           <p className="sub">{t('rv_sub')}</p>
         </div>

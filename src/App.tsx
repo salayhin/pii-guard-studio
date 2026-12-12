@@ -9,6 +9,7 @@ import { Review } from './screens/Review';
 import { Rules } from './screens/Rules';
 import { Settings } from './screens/Settings';
 import { Workspace } from './screens/Workspace';
+import { Files } from './screens/Files';
 import {
   copyMasked, getState, lockNow, maskClipboard, maskCurrent, setPalette, updateSettings, useApp,
 } from './store/store';
@@ -82,6 +83,7 @@ export default function App() {
         <Sidebar />
         <main>
           {screen === 'workspace' && <Workspace />}
+          {screen === 'files' && <Files />}
           {screen === 'history' && <History />}
           {screen === 'review' && <Review />}
           {screen === 'rules' && <Rules />}
