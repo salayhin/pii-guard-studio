@@ -10,6 +10,8 @@ Terms are defined in [GLOSSARY.md](../GLOSSARY.md). For what each screen shows, 
 | **Restore can still pick the wrong Scan.** Token numbers restart in every Scan, so an AI reply that only contains `[NAME_1]` matches many Scans. Restore takes the newest one and shows its time. | `restoreFromVault` | Restore soon after masking, and check the time shown. |
 | **A Minimum confidence below the Threshold does nothing.** The Threshold is a floor. A card number that fails the Luhn check (0.55) is only masked if you lower the Threshold to 50% in Review. | `shouldMask` | Lower the Threshold for payment data. |
 | **A slow custom regex can freeze a scan.** Imported profiles are checked for shape and valid regexes, but not for speed. | `isProfile` | Import profiles only from people you trust. |
+| **A CSV is masked as plain text.** Columns aren't parsed, so a Detection can run across a comma, for example an address followed by a city in the next column (ADR 0006). | `openFile` | Check CSV results in Review. |
+| **Only plain-text files up to 1 MB, in UTF-8 or Shift_JIS.** Other files are refused. The saved file is always UTF-8. | `openFile` | Split large logs. Save other encodings as UTF-8 first. |
 | **The whole store is rewritten on every change.** Fine for years of normal use, but slow past roughly 10,000 audit entries. | `set` in `store.ts` | — |
 
 ## When the saved data can't be read

@@ -4,7 +4,7 @@
 
 PII Guard Studio masks personal info before you paste it into an AI tool. Nothing leaves your computer.
 
-Before you paste an email, a support ticket or a log into ChatGPT, Claude or another LLM, PII Guard Studio finds the names,
+Before you paste an email, a support ticket or a log (or upload a `.csv`, `.log` or `.txt` file) into ChatGPT, Claude or another LLM, PII Guard Studio finds the names,
 emails, phone numbers, card numbers, IDs and secrets in it (in **English and Japanese**) and replaces them with tokens
 the AI can still work with:
 
@@ -249,6 +249,8 @@ The same on every processor. Speed: about 0.7 s per 2,000 characters on an M4 Pr
 - **Always review before sharing.** Confidence scores are fixed values set per rule, not probabilities.
 - **Restore** works only for scans made while reversible masking was on, and only reliably with label tokens.
 - **PDF reports** use built-in Latin fonts, so Japanese text appears as `?`.
+- **Files** must be plain text (`.txt`, `.csv`, `.log`, `.md`, `.tsv`), up to 1 MB, in UTF-8 or Shift_JIS. Word and PDF
+  files can't be opened yet. A CSV is masked as plain text, so check addresses that run across columns in Review.
 
 Exact behaviour, edge cases and the known limits are in **[docs/FUNCTIONALITY.md](docs/FUNCTIONALITY.md)**.
 
