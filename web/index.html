@@ -655,6 +655,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 40px;font-size:14px;color
       <div>
         <a class="brand" href="#top"><img src="icon.png" alt="" width="30" height="30">PII Guard Studio</a>
         <p>Mask personal data before you use AI. Nothing leaves your computer.</p>
+        <p class="note">This website counts visits and downloads with cookieless <a href="https://www.goatcounter.com">GoatCounter</a>. The app collects nothing.</p>
       </div>
       <div class="foot-links">
         <div>
@@ -735,6 +736,22 @@ fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
     });
   })
   .catch(() => {});
+
+// Total downloads across all releases (GitHub's own counter). Silent on failure or rate limit.
+fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100`)
+  .then(r => r.ok ? r.json() : [])
+  .then(rels => {
+    const n = rels.reduce((t, r) => t + r.assets.reduce((u, a) => u + a.download_count, 0), 0);
+    if (n) document.getElementById('release-line').append(` ${n.toLocaleString()} downloads so far.`);
+  })
+  .catch(() => {});
+
+// Count download clicks in GoatCounter (cookieless); the count script itself loads below.
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-asset]');
+  if (a && window.goatcounter?.count) goatcounter.count({ path: 'download/' + a.textContent.trim(), title: 'Download', event: true });
+});
 </script>
+<script data-goatcounter="https://pii-guard-studio.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
