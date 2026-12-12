@@ -156,9 +156,9 @@ fn load_in(dir: &Path, keychain: Keychain) -> Res<Option<String>> {
     if bytes.starts_with(MAGIC) && bytes.len() > MAGIC.len() + 12 {
         let key = get_key(dir, keychain)?;
         let cipher = Aes256Gcm::new_from_slice(&key).map_err(|_| "invalid encryption key length")?;
-        let nonce = Nonce::from_slice(&bytes[MAGIC.len()..MAGIC.len() + 12]);
+        let nonce = Nonce::try_from(&bytes[MAGIC.len()..MAGIC.len() + 12]).map_err(|_| "invalid nonce")?;
         let plain = cipher
-            .decrypt(nonce, &bytes[MAGIC.len() + 12..])
+            .decrypt(&nonce, &bytes[MAGIC.len() + 12..])
             .map_err(|_| "could not decrypt the store (wrong key?)")?;
         Ok(Some(String::from_utf8(plain)?))
     } else {
@@ -175,7 +175,7 @@ fn save_in(dir: &Path, keychain: Keychain, data: &str, encrypt: bool) -> Res<()>
         let mut nonce = [0u8; 12];
         rand::thread_rng().fill_bytes(&mut nonce);
         let ct = cipher
-            .encrypt(Nonce::from_slice(&nonce), data.as_bytes())
+            .encrypt(&Nonce::from(nonce), data.as_bytes())
             .map_err(|_| "encryption failed")?;
         let mut v = Vec::with_capacity(MAGIC.len() + 12 + ct.len());
         v.extend_from_slice(MAGIC);
