@@ -318,11 +318,9 @@ export function clearCurrent() {
   set({ current: emptyCurrent(), file: undefined }, false);
 }
 
-export const FILE_EXTS = ['txt', 'csv', 'log', 'md', 'tsv'];
-
 /** Workspace “Open file”: loads a text file as the Workspace text. */
 export async function openFile() {
-  const f = await pickFile(FILE_EXTS);
+  const f = await pickFile(['txt', 'csv', 'log', 'md', 'tsv']);
   if (!f) return;
   await masking; // a running Mask would overwrite the opened text with its result
   if (f.bytes.length > 1024 * 1024) { toast(t('t_file_too_big'), 'err'); return; } // the live preview and Model would stall the UI
