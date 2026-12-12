@@ -283,7 +283,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 40px;font-size:14px;color
       </ul>
       <a class="frame" href="screenshots/workspace.png">
         <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>PII Guard Studio · Workspace</span></div>
-        <img src="screenshots/workspace.png" width="1480" height="1253" alt="The Workspace screen: original text on the left, the same text with every name, email, phone, card number and ID highlighted on the right.">
+        <img src="screenshots/workspace.png" width="1480" height="1314" alt="The Workspace screen: original text on the left, the same text with every name, email, phone, card number and ID highlighted on the right.">
       </a>
     </div>
   </div>
@@ -327,7 +327,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 40px;font-size:14px;color
             <div class="doc">Email Mr. John Doe at john.doe@example.com about card 4111 1111 1111 1111.</div>
           </div>
           <h3><i>1</i>Paste</h3>
-          <p>Drop in an email or ticket, or open a .csv or .log file.</p>
+          <p>Drop in an email or ticket, or open a .csv or .log file on the Files page.</p>
         </li>
         <li>
           <div class="vis">
@@ -387,12 +387,13 @@ footer{border-top:1px solid var(--line);padding:48px 0 40px;font-size:14px;color
       <div class="section-head">
         <span class="kicker">Product tour</span>
         <h2>Everything you need to mask, review and prove it</h2>
-        <p class="sub">Seven screens, in the order they appear in the sidebar.</p>
+        <p class="sub">Eight screens, in the order they appear in the sidebar.</p>
       </div>
 
       <div class="tabs" role="tablist" aria-label="App screens" hidden>
         <span class="grp" aria-hidden="true">Mask</span>
         <button class="tab" role="tab" id="t-workspace" aria-controls="p-workspace" aria-selected="true">Workspace</button>
+        <button class="tab" role="tab" id="t-files" aria-controls="p-files" aria-selected="false" tabindex="-1">Files</button>
         <button class="tab" role="tab" id="t-dashboard" aria-controls="p-dashboard" aria-selected="false" tabindex="-1">Dashboard</button>
         <button class="tab" role="tab" id="t-review" aria-controls="p-review" aria-selected="false" tabindex="-1">Review</button>
         <button class="tab" role="tab" id="t-history" aria-controls="p-history" aria-selected="false" tabindex="-1">History</button>
@@ -407,15 +408,29 @@ footer{border-top:1px solid var(--line);padding:48px 0 40px;font-size:14px;color
         <div>
           <span class="tag">Mask</span>
           <h3>Workspace</h3>
-          <p>Paste text or open a file, press Mask, then copy or save the safe version. Every detection is highlighted by type.</p>
+          <p>Paste text, press Mask, then copy the safe version. Every detection is highlighted by type.</p>
           <ul class="checks">
             <li>Counts by type, processing time and your recent scans</li>
             <li>Choose a profile (GDPR, HIPAA, PCI DSS…) and how values are replaced</li>
             <li>Mask the clipboard from any app with <kbd>⌘</kbd><kbd>⇧</kbd><kbd>M</kbd> (Ctrl+Shift+M)</li>
-            <li>Open a <code>.txt</code>, <code>.csv</code> or <code>.log</code> file (UTF-8 or Shift_JIS) and save a masked copy next to it</li>
           </ul>
         </div>
-        <a class="frame" href="screenshots/workspace.png"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>Workspace</span></div><img src="screenshots/workspace.png" width="1480" height="1253" loading="lazy" alt="Workspace screen with original and highlighted text, entity counts and recent history."></a>
+        <a class="frame" href="screenshots/workspace.png"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>Workspace</span></div><img src="screenshots/workspace.png" width="1480" height="1314" loading="lazy" alt="Workspace screen with original and highlighted text, entity counts and recent history."></a>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-files" aria-labelledby="t-files">
+        <div>
+          <span class="tag">Mask</span>
+          <h3>Files</h3>
+          <p>Open a text file, mask it and save a masked copy. The page says up front what it accepts, and why a file was refused.</p>
+          <ul class="checks">
+            <li><code>.txt</code>, <code>.csv</code>, <code>.log</code>, <code>.md</code> and <code>.tsv</code>, up to 1 MB, in UTF-8 or Shift_JIS</li>
+            <li>Saved as <code>&lt;name&gt;.masked.&lt;ext&gt;</code>, keeping Windows line endings; CSV gets a BOM so Excel reads Japanese</li>
+            <li>Read on your device and never sent anywhere; the file name is never stored</li>
+            <li>Keeps its own text, so it never overwrites what you pasted in the Workspace</li>
+          </ul>
+        </div>
+        <a class="frame" href="screenshots/files.png"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>Files</span></div><img src="screenshots/files.png" width="1480" height="1270" loading="lazy" alt="Files screen: the list of allowed file types and sizes, an Open file area, and an opened support ticket with every personal detail highlighted."></a>
       </div>
 
       <div class="panel" role="tabpanel" id="p-dashboard" aria-labelledby="t-dashboard">
@@ -429,7 +444,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 40px;font-size:14px;color
             <li>The highest-risk scans, one click from reopening</li>
           </ul>
         </div>
-        <a class="frame" href="screenshots/dashboard.png"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>Dashboard</span></div><img src="screenshots/dashboard.png" width="1480" height="932" loading="lazy" alt="Dashboard screen with scan totals, a scans-per-day chart, the most found types and the highest-risk scans."></a>
+        <a class="frame" href="screenshots/dashboard.png"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>Dashboard</span></div><img src="screenshots/dashboard.png" width="1480" height="993" loading="lazy" alt="Dashboard screen with scan totals, a scans-per-day chart, the most found types and the highest-risk scans."></a>
       </div>
 
       <div class="panel" role="tabpanel" id="p-review" aria-labelledby="t-review">

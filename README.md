@@ -4,7 +4,7 @@
 
 PII Guard Studio masks personal info before you paste it into an AI tool. Nothing leaves your computer.
 
-Before you paste an email, a support ticket or a log (or upload a `.csv`, `.log` or `.txt` file) into ChatGPT, Claude or another LLM, PII Guard Studio finds the names,
+Before you paste an email, a support ticket or a log (or open a `.csv`, `.log` or `.txt` file) into ChatGPT, Claude or another LLM, PII Guard Studio finds the names,
 emails, phone numbers, card numbers, IDs and secrets in it (in **English and Japanese**) and replaces them with tokens
 the AI can still work with:
 
@@ -116,8 +116,10 @@ The app is not code-signed, so the first open needs the steps in [First open on 
 **Quicker option:** copy text in any app, press **⌘⇧M**, then paste it into the AI. The clipboard now holds the masked
 version. The same command is also in the tray (menu bar) menu.
 
-**Files:** press **Open file** on the Workspace to load a `.txt`, `.csv`, `.log`, `.md` or `.tsv` file (up to 1 MB,
-UTF-8 or Shift_JIS), mask it as usual, then press **Save masked file** to get `<name>.masked.<ext>`.
+**Files:** go to the **Files** page and press **Open file** to load a `.txt`, `.csv`, `.log`, `.md` or `.tsv` file
+(up to 1 MB, UTF-8 or Shift_JIS; the page lists these rules and says why a file is refused). Mask it, check it in
+Review if you like, then press **Save masked file** to get `<name>.masked.<ext>`. The Files page keeps its own text,
+so an open file and the text pasted in the Workspace never overwrite each other.
 
 Use **label tokens** (the default) when sending to an AI. The model can reason about `[NAME_1]`, and only label tokens
 can be restored. Restore accepts the AI's reply even when it reorders or repeats tokens. Check the scan time it shows.
@@ -177,7 +179,8 @@ Full-width characters such as `０９０-１２３４-５６７８` are handled.
 
 | Screen | What it's for |
 |---|---|
-| **Workspace** | Paste or open a file, mask, copy or save. Shows counts by type, processing time and recent scans. |
+| **Workspace** | Paste text, mask it, copy the safe version. Shows counts by type, processing time and recent scans. |
+| **Files** | Open a plain-text file, mask it and save a masked copy. States which types, sizes and encodings are allowed. |
 | **Dashboard** | Scans over time, the most common types, and the highest-risk scans. |
 | **Review** | Check every detection, change the confidence threshold, mask or unmask items, mask a selection by hand. |
 | **History** | Search, filter and reopen past scans. It stores masked output only, unless you turn on "Store original text". |
@@ -267,7 +270,7 @@ npm run build          # type check + production web build
 ```
 src/engine/      detection rules, validators, masking, fake data, profiles (+ tests)
 src/store/       app state, saving, audit chain, all user actions
-src/screens/     the seven screens
+src/screens/     the eight screens
 src/components/  sidebar, lock screen, command palette, toasts, shared UI
 src/lib/         English/Japanese text, Tauri/browser bridge, crypto helpers
 src-tauri/       Rust side: encrypted store, keychain, tray, plugins

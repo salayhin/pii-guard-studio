@@ -26,7 +26,7 @@ export function Files() {
     <>
       <header className="page-head">
         <div>
-          <h1>{t('files_title')}</h1>
+          <h1>{t('nav_files')}</h1>
           <p className="sub">{t('files_sub')}</p>
         </div>
         <MaskControls />

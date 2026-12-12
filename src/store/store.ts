@@ -338,8 +338,8 @@ export function clearCurrent() {
 }
 
 /** What the Files page may open. The checks and the page's rules box both read this. */
-export const FILE_TYPES = ['txt', 'csv', 'log', 'md', 'tsv'];
-export const FILE_MAX_BYTES = 1024 * 1024; // the live preview and the Model would stall the UI on bigger files
+const FILE_TYPES = ['txt', 'csv', 'log', 'md', 'tsv'];
+const FILE_MAX_BYTES = 1024 * 1024; // the live preview and the Model would stall the UI on bigger files
 export const FILE_TYPES_TEXT = FILE_TYPES.map((e) => '.' + e).join(' ');
 export const FILE_MAX_TEXT = `${FILE_MAX_BYTES / 1024 / 1024} MB`;
 
